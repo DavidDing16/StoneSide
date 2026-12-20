@@ -25,7 +25,7 @@ function settings(){
   modal('偏好设置',content+'<small>触屏下 13、19 路默认点两次落子。语音为 AI 合成。</small><div class="row">'+btn('关于','book','about','minor')+btn('完成','mark','close','primary')+'</div>','preferences')
 }
 function about(){
-  modal('留一手 · StoneSide 0.1','<p>与八位棋伴对弈。点人物可以聊天，点对白旁的喇叭可以重听。模拟镜头使用 AI 绘制的静态表情图，无需摄像头。普通话对白由 AI 合成，使用 GPT-Realtime 2.1 和 GPT-4o mini TTS 预先制作。游戏只播放本机音频。</p><p>'+esc(localEngine?(srv?.engine||'KataGo')+' · 本机运行。'+(srv?.note||''):'便携网页使用内置轻量搜索。如需段位和读棋反应，请启动桌面版。')+'</p><small>音乐《晚风》《劫》《月光》为本作原创。棋谱只存于当前浏览器。OneMove Contributors · MIT。模型与素材详见随附说明。</small><div class="row">'+btn('返回设置','prev','settings','minor')+btn('入座','mark','close','primary')+'</div>')
+  modal('留一手 · StoneSide 0.11','<p>与八位棋伴对弈。四位漫画棋伴支持动态立绘，可在「换棋伴」中切换。点人物可以聊天，点对白旁的喇叭可以重听。模拟镜头使用 AI 绘制的静态表情图，无需摄像头。普通话对白由 AI 合成，使用 GPT-Realtime 2.1 和 GPT-4o mini TTS 预先制作。游戏只播放本机音频。</p><p>'+esc(localEngine?(srv?.engine||'KataGo')+' · 本机运行。'+(srv?.note||''):'便携网页使用内置轻量搜索。如需段位和读棋反应，请启动桌面版。')+'</p><small>音乐《晚风》《劫》《月光》为本作原创。棋谱只存于当前浏览器。OneMove Contributors · MIT。模型与素材详见随附说明。</small><div class="row">'+btn('返回设置','prev','settings','minor')+btn('入座','mark','close','primary')+'</div>')
 }
 function help(){
   modal('落子与终局','<h3>围棋</h3><p>黑先白后，落子在交叉点。紧挨棋子的上下左右空点是气。同色相连共享气。最后一口气被堵，就把整块棋提走。禁止自杀和全局同形。</p><p>双方连续停一手进入数棋。检查红叉，点棋块可调整死活。中国规则，黑贴 7.5 目，空与活子都计入。也可以在「更多」里直接商定数棋。</p><h3>一吃棋</h3><p>九路快棋，先提到对方任意一颗棋子即胜。枕边六局和十八道棋题另有限手要求。</p><small>键盘可用方向键选点、回车落子。手数小圆圈标记最后一手。</small><div class="row">'+btn('知道了','mark','setup','primary')+'</div>')
@@ -70,8 +70,8 @@ function dispatch(act){
     case 'settings':return settings()
     case 'about':return about()
     case 'cast':return castMenu()
-    case 'liveSnow':
-      opt.liveSnow=!snowEnabled();store('setting',opt)
+    case 'motion':
+      opt.motion=!motionEnabled();store('setting',opt)
       showFace('lan');castMenu()
       return
     case 'collection':return castMenu(k)

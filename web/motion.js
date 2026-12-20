@@ -1,20 +1,27 @@
-// 白汐 · portrait stage. Anchor positions in liveSnow.webp (1254 × 1254).
+// Shared portrait stage. All measurements are in the atlas local coordinate system.
 // The image is decoded once. Neither microphone access nor an audio output
 // graph is necessary; playback time indexes a local envelope of the MP3.
-const snowAtlas=new Image(),speechShapes=new Map()
-let snowStage=null
-function snowEnabled(){return opt.liveSnow??!matchMedia('(prefers-reduced-motion: reduce)').matches}
-function stopSnow(){
-  if(!snowStage)return
-  cancelAnimationFrame(snowStage.frame)
-  snowStage.canvas.remove()
-  snowStage=null
+const snowAtlas=new Image(),speechShapes=new Map(),sheets=new Map([['snow',snowAtlas]])
+function actorSheet(role){
+  if(!sheets.has(role))sheets.set(role,new Image())
+  const img=sheets.get(role)
+  if(!img.src)img.src=atlas(role==='snow'?'liveSnow':'live'+role)
+  return img
 }
-async function prepareSpeech(key){
+let liveStage=null
+function motionEnabled(){return opt.motion??opt.liveSnow??!matchMedia('(prefers-reduced-motion: reduce)').matches}
+function stopMotion(){
+  if(!liveStage)return
+  cancelAnimationFrame(liveStage.frame)
+  liveStage.canvas.remove()
+  liveStage=null
+}
+async function prepareSpeech(role,cue){
+  const key=role+'/'+cue
   if(speechShapes.has(key)||!window.OfflineAudioContext)return
   speechShapes.set(key,[])
   try{
-    const bytes=Uint8Array.from(atob(voices.snow[key][2].split(',')[1]),s=>s.charCodeAt(0))
+    const bytes=Uint8Array.from(atob(voices[role][cue][2].split(',')[1]),s=>s.charCodeAt(0))
     const ctx=new OfflineAudioContext(1,1,24000)
     const a=(await ctx.decodeAudioData(bytes.buffer)).getChannelData(0)
     const frames=[]
@@ -29,28 +36,29 @@ async function prepareSpeech(key){
     speechShapes.set(key,frames)
   }catch{speechShapes.delete(key)}
 }
-voice.addEventListener('play',()=>{if(snowStage)prepareSpeech(spoken)})
-function snowPerform(exp){
-  if(!snowStage){
+voice.addEventListener('play',()=>{if(liveStage)prepareSpeech(liveStage.role,spoken)})
+function perform(role,exp){
+  if(liveStage&&role!==liveStage.role)stopMotion()
+  if(role!=='snow')trimSheet()
+  if(!liveStage){
     const canvas=document.createElement('canvas')
-    canvas.className='portraitFrame keyArt snowStage'
+    canvas.className='portraitFrame keyArt liveStage'
     canvas.width=canvas.height=900
     canvas.setAttribute('aria-hidden','true')
     portrait.replaceChildren(canvas)
     const ctx=canvas.getContext('2d')
-    snowStage={canvas,ctx,frame:0,last:0,start:performance.now(),blink:2.6,joints:{},exp}
-    if(!snowAtlas.src)snowAtlas.src=atlas('liveSnow')
-    if(activeVoice)prepareSpeech(spoken)
-    snowStage.frame=requestAnimationFrame(animateSnow)
+    liveStage={role,atlas:actorSheet(role),canvas,ctx,frame:0,last:0,start:performance.now(),blink:2.6,joints:{},exp}
+    if(activeVoice)prepareSpeech(liveStage.role,spoken)
+    liveStage.frame=requestAnimationFrame(animatePortrait)
   }
-  snowStage.exp=exp
-  snowStage.beat=performance.now()
+  liveStage.exp=exp
+  liveStage.beat=performance.now()
 }
-function animateSnow(ms){
-  const s=snowStage
+function animatePortrait(ms){
+  const s=liveStage
   if(!s)return
-  s.frame=requestAnimationFrame(animateSnow)
-  if(!snowAtlas.naturalWidth||document.hidden||ms-s.last<31)return
+  s.frame=requestAnimationFrame(animatePortrait)
+  if(!s.atlas.naturalWidth||document.hidden||ms-s.last<31)return
   const dt=Math.min(.06,(ms-s.last)/1000),t=(ms-s.start)/1000,a=(ms-s.beat)/1000
   s.last=ms
   const pulse=(when,span)=>Math.exp(-(((a-when)/span)**2))
@@ -67,7 +75,7 @@ function animateSnow(ms){
   const inGame=screen==='game',think=+(s.exp==='think'),smile=+(s.exp==='grin'),
     pout=+(s.exp==='pout'),wink=+(s.exp==='wink'),wow=+(s.exp==='wow')
   const moving=activeVoice&&!voice.paused&&!voice.ended
-  const [open,spread]=moving?(speechShapes.get(spoken)?.[Math.floor(voice.currentTime*50)]||[0,.5]):[0,.4]
+  const [open,spread]=moving?(speechShapes.get(s.role+'/'+spoken)?.[Math.floor(voice.currentTime*50)]||[0,.5]):[0,.4]
   const breath=Math.sin(1.55*t)+.22*Math.sin(3.1*t-.6),wind=Math.sin(.91*t+.4)
   if(t>s.blink+.21)s.blink=t+2.55+Math.random()*3.5
   const blink=Math.max(0,Math.min(1,1.4-Math.abs(t-s.blink-.092)*14))
@@ -79,9 +87,20 @@ function animateSnow(ms){
   const arm=joint('arm',-.128*think+.043*smile+.07*wink+.022*wind+.12*wow*pulse(.3,.4),5.8)
   const turn=joint('turn',(inGame&&!moving?-2.8:0)-2*think+Math.sin(t*1.16)*1.1,10)
   const mouth=joint('mouth',open,36),wide=joint('wide',spread,23)
-  drawSnow(s.ctx,{t,breath,wind,tilt,nod,down,lean,hair,arm,turn,blink,
+  const n=inGame?game?.n:0,move=inGame?game?.moves?.at(-1):-1
+  const looking=n&&move>=0&&!moving
+  const pose={t,breath,wind,tilt,nod,down,lean,hair,arm,turn,blink,
+    gazeX:joint('lookX',looking?4*(move%n)/(n-1)-2:0,12),
+    gazeY:joint('lookY',looking?3*Math.floor(move/n)/(n-1):0,12),
+    ear:joint('ear',.018*wind+.21*(pulse(.16,.10)-pulse(.34,.09))*(wow+wink+.4*smile)+.10*Math.pow(Math.max(0,Math.sin(2.2*t)),24),16),
+    lids:smile*Math.min(1,1.25*pulse(.51,.41)),
+    trail:joint('trail',-.6*tilt+wind*.064-.06*think,4.1),
+    surprise:joint('surprise',wow*pulse(.28,.31)+.4*wink*pulse(.51,.38),10),
+    focus:joint('focus',think+.25*pout,5),
     wink:wink*Math.min(1,pulse(.43,.19)*1.5),smile:joint('smile',smile+.36*wink,9),
-    pout:joint('pout',pout+.65*think,9),wow:joint('wow',wow,11),mouth,wide})
+    pout:joint('pout',pout+.65*think,9),wow:joint('wow',wow,11),mouth,wide}
+  if(s.role==='snow')drawSnow(s.ctx,pose)
+  else drawCompanion(s.ctx,s.role,s.atlas,pose)
 }
 function drawSnow(c,s){
   const {t,breath,wind,tilt,nod,down,lean,hair,arm}=s

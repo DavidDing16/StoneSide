@@ -20,7 +20,7 @@ def build(dst):
     guides=json.loads(read(root/'tools/mandarin/readings.json'))
     voices={}
     for role in json.loads(read(a/'voice/cast.json')):
-        assert role in assets or ('key'+role in assets and 'new'+role in assets)
+        assert role in assets or 'live'+role in assets or (role=='snow' and all(k in assets for k in ['keysnow','newsnow','liveSnow']))
         book=json.loads(read(a/'voice'/(role+'.json')))
         if set(book)!=set(guides[role]):raise ValueError('Check pronunciation keys for '+role)
         for code,entry in book.items():
@@ -31,7 +31,7 @@ def build(dst):
         voices[role]=book
     js=lambda obj:json.dumps(obj,ensure_ascii=False,separators=(',',':'))
     css='stage play book final portraits desktop'.split()
-    scripts='stage cast motion board play reading companion book review sgf theatre main'.split()
+    scripts='stage cast motion portraits board play reading companion book review sgf theatre main'.split()
     page=read(web/'stage.html').replace('/*STYLE*/','\n'.join(read(web/(n+'.css')) for n in css))
     page=page.replace('<!--BUNDLE-->',script(read(root/'rules/baygo.js'),'short')+
         script(read(root/'rules/fullgo.js'),'full')+

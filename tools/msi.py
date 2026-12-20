@@ -12,7 +12,7 @@ def create(folder,out,cache):
         temp=Path(scratch).resolve()
         with zipfile.ZipFile(fetch(cache,'wix.zip')) as z:z.extractall(temp/'bin')
         wx=Element('Wix',xmlns='http://schemas.microsoft.com/wix/2006/wi')
-        product=add(wx,'Product',Id='*',Name='留一手',Language='2052',Codepage='936',Version='0.1.0',
+        product=add(wx,'Product',Id='*',Name='留一手',Language='2052',Codepage='936',Version='0.11.0',
                     Manufacturer='OneMove Contributors',UpgradeCode=upgrade)
         add(product,'Package',InstallerVersion='500',InstallScope='perUser',Compressed='yes',SummaryCodepage='936')
         add(product,'MajorUpgrade',DowngradeErrorMessage='已安装更新版本。')

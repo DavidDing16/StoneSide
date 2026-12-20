@@ -1,8 +1,8 @@
 const people={
   snow:['白汐','白瓷龙女','从容 · 取势'],
   claude:['克劳德','Claude 大小姐','矜贵 · 先补强'],
-  gem:['双星','双星猫耳','好奇 · 爱脱先'],
-  deep:['沧沫','鲸尾女仆','周到 · 先连络'],
+  gem:['双星','Gemini 猫娘','好奇 · 爱脱先'],
+  deep:['沧沫','鲸鱼娘','周到 · 先连络'],
   mian:['小眠','月牙睡衣','机灵 · 爱缠斗'],
   run:['阿遥','夜跑归来','爽快 · 四处出击'],
   ink:['知秋','灯下读书','沉静 · 求厚势'],
@@ -51,6 +51,7 @@ function frame(k,group,exp='lan'){
   return ['new'+k,3,2,i<0?0:i]
 }
 function paintCell(el,k,group,exp){
+  if(group==='cel'&&k!=='snow')return stillPortrait(el,k,exp)
   const [key,w,h,i]=frame(k,group,exp)
   el.style.backgroundImage='url("'+atlas(key)+'")'
   el.style.backgroundSize=w*100+'% '+h*100+'%'
@@ -66,20 +67,20 @@ function showFace(exp){
     const place=screen
     settleFace=setTimeout(()=>{if(screen===place&&comp()===k&&edition()===group)showFace('lan')},4900)
   }
-  const live=k==='snow'&&group==='cel'&&snowEnabled()
+  const live=group==='cel'&&motionEnabled()
   const tag=[k,group,exp,live?'motion':'still'].join('.')
   refreshName()
   if(live){
     body.dataset.series=group
     Object.assign(portrait.dataset,{face:tag,exp,person:k})
-    snowPerform(exp)
+    perform(k,exp)
     return
   }
-  stopSnow()
+  stopMotion()
   if(portrait.dataset.face===tag)return
   const old=portrait.lastElementChild
   const content=document.createElement('span')
-  content.className='portraitFrame'+(exp==='hero'?' keyArt':group==='cel'?' closeUp':'')
+  content.className='portraitFrame'+(exp==='hero'||(group==='cel'&&k!=='snow')?' keyArt':group==='cel'?' closeUp':'')
   const sprite=document.createElement('span')
   sprite.className='shotCell'
   paintCell(sprite,k,group,exp)
@@ -102,20 +103,21 @@ function castMenu(group=edition()){
   const lens=group==='lens',list=Object.keys(people).filter(k=>lensKeys.includes(k)===lens)
   const selected=group===edition()
   let tabs=Object.entries(series).map(([s,label])=>btn(label,'','collection:'+s,s===group?'on':'','aria-pressed="'+(s===group)+'"')).join('')
-  if(group==='cel'&&comp()==='snow'&&selected)tabs+=btn('白汐动态 · '+(snowEnabled()?'开':'关'),'','liveSnow','motionChoice','aria-pressed="'+snowEnabled()+'"')
+  if(group==='cel'&&selected)tabs+=btn('动态立绘 · '+(motionEnabled()?'开':'关'),'','motion','motionChoice','aria-pressed="'+motionEnabled()+'"')
   const cards=list.map(k=>{
     const [name,tag,timbre]=people[k],active=selected&&k===comp()
     return '<button data-act="who:'+k+'" class="castCard '+(active?'on':'')+'" aria-pressed="'+active+'" aria-label="'+name+'，'+tag+'"><i class="faceTile"><i></i></i><span><strong>'+name+'</strong> '+tag+'<small>'+timbre+'</small></span>'+(active?icon('mark'):'')+'</button>'
   }).join('')
   const quote=selected?voiceBook().hello[1]:lens?'四位虚构棋伴，以离线立绘模拟视频画面。':'点选一位棋伴，听听她的问候。'
   modal('今夜和谁下棋','<div class="seriesTabs">'+tabs+'</div><div class="castList '+(lens?'lens':'drawn')+'">'+cards+'</div><div id="quote">'+quote+'</div><div class="row">'+
-    (selected?btn('试听','sound','sample','minor')+btn(group==='cel'&&comp()==='snow'&&snowEnabled()?'试动作':'看表情','','mood','minor')+btn('就选她','mark','close','primary'):btn('返回当前棋伴','back','cast','minor'))+'</div>','wardrobe')
+    (selected?btn('试听','sound','sample','minor')+btn(group==='cel'&&motionEnabled()?'试动作':'看表情','','mood','minor')+btn('就选她','mark','close','primary'):btn('返回当前棋伴','back','cast','minor'))+'</div>','wardrobe')
   $$('.faceTile i').forEach((el,i)=>paintCell(el,list[i],group,group==='cel'?'hero':'lan'))
 }
 function previewMood(){
-  if(comp()==='snow'&&edition()==='cel'&&snowEnabled()){
+  if(edition()==='cel'&&motionEnabled()){
     closeModal()
     say('tap2')
+    if(comp()==='claude')showFace('think')
     return
   }
   const k=comp(),seq=expressions(k,edition()),el=$('.castCard.on .faceTile i')

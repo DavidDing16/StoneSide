@@ -6,11 +6,11 @@ InstallDir "$LOCALAPPDATA\Programs\StoneSide"
 SetCompressor /SOLID lzma
 SetCompressorDictSize 16
 ShowInstDetails nevershow
-BrandingText "StoneSide  ·  0.1"
-VIProductVersion "0.1.0.0"
+BrandingText "StoneSide  ·  0.11"
+VIProductVersion "0.11.0.0"
 VIAddVersionKey "ProductName" "留一手"
 VIAddVersionKey "FileDescription" "StoneSide · KataGo 离线围棋"
-VIAddVersionKey "FileVersion" "0.1.0"
+VIAddVersionKey "FileVersion" "0.11.0"
 VIAddVersionKey "LegalCopyright" "OneMove Contributors"
 !define MUI_ICON "StoneSide\StoneSide.ico"
 !define MUI_UNICON "StoneSide\StoneSide.ico"
@@ -56,7 +56,7 @@ Section "留一手"
     CreateShortCut "$DESKTOP\留一手.lnk" "$INSTDIR\py\python.exe" '-B "$INSTDIR\engine\server.py"' "$INSTDIR\StoneSide.ico"
     CreateShortCut "$SMPROGRAMS\留一手.lnk" "$INSTDIR\py\python.exe" '-B "$INSTDIR\engine\server.py"' "$INSTDIR\StoneSide.ico"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\StoneSide" "DisplayName" "留一手 · StoneSide"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\StoneSide" "DisplayVersion" "0.1.0"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\StoneSide" "DisplayVersion" "0.11.0"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\StoneSide" "Publisher" "OneMove Contributors"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\StoneSide" "UninstallString" '"$INSTDIR\Uninstall.exe"'
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\StoneSide" "InstallLocation" "$INSTDIR"

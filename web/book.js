@@ -129,7 +129,7 @@ function leaveReview(){
 function sgf(obj){
   const n=obj.n,p=puzzleById(obj.pid),abc='abcdefghijklmnopqrstuvwxyz',pt=i=>i<0?'':abc[i%n]+abc[Math.floor(i/n)]
   const player=c=>obj.imported?colorName(c)+'棋':obj.two?colorName(c)+'棋':obj.color===c?'执棋人':people[obj.who]?.[0]||'棋伴'
-  let s='(;GM[1]FF[4]CA[UTF-8]AP[StoneSide:0.1]SZ['+n+']KM['+(obj.mode==='go'?'7.5':'0')+']RU['+(obj.mode==='go'?'Chinese':'First Capture')+']PB['+player(1)+']PW['+player(2)+']GN[留一手 · '+gameTitle(obj)+']'
+  let s='(;GM[1]FF[4]CA[UTF-8]AP[StoneSide:0.11]SZ['+n+']KM['+(obj.mode==='go'?'7.5':'0')+']RU['+(obj.mode==='go'?'Chinese':'First Capture')+']PB['+player(1)+']PW['+player(2)+']GN[留一手 · '+gameTitle(obj)+']'
   if(obj.finished&&!p&&!obj.imported){
     const res=obj.winner?(obj.winner===1?'B':'W')+'+'+(obj.scoreDone?F.score(boardNow(inflate(obj)),obj.dead).margin:obj.mode==='quick'?'':'R'):'0'
     s+='RE['+res+']'

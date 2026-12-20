@@ -72,3 +72,5 @@ dialog.wardrobe{width:min(94vw,780px,max(595px,97vh));max-height:96dvh}
  body:not([data-screen=cover])[data-series=cel] .portraitFrame{width:min(40vw,70cqh)}
  body:not([data-screen=cover]) .lensBadge{display:none}
 }
+
+.faceTile i canvas,.shotCell canvas{width:100%;height:100%;display:block}

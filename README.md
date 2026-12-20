@@ -12,6 +12,16 @@
 
 StoneSide is an offline Go companion for Windows. Play against KataGo with eight voiced characters, review SGF games and explore variations. The interface and dialogue are in Simplified Chinese.
 
+## 0.11 动态立绘
+
+四位漫画棋伴都能动了。克劳德思考时会抬起手中的棋谱，双星用指尖点着脸颊，猫耳会轻轻一抖。沧沫的鳍耳和鲸尾跟着她的情绪摆动。白汐保留原来的执子动作。
+
+![四位漫画棋伴](docs/drawn.jpg)
+
+在「换棋伴 → 漫画」点选角色，再点「试动作」。语音、口型和表情都在本机播放。可以关掉「动态立绘」看静态表情。项目采用自带的分层动画代码，[动作与口型说明](docs/reading.md#四位棋伴的动态立绘)介绍了具体做法。
+
+从下方 GitHub Release 下载 0.11。免安装版解压后运行 `run.cmd`。
+
 ## 开始一局
 
 两种版本都有八位棋伴、中文配音和运行环境。使用 64 位 Windows，无需账号或 API 密钥，可以离线对弈。
@@ -43,12 +53,12 @@ StoneSide is an offline Go companion for Windows. Play against KataGo with eight
 
 | 漫画 | 模拟镜头 |
 | --- | --- |
-| ![白汐、克劳德、双星、沧沫](docs/drawn.jpg) | ![小眠、阿遥、知秋、晚晴](docs/companions.jpg) |
+| ![双星执白](docs/gem.jpg) | ![小眠、阿遥、知秋、晚晴](docs/companions.jpg) |
 | 白汐重取势，克劳德先补强，双星爱脱先，沧沫先联络。 | 小眠爱缠斗，阿遥四处出击，知秋求厚势，晚晴抢大场。 |
 
 八位虚构棋伴共有 **870 条预制普通话配音**。她们的棋风只在相近候选间轻调，可以在偏好设置里关掉。全力档直接使用常规搜索的首选点。
 
-在「换棋伴 → 漫画」选择白汐，点「试动作」看她执子、眨眼，随声音调整口型。模拟镜头使用预制的写实表情图，不会访问摄像头。想听她们怎么评价同一手棋，打开「留声簿 → 听她说话 → 棋招」。
+模拟镜头使用预制的写实表情图，不会访问摄像头。想听她们怎么评价同一手棋，打开「留声簿 → 听她说话 → 棋招」。
 
 除了慢棋，还有同屏双人、一吃棋、枕边六局、十八道短题，以及一张可以用黑白棋子弹奏的琴。八处背景和三首配乐可自由切换。
 
@@ -77,6 +87,8 @@ python -B tests/pronunciation.py
 python -B tests/gpt_voice_test.py
 python -B tests/discovery.py
 python -B tests/engine_test.py out/StoneSide
+# 可选，需要 Playwright 和 Chromium
+python -B tests/portraits.py out/StoneSide/留一手.html
 ```
 
 - `web/` 是棋桌、立绘和对白逻辑，`engine/` 是本机服务与选点策略，`rules/` 是棋规和轻量搜索。
@@ -90,5 +102,4 @@ python -B tests/engine_test.py out/StoneSide
 
 感谢 [KataGo](https://github.com/lightvector/KataGo) 和 [Human SL](legal/HumanSL.txt)。本项目与棋力平台和模型提供方没有隶属关系。
 
-自写代码使用 [MIT 许可](LICENSE)，保留版权和许可声明即可修改、再分发和商用。项目作者对随附原创台词、音乐、美术与音频享有的可授权权利也按 MIT 提供。角色立绘和语音使用 AI 工具制作。克劳德为非官方同人形象，第三方名称和造型权利不在 MIT 授权范围内。引擎、模型、采样和其他第三方组件各自适用原许可，见[组件与素材说明](legal/NOTICE.md)。
-
+自写代码使用 [MIT 许可](LICENSE)，保留版权和许可声明即可修改、再分发和商用。项目作者对随附原创台词、音乐、美术与音频享有的可授权权利也按 MIT 提供。角色立绘和语音使用 AI 工具制作。克劳德、双星和沧沫为依据参考图改绘的非官方同人形象，第三方名称、原设和造型的权利不在 MIT 授权范围内。引擎、模型、采样和其他第三方组件各自适用原许可，见[组件与素材说明](legal/NOTICE.md)。
