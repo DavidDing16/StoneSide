@@ -21,7 +21,6 @@ def fetch(cache,key):
         raise ValueError('SHA-256 mismatch: '+key)
     return path
 
-EXAMPLES={'docs/examples/ownership.sgf','docs/examples/tenuki.sgf'}
 SOURCE_PARTS={'rules/puzzles/api.part','rules/puzzles/engine.part'}
 
 def sources(out):
@@ -31,10 +30,10 @@ def sources(out):
             if p.is_symlink() or (p.suffix.lower()=='.txt' and 'key' in p.name.lower()):continue
             if r.parts[0] not in ('LICENSE','README.md','RANKS.md','.gitattributes','.gitignore','docs','engine','legal','assets','rules','web','tools','tests'):continue
             if not p.is_file() or '__pycache__' in r.parts or '.proof' in r.parts or 'runtime' in r.parts:continue
-            if p.suffix not in ('','.md','.txt','.py','.c','.js','.html','.css','.nsi','.mp3','.ico','.webp','.jpg','.json','.wav','.cfg','.csv','.cpp','.cjs') and r.as_posix() not in EXAMPLES | SOURCE_PARTS:continue
+            if p.suffix not in ('','.md','.txt','.py','.c','.js','.html','.css','.nsi','.mp3','.ico','.webp','.jpg','.png','.json','.wav','.cfg','.csv','.cpp','.cjs') and r.as_posix() not in SOURCE_PARTS:continue
             if r.parts[0]=='engine' and p.suffix not in ('.py','.cfg'):continue
             if p.suffix=='.json' and r.parts[0]!='assets' and r.as_posix() not in ('tools/mandarin/readings.json','tools/mandarin/sound.json','tools/mandarin/contours.json'):continue
-            if p.suffix not in ('.mp3','.webp','.jpg','.ico','.wav') and re.search(rb'sk-[A-Za-z0-9_-]{32,}',p.read_bytes()):
+            if p.suffix not in ('.mp3','.webp','.jpg','.png','.ico','.wav') and re.search(rb'sk-[A-Za-z0-9_-]{32,}',p.read_bytes()):
                 raise ValueError('Possible API credential in '+r.as_posix())
             z.write(p,str(Path('StoneSide')/r))
 
@@ -61,9 +60,7 @@ def package(out,cache,eng,with_msi=False):
         for f in (root/'engine').iterdir():
             if f.suffix in ('.py','.cfg'):shutil.copyfile(f,game/'engine'/f.name)
         for f in ['LICENSE','RANKS.md','README.md']:shutil.copyfile(root/f,game/f)
-        shutil.copytree(root/'docs',game/'docs',ignore=lambda d,names:[
-            name for name in names if name.lower().endswith('.sgf') and
-            Path(d,name).relative_to(root).as_posix() not in EXAMPLES])
+        shutil.copytree(root/'docs',game/'docs',ignore=shutil.ignore_patterns('*.sgf'))
         shutil.copytree(root/'legal',game/'legal')
         shutil.copyfile(root/'assets/StoneSide.ico',game/'StoneSide.ico')
         (game/'py/python313._pth').write_text('python313.zip\n.\n../engine\n',encoding='ascii')

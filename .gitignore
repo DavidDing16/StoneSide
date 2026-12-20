@@ -2,8 +2,6 @@ __pycache__/
 *.pyc
 *.log
 *.sgf
-!docs/examples/ownership.sgf
-!docs/examples/tenuki.sgf
 *.7z.*
 out/
 cache/

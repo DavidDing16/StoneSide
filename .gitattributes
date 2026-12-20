@@ -2,5 +2,6 @@
 *.mp3 binary
 *.wav binary
 *.jpg binary
+*.png binary
 *.ico binary
 *.webp binary

@@ -2,19 +2,15 @@
 
 **和一位会读棋的棋伴，安静地下完一盘围棋。**
 
-[下载 Windows 版](https://github.com/DavidDing16/StoneSide/releases/latest) · [看一盘棋](#右上角的三颗白子还活着吗) · [八位棋伴](#今夜和谁下棋) · [从源码构建](#从源码构建)
+[下载 Windows 版](https://github.com/DavidDing16/StoneSide/releases/latest) · [对弈与复盘](#对弈与复盘) · [八位棋伴](#今夜和谁下棋) · [从源码构建](#从源码构建)
 
-![白汐执黑，应在 R18。右上角的三颗白子只剩两气。](docs/match.jpg)
+![19 路实战，白汐执白。第 46 手，白 Q9。](docs/match.png)
 
-右上还在交战，你忽然把黑子放在了天元。小眠看了看棋盘，忍不住问了一句。
+*19 路实战 · 白汐执白 · 4D · 第 46 手，白 Q9。*
 
-> 哎呀，这里你也敢脱先？
+从开局到收官，棋盘旁的她会看着局势变化。你抓住她的失误，她会懊恼。你在激战中突然脱先，她也许会追问一句。点 **看解读**，可以回看刚才两手的落点，比较实战与 KataGo 的推荐。
 
-换成克劳德，她会说「这里还敢脱先？胆子可真大。」
-
-她们有时也会安静地跟着你去别处。只有当 KataGo 的候选着、实战目差和棋伴下一手都指向同一个局部时，才可能听到这句提醒。想知道她为什么这么说，点 **看解读** 就能核对落点和估计损失。
-
-StoneSide is a free, offline Go companion for Windows. Play against KataGo, review SGF games, and explore life and death with eight voiced characters. The interface and dialogue are in Simplified Chinese.
+StoneSide is an offline Go companion for Windows. Play against KataGo with eight voiced characters, review SGF games and explore variations. The interface and dialogue are in Simplified Chinese.
 
 ## 开始一局
 
@@ -26,16 +22,9 @@ StoneSide is a free, offline Go companion for Windows. Play against KataGo, revi
 
 [开局设置](docs/setup.jpg) · [场景与偏好](docs/settings.jpg) · [棋力测量方法](RANKS.md)
 
-## 右上角的三颗白子还活着吗？
+## 对弈与复盘
 
-在「我的棋谱 → 导入 SGF」打开 [黑围白练习](docs/examples/ownership.sgf)。停在第 21 手，选择「分析 → 详看 → 点选一块棋看死活」，点右上角 **R17** 的白子。
-
-![实机复盘。三颗白子仍在盘上，所在点却全部偏黑。](docs/ownership.jpg)
-
-白棋还有两口气。判断这串棋能否活下来，要看三颗白子**各自所在的点**最终倾向归谁。图中三个点都偏黑，平均归属 +0.88，棋桌提示「很可能已死」。归属值不等于死亡概率。遇到劫争、双活或变化复杂的局部，可以回到复盘点「试下」，亲自摆一遍。
-
-再试试 [右上脱先练习](docs/examples/tenuki.sgf)。在第 8 手选「接手 → 全力搜索 → 我执黑」，先走一次 K10，再回到原谱换走 S15。看看对手去了哪里，两次的目差又有多大。两份棋谱均随桌面版放在 `docs/examples`。
-
+- **局部判断**　在实战或复盘的分析面板点选一串棋，查看气数、区域归属和判断分歧。碰上劫争、双活或复杂对杀，可以直接摆变化验证。
 - **读棋**　识别部分长、扳、刺、小飞、一间跳和两类星位定式开头。接触战中还会留意贸然脱先、过度纠缠和局部死活的变化。[识别条件和局限](docs/reading.md)
 - **复盘**　导入普通无让子 SGF 的首局主线，逐手回放、摆变化、比较候选点，或用「找转折」回到失误前。接手后原谱保留。
 - **棋力**　9、13、19 路，中国数子，黑贴 7.5 目。内置 13 档选择，含 10K、5K、1K、1D 至 9D 和全力搜索。19 路段位参照野狐历史棋谱的选点分布，未经过平台实战定段。
