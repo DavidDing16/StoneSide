@@ -1,0 +1,131 @@
+  const story = [], daily = [], archive = new Map();
+  const pack = b => Array.from(b, v => '.XO'[v]).join('');
+  const unpack = s => [...s].map(t => '.XO'.indexOf(t));
+  for (const record of library) {
+    const [id, plies, title, intro, hints, explain, comments, rows] = record;
+    const s = rows[0][0], board = unpack(s), n = Math.sqrt(s.length);
+    const map = new Map();
+    for (const [key, left, move, responses] of rows) {
+      const turn = (plies + 1) / 2 - left;
+      const moves = new Map();
+      for (let k = 0; k < responses.length; k += 4) {
+        const [black, white, depth, counter] = responses.slice(k, k + 4);
+        moves.set(black, { white, depth, counter });
+      }
+      map.set(key, { turn, left, move, moves });
+    }
+    const solution = [];
+    let a = board;
+    for (let i = 0; i < plies; i += 2) {
+      const node = map.get(pack(a));
+      const b = node.move, w = node.moves.get(b).white;
+      solution.push(b);
+      if (w < 0) break;
+      solution.push(w);
+      a = a.slice();
+      a[b] = 1;
+      a[w] = 2;
+    }
+    const p = { id, title, n, board, plies, intro, hint: hints[0], explain, solution };
+    archive.set(id, { p, map, hints, comments });
+    (id[0] === 's' ? story : daily).push(p);
+  }
+  function lookup(p, board) {
+    const rec = archive.get(typeof p === 'string' ? p : p?.id);
+    if (!rec) return null;
+    const node = rec.map.get(pack(board || rec.p.board));
+    if (!node) return null;
+    return { rec, node };
+  }
+  function guide(p, board) {
+    const found = lookup(p, board);
+    if (!found) return { move: -1, hint: '退回上一手，重新看看局面。' };
+    const { rec, node } = found;
+    return { move: node.move, hint: rec.hints[node.turn] };
+  }
+  const amount = x => ['零','一','两','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五'][x] || String(x);
+  // Explain the tempting alternative, not just the resulting score.
+  // The keys include the actual reply so a changed line cannot leave
+  // an obsolete description attached to an unrelated white move.
+  function lesson(id, turn, black, white) {
+    if (id === 's1' && white === 'A3') return '白 A3 先长出来了。刚才两颗白子共用的最后一口气，就在这里。';
+    if (id === 's2' && turn === 0 && white === 'D4') return '白 D4 提走 E4。右边这颗黑子只有一气，得先接回来。';
+    if (id === 's6' && turn >= 2 && turn <= 5) {
+      if (black === 'C1' && white === 'A1') return '公气填早了。左下黑棋只剩 A1，白一落子就提走四颗。';
+      if (black === 'A1' && white === 'C1') return '往角里缩，把自己的气填掉了。白 C1 抢走公气，提黑四子。';
+      if (black === 'E1' && white === 'E3') return '右边少接了一手。白 E3 先提掉 E1、E2。';
+    }
+    const notes = {
+      's3.0.B5.B3': '白 B3 接回同伴，一下有了四气。想想怎样把它赶向边上。',
+      's3.1.A5.A3': '往角上一堵，自己也只剩一气。白 A3 先提走左上两颗黑子。',
+      's3.2.D5.E5': '黑 D5 接长，还是只有一气。白 E5 把这三颗黑子全提走了。',
+      's4.0.C4.D3': '白 D3 逃向宽处，长到三气。另一边的白棋也有三气。',
+      's4.1.C3.B4': '白 B4 连通了两边。再试一次，先把这两串白棋分开。',
+      's4.2.B3.C2': '追到这里，白 C2 就有三气了。回头看看左上那一串。',
+      's4.2.B5.A3': '白 A3 逃出来，又有两气。黑只剩一次落子的机会。',
+      's5.0.C3.B1': '白 B1 打吃底边。即使黑 E1 逃，白 E2 就能提掉三子。',
+      's5.0.E2.E3': '白 E3 打吃。黑若 E1 接回，白 B1 就能把整串黑棋提掉。',
+      's5.1.C3.D3': '白 D3 向外长，又有了三气。这一回要把它往另一边赶。',
+      's5.2.E2.C4': '白 C4 接回左上，一下有了五气。先把接头的路封住。',
+      's5.3.E1.B1': '黑 E1 把自己的气也填掉了。白 B1 直接提走底边三子。',
+      's6.0.C1.D4': '黑先填了公气，白 D4 又打吃 C4。轮到黑两头忙了。',
+      's6.1.C1.A2': '白 A2 一压，左下只剩 A1。黑再填进去就没有气了。'
+    };
+    return notes[[id, turn, black, white].join('.')];
+  }
+  function whiteNote(before, after, i, n) {
+    const c = coord(n, i), near = chart(n)[i];
+    const current = inspect(after), previous = inspect(before);
+    const calls = current.chains.filter(g => g.side === 1 && g.libs.length === 1);
+    if (calls.length) {
+      const last = calls[0].libs[0];
+      if (current.threat[1] === -2) return '白 ' + c + ' 同时打吃多处。';
+      return '白 ' + c + ' 打吃，黑 ' + coord(n, calls[0].stones[0]) + ' 只剩 ' + coord(n, last) + ' 一气。';
+    }
+    const allies = new Set(near.filter(j => before[j] === 2).map(j => previous.refs[j]));
+    const g = current.refs[i];
+    if (allies.size > 1) return '白 ' + c + ' 把两边接回，共有' + amount(g.libs.length) + '口气。';
+    if (allies.size) return '白 ' + c + ' 长出，这串白棋有' + amount(g.libs.length) + '口气。';
+    const touching = near.find(j => after[j] === 1);
+    if (touching !== undefined) return '白 ' + c + ' 靠住黑 ' + coord(n, touching) + '。';
+    return '白应在 ' + c + '。';
+  }
+  function reply(p, board, i) {
+    const found = lookup(p, board);
+    const fail = text => ({ correct: false, move: -1, text });
+    if (!found) return fail('这条分支已经结束，请退回上一手。');
+    const { rec, node } = found;
+    const choice = node.moves.get(i), n = rec.p.n;
+    if (!choice) {
+      if (!inside(board, i)) return fail('请落在棋盘交叉点上。');
+      return fail(board[i] ? '这里已经有棋子了。' : '这手落下后没有气，也提不到白子。');
+    }
+    const { white: move, depth, counter } = choice;
+    const correct = depth > 0;
+    const black = play(board, i, 1);
+    if (black.winner) return { correct, move, text: '黑 ' + coord(n, i) + ' 提走' + amount(black.captured.length) + '颗白子。' };
+    if (move < 0) return fail('白棋已无合法落点，和棋。');
+    const white = play(black.board, move, 2);
+    if (!correct) {
+      const note = lesson(rec.p.id, node.turn, coord(n, i), coord(n, move));
+      if (note) return { correct, move, text: note };
+    }
+    if (white.winner) {
+      const text = '白 ' + coord(n, move) + ' 先提走' + amount(white.captured.length) + '颗黑子。';
+      return { correct, move, text };
+    }
+    if (correct && rec.comments?.[node.turn]) return { correct, move, text: rec.comments[node.turn] };
+    let text = whiteNote(black.board, white.board, move, n);
+    if (!correct) {
+      const left = 2 * node.left - 3;
+      if (left < 1) text = '白应在 ' + coord(n, move) + '。刚才是最后一手，得直接提子。';
+      else if (counter > 1) text += '白棋可在接下来' + amount(counter * 2 - 2) + '手内抢先提子。';
+      else text += '剩下' + amount(left) + '手，黑棋已无法强行提子。';
+    }
+    return { correct, move, text };
+  }
+  const BayGo = { empty, coord, index, group, play, legal, guide, reply, ai, story, daily };
+  root.BayGo = BayGo;
+  if (typeof module === 'object' && module.exports) module.exports = BayGo;
+})(typeof globalThis === 'object' ? globalThis : window);
+

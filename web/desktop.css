@@ -1,0 +1,91 @@
+.natural .castList.lens .faceTile i,.natural[data-series=lens] .shotCell{filter:saturate(.87) hue-rotate(3deg) brightness(1.025)}
+.natural .castList.lens [data-act="who:mian"] .faceTile i,.natural[data-series=lens] #portrait[data-person=mian] .shotCell{filter:saturate(.95) hue-rotate(3deg) brightness(1.015)}
+.natural .castList:not(.lens) .faceTile i,.natural:not([data-series=lens]) .shotCell{filter:saturate(.91)}
+.wardrobe .castList{max-width:none}
+.seriesTabs .motionChoice{margin-left:auto;color:var(--gold);font-size:14px}
+.readingLink{padding:1px;color:var(--gold);font-size:inherit;line-height:1.25}
+.theatre .tabs button{padding-inline:0;white-space:nowrap}
+@media(max-width:550px){.theatre .tabs{gap:3px}.theatre .tabs button{font-size:13px;letter-spacing:0}}
+@media(max-width:540px){.wardrobe .seriesTabs{gap:12px}.seriesTabs .motionChoice{font-size:12px}}
+@media(min-width:790px){
+ dialog.wardrobe{width:min(95vw,940px,122dvh)}
+ .wardrobe .castList{grid-template-columns:repeat(4,1fr);gap:12px}
+ .wardrobe .castList.drawn{grid-template-columns:repeat(4,1fr);gap:9px}
+ .wardrobe .castList.drawn .castCard>span strong{display:block}
+ .wardrobe .castList.drawn .castCard{aspect-ratio:.77}
+ .wardrobe .castList .castCard{aspect-ratio:.78}
+ .wardrobe .castCard>span{padding:30px 10px 12px;font-size:13px}
+ .wardrobe .castCard>span strong{font-size:18px}
+}
+@media(max-width:789px){
+ .wardrobe .castList{grid-template-columns:repeat(2,1fr);gap:9px}
+ .wardrobe .castList .castCard{aspect-ratio:.92}
+}
+dialog.enginePanel{width:min(94vw,540px)}
+.enginePanel .control,.setup .control{margin:14px 0}
+.enginePanel input{border:1px solid var(--line);border-radius:6px;color:var(--gold);background:#06202a;padding:6px;width:92px;font:inherit;text-align:center}
+.engineLinks,.filePick{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.engineLinks{margin-top:12px}
+.engineLinks button{display:flex;align-items:center;gap:6px;color:var(--gold);font-size:15px}
+.filePick{margin:12px 0;border-bottom:1px solid var(--line);padding-bottom:10px}
+.filePick>div{min-width:0}
+.filePick button{flex:none;min-height:32px;padding:5px 13px;font-size:15px}
+.filePick small{display:block;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;unicode-bidi:plaintext}
+#cfgNote{font-size:14px;line-height:1.5;color:var(--gold);overflow-wrap:anywhere;margin:10px 0}
+.places button span{font-size:clamp(11px,2.8vw,14px)}
+.places img{aspect-ratio:1.93}
+.setup select{max-width:75%}
+.setup .rivals{min-width:0;display:grid;grid-template-columns:1fr 1fr}
+.rivals #opponent{font:inherit;font-size:15px;min-width:0;width:100%;max-width:none;background:#ffda9c;color:#132d34;text-align:center;border:0;border-radius:5px;cursor:pointer;padding:6px 4px}
+.rivals #opponent:has(option:checked:disabled){color:inherit;background:transparent}
+#opponent optgroup,#opponent option{background:#102b39;color:#fff3d9}
+@media(max-width:420px){.rivals #opponent{font-size:14px}}
+@media(max-width:550px){.enginePanel .control{font-size:14px}.tabs button{padding-inline:0;letter-spacing:0}}
+
+
+.preferences .control{margin:10px 0}
+.preferences .places button{padding:0 0 4px}
+.preferences h3{font-size:16px;color:var(--gold);margin:0 0 12px}
+.preferences .tile{margin:0 0 12px}
+.prefsBody{margin-bottom:12px}
+@media(min-width:760px){
+  dialog.preferences{width:min(94vw,840px)}
+  .prefsBody{display:grid;grid-template-columns:1fr 1.05fr;gap:34px}
+  .preferences .places{grid-template-columns:1fr 1fr;gap:10px}
+  .preferences .places img{height:clamp(54px,10vh,82px);object-position:50% 60%}
+  .preferences .places button{border-radius:7px}
+}
+@media(max-width:759px){.preferences .places button span{font-size:12px}.preferences h3{margin-top:18px}}
+@media(min-width:760px) and (max-height:850px){
+  .preferences .dialogHead{padding:13px 0 9px;margin-bottom:14px}
+  .preferences .places img{height:clamp(48px,9vh,75px)}
+  .preferences .row{margin-top:9px}
+  .preferences #sheetBody{padding-bottom:16px}
+  .preferences .control{margin:8px 0}
+}
+
+
+dialog.ownershipDialog{width:min(94vw,calc(74dvh + 360px),1050px)}
+.ownershipGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,30%);align-items:center;gap:30px}
+.ownershipGrid .slab{width:min(100%,68dvh);margin:auto}
+.ownershipCard{display:grid;gap:12px}
+.ownerLegend,.scaleMarks{display:flex;align-items:center;gap:9px;color:var(--gold)}
+.ownerLegend i{display:inline-block;width:13px;height:13px;background:#fff;border:1px solid #d88e44}
+.ownerLegend i.blackPoint{background:#092840;border-color:#66c8cf}
+.ownerLegend i:not(:first-child){margin-left:12px}
+#ownershipText{padding:15px 0;border-block:1px solid var(--line);min-height:160px}
+#ownershipText h3{color:var(--gold);font-size:20px;margin:5px 0}
+#ownershipText p{font-size:15px;margin:4px 0}
+.ownScale{height:6px;border-radius:6px;background:linear-gradient(90deg,#04121a,#618894,#fff);position:relative;margin:12px 6px 6px}
+.ownScale i{width:12px;height:12px;position:absolute;border-radius:50%;background:#f8bf64;border:2px solid #775126;top:-3px;transform:translateX(-50%)}
+.scaleMarks{justify-content:space-between;font:13px system-ui;color:#afc8ca}
+@media(max-width:735px),(max-aspect-ratio:1/1){
+ .ownershipGrid{grid-template-columns:1fr;gap:18px}
+ .ownershipGrid .slab{width:min(100%,49dvh)}
+ .ownershipCard{gap:5px}
+ .ownershipCard .ownerLegend{font-size:14px}
+ #ownershipText{min-height:104px;padding:6px 0}
+ #ownershipText h3{display:inline;margin-left:10px;font-size:16px}
+ #ownershipText b,#ownershipText p{font-size:14px}
+ .ownershipDialog .dialogHead{padding:12px 0;margin-bottom:12px}
+}

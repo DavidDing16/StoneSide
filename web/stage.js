@@ -1,0 +1,148 @@
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const body=document.body,view=$('#view'),sheet=$('#sheet'),F=FullGo,B=BayGo
+const path={
+  home:'M14 5l-7 7 7 7M7 12h14',
+  back:'M5 12h14M12 5l-7 7 7 7', next:'M4 12h16m-7-7 7 7-7 7',prev:'M15 5l-7 7 7 7',fwd:'M9 5l7 7-7 7',
+  close:'M6 6l12 12M6 18 18 6',full:'M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5',
+  sound:'M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6m3-9q6 6 0 12',mute:'M4 9h4l5-4v14l-5-4H4zM17 10l5 5m0-5-5 5',
+  gear:'M4 7h3m4 0h9M4 17h9m4 0h3M7 7a2.3 2.3 0 1 0 4.6 0 2.3 2.3 0 1 0-4.6 0M12.6 17a2.3 2.3 0 1 0 4.6 0 2.3 2.3 0 1 0-4.6 0',
+  book:'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14M5 9h4m6 0h4',
+  history:'M3 11a9 9 0 1 1 2 7M3 5v6h5m4-4v6l3 1.5',
+  puzzle:'M4 4h16v16H4zM4 12h16M12 4v16M6 8a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 16a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+  hint:'M9 17c0-4-4-4-4-9a7 6.5 0 0 1 14 0c0 5-4 5-4 9H9zM10 21h4',
+  undo:'M4 10h10c8 0 8 10 1 10h-4M10 4l-6 6 6 6',
+  pass:'M5 4l11 8-11 8zM20 4v16',
+  star:'M12 2C11 9 9 11 2 12c7 1 9 3 10 10 1-7 3-9 10-10-7-1-9-3-10-10z',
+  music:'M9 17V5l11-2v12M9 17a3.5 2.8 0 1 0-7 0 3.5 2.8 0 1 0 7 0m11-2a3.5 2.8 0 1 0-7 0 3.5 2.8 0 1 0 7 0',
+  wave:'M1 12c4 0 5-7 11-7 4 0 5 4 3 6-1 1-3 1-4 0M2 16q4 1 7-2 2 4 12-1M4 20q4-2 8 0t10-2',
+  mark:'M4 12l5 5L20 6', flag:'M5 21V4q3-3 7 0t8 0v10q-4 3-8 0t-7 0',
+  more:'M5 12h.1m6.9 0h.1m6.9 0h.1',save:'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',retry:'M3 10a9 9 0 1 1 1 7M3 4v6h6',
+  pause:'M8 5v14m8-14v14',play:'M6 4v16l13-8z',eye:'M2 12Q12-4 22 12 12 28 2 12m7 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  fork:'M12 22V9l-5-5m5 13 6-6V5M3 4h4v4m8-4h4v4',skip:'M5 5v14M19 5 9 12l10 7z'
+}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(k==='more'?4:1.65)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+(path[k]||path.star)+'"/></svg>'
+const btn=(label,key,act,cls='',extra='')=>'<button type="button" class="'+cls+'" data-act="'+act+'" '+extra+'>'+(key?icon(key):'')+label+'</button>'
+const tool=(label,key,act)=>btn('',key,act,'tool','title="'+label+'" aria-label="'+label+'"')
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('onemove.v1.'+k))??d}catch{return d}}
+let saved=true
+function store(k,v){try{localStorage.setItem('onemove.v1.'+k,JSON.stringify(v));return true}catch{if(saved)toast('浏览器限制存储。请导出棋谱留存。');saved=false;return false}}
+let opt={voice:96,bgm:40,fx:70,mute:false,quiet:false,coords:true,num:false,confirm:false,drift:true,scene:'park',who:'snow',natural:true,style:true,...read('setting',{})}
+let progress=read('progress',{}),records=read('games',[]),slot=read('active',null)
+let screen='cover',msgTimer,activeVoice=0,spoken='hello',lastSpeak=0,roamTimer,lastTap=Date.now()
+const music=new Audio,voice=new Audio
+let musicKey='',awakened=false,shot=0,utterances={},talk=$('#talk'),portrait=$('#portrait')
+let tuneTarget=1
+function volume(){
+  music.volume=opt.mute?0:opt.bgm/100*tuneTarget
+  voice.volume=opt.mute?0:opt.voice/100
+}
+function tune(key,force=false){
+  if(!art['bgm'+key]||!awakened)return
+  if(key!==musicKey||force){
+    music.src=art['bgm'+key];musicKey=key;music.loop=true
+  }
+  volume()
+  if(music.paused&&screen!=='coda')music.play().catch(()=>{})
+}
+function fx(k){
+  if(!art[k]||opt.mute||!opt.fx)return
+  let a=new Audio(art[k]); a.volume=opt.fx/100;a.play().catch(()=>{})
+}
+function pick(key,n){const id=comp()+key;return key+((utterances[id]=(utterances[id]||0)%n+1))}
+function stoneFx(){fx('stone'+(++shot%3+1))}
+function speakEnd(){activeVoice=0;talk.classList.remove('playing');tuneTarget=1;volume()}
+voice.onended=speakEnd;voice.onerror=speakEnd
+function hush(){voice.pause();speakEnd()}
+function say(k,mode='event'){
+  if(!voiceBook()[k])return
+  const [exp,text,url]=voiceBook()[k],now=Date.now()
+  if(mode==='aside'&&(opt.quiet||activeVoice||now-lastSpeak<7500))return
+  lastSpeak=now;spoken=k;hush()
+  const entrance=mode==='silent'&&screen==='cover'||k==='hello'||k==='resume'||k.startsWith('start')
+  const alternate={tap2:'wink',tap8:'wink',got3:'wink',right3:'wink',tap4:'stone'}
+  showFace(edition()==='cel'?(entrance?'hero':k==='tap4'?exp:alternate[k]||exp):exp)
+  $('#subtitle').textContent=text
+  talk.classList.remove('enter');void talk.offsetWidth;talk.classList.add('enter')
+  if(url&&!opt.mute&&opt.voice&&awakened&&mode!=='silent'){
+    activeVoice=now;tuneTarget=.37;volume()
+    talk.classList.add('playing');voice.src=url
+    voice.play().catch(()=>{if(activeVoice===now)speakEnd()})
+  }
+}
+function hello(){
+  if(awakened)return
+  awakened=true;tune('bay')
+  if(screen==='cover')say(spoken)
+}
+function touch(){
+  if(screen==='coda')return
+  const first=!awakened;hello()
+  if(first)return
+  say(pick('tap',10))
+}
+function toast(text,ms=2200){
+  const n=$('#notice')
+  n.innerText=text;n.classList.add('show')
+  clearTimeout(msgTimer); msgTimer=setTimeout(()=>n.classList.remove('show'),ms)
+}
+function landscape(key){
+  if(!art[key])key='bay'
+  const land=$('#land')
+  if(land.dataset.key===key)return
+  land.dataset.key=key;land.style.backgroundImage='url('+art[key]+')'
+}
+function topbar(title=''){
+  $('#brand').innerHTML=screen==='cover'?'<div class="signature">'+icon('wave')+' 灯下棋约</div>':tool('返回首页','back','home')+'<strong>'+title+'</strong>'
+  $('#tools').innerHTML=(screen==='cover'?tool('留声簿','music','music'):'')+((screen==='cover'||screen==='theatre'||screen==='game'||(screen==='review'&&!review?.record?.pid?.startsWith('s')))?btn('换棋伴','star','cast','changeRole'):'')+tool(opt.mute?'打开声音':'静音',opt.mute?'mute':'sound','mute')+tool('偏好设置','gear','settings')+(document.fullscreenEnabled?tool('切换全屏','full','full'):'')
+}
+function modal(title,content,cls=''){
+  sheet.className=cls
+  $('#sheetBody').innerHTML='<div class="dialogHead"><h2 id="sheetTitle">'+title+'</h2>'+tool('关闭','close','close')+'</div>'+content
+  if(!sheet.open)sheet.showModal()
+  sheet.scrollTop=0
+  sheet.querySelector('.dialogHead button')?.focus({preventScroll:true})
+}
+function closeModal(){if(sheet.open)sheet.close()}
+function screenTo(next,title){
+  closeModal();screen=body.dataset.screen=next;view.innerHTML=''
+  topbar(title);lastTap=Date.now()
+  $('#companion').classList.remove('wide')
+}
+function pair(){return '<span class="pair"><i></i><i></i></span>'}
+function cover(silent=false){
+  invalidate();stopCoda();screenTo('cover');landscape(opt.scene)
+  slot=read('active',slot)
+  const res=slot?.moves?.length, count=B.story.filter(p=>progress[p.id]).length
+  view.innerHTML='<section class="cover"><div class="tit"><img src="'+art.logo+'" alt="留一手"><span class="seal">白<br>汐</span></div>'+
+    '<div class="dedicate"><i></i><span id="tagline">与龙同弈</span><i></i></div>'+
+    '<div class="menu">'+btn(pair()+'<span id="startLabel">'+(res?'续上这盘棋':'和'+pal()+'对弈')+'</span>'+icon('next'),'',res?'continue':'setup','primary start')+
+    (res?btn('另开新局','puzzle','setup','newgame'):'')+
+    '<nav>'+btn('枕边六局<small>'+count+' / 6</small>','book','story')+btn('解棋题','puzzle','daily')+btn('我的棋谱','history','records')+'</nav></div></section>'
+  let h=new Date().getHours()
+  say(!silent?'hello':res?returnLine(slot):h<5?'night':h<17?'day':pick('helloAgain',2)==='helloAgain1'?'hello2':'hello3','silent')
+  tune('bay')
+  refreshName()
+}
+const drift=$('#wind'),wctx=drift.getContext('2d')
+const dust=Array.from({length:74},()=>[Math.random(),Math.random(),Math.random()*6.28,.1+Math.random()*1.9])
+function sizeWind(){drift.width=innerWidth;drift.height=innerHeight}
+sizeWind();window.addEventListener('resize',sizeWind)
+let drawAt=0
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+function driftFrame(t){
+  requestAnimationFrame(driftFrame)
+  if(t-drawAt<41)return
+  drawAt=t
+  const g=wctx,w=drift.width,h=drift.height
+  g.clearRect(0,0,w,h)
+  if(!opt.drift||reduce.matches||document.hidden||sheet.open)return
+  for(let [x,y,b,s] of dust){
+    let a=t*.00032+b,px=((x*w+t*.003*s+Math.sin(a)*18)%(w+30))-12,py=h-((y*h+t*.005*s+Math.cos(a)*14)%(h+20))
+    g.fillStyle='rgba(255,221,149,'+(.32+.31*Math.sin(a*2+s))+')'
+    g.beginPath();g.ellipse(px,py,s*1.36,s*.72,a*1.5,0,Math.PI*2);g.fill()
+  }
+}
+requestAnimationFrame(driftFrame)
+

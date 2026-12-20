@@ -1,0 +1,85 @@
+"""Check the delivered script, Mandarin guides, recordings and optional cloud request format."""
+from pathlib import Path
+import base64
+import io
+import sys
+import unittest
+import wave
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+from gemini_voice import CAST, plan, extract, read
+
+class Pronunciation(unittest.TestCase):
+    def test_all_lines(self):
+        voice = ROOT / 'assets/voice'
+        guides = ROOT / 'tools/mandarin'
+        readings = read(guides / 'readings.json')
+        cast = read(voice / 'cast.json')
+        mapping = read(guides / 'sound.json')
+        studio = read(guides / 'contours.json')
+        self.assertEqual(readings.keys(), cast.keys())
+        self.assertEqual(CAST.keys(), cast.keys())
+        self.assertLessEqual(studio.keys(), cast.keys())
+        total = hao = 0
+        for role in cast:
+            book = read(voice / (role + '.json'))
+            self.assertEqual(book.keys(), readings[role].keys())
+            self.assertEqual(book.keys(), {f.stem for f in (voice / role).glob('*.mp3')})
+            for key, (_, text) in book.items():
+                with self.subTest(role=role, key=key):
+                    total += 1
+                    sentence, syllables = readings[role][key]
+                    units = syllables.split()
+                    self.assertEqual(sentence, text)
+                    self.assertEqual(len(text), len(units))
+                    self.assertGreater((voice / role / (key + '.mp3')).stat().st_size, 1000)
+                    for c, unit in zip(text, units):
+                        if c in '，。！？…、：；':
+                            self.assertEqual(c, unit)
+                        elif unit == 'r5':
+                            self.assertEqual(c, '儿')
+                        else:
+                            self.assertIn(unit[-1], '12345')
+                            self.assertIn(unit[:-1], mapping)
+                        if c == '好':
+                            self.assertEqual(unit, 'hao3')
+                            hao += 1
+                        if c == '长' and key == 'goExtend':
+                            self.assertEqual(unit,'chang2')
+                        if c == '长' and '长高' in text:
+                            self.assertEqual(unit,'zhang3')
+                    for word, reading in [('落子', 'luo4 zi3'), ('礼数', 'li3 shu4'),
+                                          ('数子', 'shu3 zi3'), ('还给我', 'huan2 gei3 wo3'),
+                                          ('弹错', 'tan2 cuo4'), ('调暗', 'tiao2 an4'),
+                                          ('一行', 'yi4 hang2'), ('不行', 'bu4 xing2'),
+                                          ('那行', 'na4 hang2'), ('步调','bu4 diao4')]:
+                        i = text.find(word)
+                        if i >= 0:
+                            self.assertEqual(units[i:i+len(word)], reading.split())
+            for key, (text, start, end) in studio.get(role, {}).items():
+                self.assertEqual(text, book[key][1])
+                self.assertTrue(0 <= start < end)
+        print(total, 'clips,', hao, 'hao3,', sum(map(len, studio.values())), 'pitch adjustments')
+
+    def test_auditions(self):
+        jobs = list(plan(CAST, None))
+        self.assertEqual(len(jobs), sum(map(len, read(ROOT/'tools/mandarin/readings.json').values())))
+        for role, key, payload in jobs:
+            self.assertFalse(payload['store'])
+            self.assertEqual(payload['response_format']['type'], 'audio')
+            content = payload['input'][0]['content'][0]
+            self.assertTrue(content['text'])
+            self.assertEqual(content['annotations'][0]['type'], 'speech_metadata')
+        buf = io.BytesIO()
+        with wave.open(buf, 'wb') as wf:
+            wf.setparams((1, 2, 24000, 0, 'NONE', ''))
+            wf.writeframes(b'\0\0' * 2400)
+        data = base64.b64encode(buf.getvalue()).decode('ascii')
+        step = {'type': 'model_output', 'content': [{'type': 'audio', 'data': data}]}
+        self.assertEqual(extract({'steps': [step]}), buf.getvalue())
+        with self.assertRaises(ValueError):
+            extract({'steps': []})
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,122 @@
+#wind{width:100%;height:100%;max-width:100vw;max-height:100dvh}
+.bar,.bar small,#status>b{text-shadow:0 1px 4px #00141b,0 1px 8px #031522,0 1px 16px #020c15}
+@media(max-aspect-ratio:1/1){
+ body[data-screen=cover] #talk{padding-right:40px}
+ body[data-screen=cover] .who{display:block;position:absolute;right:12px;top:50%;transform:translateY(-50%);margin:0}
+ body[data-screen=cover] .who>*:not(button){display:none}
+ body[data-screen=cover] #listen{height:35px;width:36px}
+ body:not([data-screen=cover]) #figure{left:0;width:44%;height:min(100%,48vw);bottom:50%;transform:translateY(50%)}
+ body:not([data-screen=cover]) #figure:active{transform:translateY(50%)}
+ body:not([data-screen=cover]) .cel{width:100%}
+ #status{border-radius:5px;background:#041f2cc7;padding:3px 9px}
+ #status>b{font-size:14px}
+}
+@media(min-aspect-ratio:1.00001) and (max-aspect-ratio:1.35){
+ body:not([data-screen=cover]) #companion{width:45vw}
+}
+
+.metrics{display:flex;justify-content:space-around;gap:14px;margin:20px 0}
+.metrics>div{text-align:center}
+.metrics strong{font:600 24px/1.5 Georgia;color:var(--gold)}
+.detail{display:inline-flex;padding:1px 10px;font-size:14px;gap:4px}
+#chart{width:100%;display:block;margin:14px 0;background:#031e2baa;border-radius:3px}
+.lineDialog .slab{width:min(100%,55vh);margin:auto}
+.lineDialog #lineMove{font-size:14px;margin-bottom:0;min-height:3em}
+.branchBar input{flex:1;min-width:0;accent-color:var(--gold)}
+.rTools{align-items:center;justify-content:space-evenly;flex-wrap:wrap;gap:5px}
+.rTools .tool{width:33px;height:33px;font-size:14px}
+.replayNote{display:flex;flex-direction:column;padding:10px 16px;gap:5px;justify-content:center}
+.replayNote .analysis{overflow-y:auto;scrollbar-width:thin;line-height:1.55}
+.replayNote .rTools{flex:none}
+#status>b{white-space:nowrap}
+@media(min-aspect-ratio:1.0001) and (max-aspect-ratio:1.35){
+ body:not([data-screen=cover]) #figure{top:0;height:calc(100% - 14vh)}
+}
+@media(min-aspect-ratio:1.0001) and (max-height:620px){
+ .note.minimal{padding:0;height:46px}
+ .replayNote{padding:6px 8px}
+ .rTools .tool{font-size:13px;height:26px;width:26px}
+}
+@media(max-aspect-ratio:1/1){
+ :root{--room:calc(100dvh - var(--sz) - var(--bar) - var(--buttons) - var(--header) - env(safe-area-inset-bottom) - env(safe-area-inset-top) - 42px)}
+ body:not([data-screen=cover]) #talk{top:calc(var(--room)*.04);max-height:44%;right:3%;width:52%}
+ body:not([data-screen=cover]) #figure{width:46%;height:100%;left:0;overflow:hidden;mask-image:linear-gradient(black 75%,transparent 99%)}
+ body:not([data-screen=cover]) #portrait{width:min(60vw,var(--room)*1.18);left:auto;right:-4vw}
+ body:not([data-screen=cover]) .cel{top:45%;bottom:auto;transform:translate(-50%,-50%)}
+ body:not([data-screen=cover]) #portrait img{object-position:center 30%}
+ .note{padding:7px 12px;width:52%;height:calc(var(--room)*.5);top:calc(var(--header) + env(safe-area-inset-top) + var(--room)*.5)}
+ body:has(.minimal):not([data-screen=cover]) #talk{top:18%;max-height:49%}
+ body:has(.minimal) .note{top:calc(var(--header) + env(safe-area-inset-top) + var(--room)*.69);height:40px}
+ .note.minimal{padding:0}
+ .note .meta{padding:5px 12px}
+ .replayNote{gap:3px}
+ .rTools{display:flex;justify-content:space-around;margin-inline:-4px;gap:1px}
+ .rTools .tool{font-size:12px;height:24px;width:24px;border:0}
+ .rTools .link{font-size:12px;padding:1px 2px}
+ .rTools .link svg{display:none}
+ .replayNote .analysis,.replayNote .detail{font-size:13px}
+ .detail{padding:1px 4px}
+}
+@media(max-aspect-ratio:1/1) and (max-height:695px){
+ body:not([data-screen=cover]) #talk{max-height:48%;top:0;padding:6px 8px}
+ .note{font-size:13px;padding:6px 8px}
+ .note h3{margin-bottom:1px}
+ .meta{letter-spacing:-.03em}
+ .replayNote .analysis{font-size:12px}
+ .rTools .tool{display:none}
+ .lineDialog .slab{width:min(100%,44vh)}
+}
+
+.theatre{position:absolute;top:calc(var(--header) + 2vh);left:6vw;width:43vw;bottom:6vh;z-index:3;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:9px;background:linear-gradient(135deg,#0a3c4df8,#021d2bf2);padding:clamp(14px,3vh,40px) clamp(15px,2.5vw,44px);gap:14px}
+.theatre h2{color:var(--gold);display:flex;align-items:baseline;gap:24px}
+.tabs{display:flex;gap:8px}
+.tabs button{font-size:16px;letter-spacing:.1em;color:var(--muted);height:40px;flex:1;border-bottom:2px solid var(--line)}
+.tabs button.on{color:var(--gold);border-color:var(--gold);font-weight:bold}
+.reel{overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#a29c76 transparent;overscroll-behavior:none}
+.linePick{display:flex;width:100%;padding:13px 8px;border-bottom:1px solid #ffffff12;line-height:1.75;text-align:left;justify-content:flex-start;gap:16px}
+.linePick span{color:#9cc6c9;font:italic 16px Georgia}
+.linePick svg{font-size:13px;margin-left:auto}
+.linePick.on{color:var(--gold);background:#c5aa691f}
+body[data-screen=theatre] #talk{bottom:6%}
+@media(max-aspect-ratio:1/1){
+ .theatre{inset:calc(var(--header) + 26vh + env(safe-area-inset-top)) 3vw calc(2vh + env(safe-area-inset-bottom));width:auto;padding:12px 15px;gap:8px}
+ .theatre h2{font-size:18px}
+ .linePick{font-size:15px;padding:11px 3px}
+ .tabs{gap:4px}
+ .tabs button{font-size:14px;height:32px}
+ body[data-screen=theatre] #companion{height:25vh}
+ body[data-screen=theatre] #talk{max-height:90%;top:50%;bottom:auto;transform:translateY(-50%)}
+}
+@media(max-width:380px){
+ .signature{white-space:nowrap;font-size:12px;gap:4px;letter-spacing:.1em}
+ .changeRole{white-space:nowrap;padding:0 8px}
+ #tools{gap:4px}
+ .signature svg{display:none}
+}
+@media(max-width:345px){.changeRole svg{display:none}.changeRole{font-size:13px}#brand strong{font-size:13px;letter-spacing:0}}
+@media(max-height:520px) and (min-aspect-ratio:1.0001){
+ .theatre{inset:52px auto 14px 4vw;gap:7px}
+ .theatre h2{font-size:17px}
+ .tabs button{height:27px;font-size:14px}
+ .linePick{padding:9px 3px;font-size:14px}
+ .theatre>small{display:none}
+}
+
+@media(max-aspect-ratio:1/1){
+ body:not([data-screen=cover]) #figure{top:0;bottom:auto;transform:none;overflow:clip}
+ body:not([data-screen=cover]) #figure:active{transform:none}
+ body:not([data-screen=cover]) #portrait{inset:0;width:100%;height:100%}
+ body:not([data-screen=cover]) .cel{width:100%;top:50%;transform:translate(-50%,-50%)}
+ body:not([data-screen=cover]) #portrait img{object-position:center center}
+ body:not([data-screen=cover]) #talk{right:3%;width:53%}
+ body:not([data-screen=cover]) #companion{overflow:hidden}
+ body:not([data-screen=cover]) #figure{width:44%;mask-image:linear-gradient(black 74%,transparent 96%)}
+ body:not([data-screen=cover]) #portrait{transform:none}
+ body:not([data-screen=cover]) .note{width:53%}
+ body:not([data-screen=cover]) #figure .cel,body:not([data-screen=cover]) #figure img{mask-image:linear-gradient(black 80%,transparent)}
+}
+
+.groupView{width:min(94vw,122vh);max-height:96dvh}
+.groupView #sheetBody{padding:0 16px 16px}
+.groupView .dialogHead{padding:10px 0;margin-bottom:12px}
+.groupPhoto{display:block;width:100%;object-fit:contain;max-height:70vh;border-radius:5px}

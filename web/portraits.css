@@ -1,0 +1,74 @@
+/* Square portrait sheets are sampled in CSS. A small bleed keeps adjacent frames invisible. */
+#portrait{container-type:size}
+.portraitFrame,.faceTile{position:absolute;overflow:hidden;aspect-ratio:1;left:50%;transform:translateX(-50%);display:block}
+.shotCell,.faceTile i{position:absolute;inset:-1.2%;background-repeat:no-repeat;display:block}
+.keyArt .shotCell,.faceTile i[data-frame^=key]{inset:0}
+.portraitFrame{top:4%;width:min(97cqw,90cqh);animation:appear .21s both}
+.portraitFrame.past{animation:fade .21s both}
+body[data-series=cel] .portraitFrame{mask-image:linear-gradient(to right,transparent,#000 6% 94%,transparent),linear-gradient(#000 79%,transparent 100%);mask-composite:intersect}
+body[data-series=cel] .portraitFrame.keyArt{mask-image:linear-gradient(#000 86%,transparent)}
+body[data-series=cel] .portraitFrame.closeUp{border-radius:49% 49% 10% 10% / 22% 22% 15% 15%}
+
+body[data-series=lens] #figure{mask-image:none}
+body[data-series=lens] .portraitFrame{top:8%;width:min(84cqw,78cqh);border-radius:4.4%;box-shadow:0 16px 54px #00132190,0 0 0 1px #f8dfac9e,0 0 0 7px #092d37af;background:#122d39}
+.lensBadge{position:absolute;top:3%;left:3.2%;border-radius:18px;background:#06191e9c;color:white;font:500 12px/2 sans-serif;display:flex;gap:6px;align-items:center;padding:1px 10px;letter-spacing:.08em}
+.lensBadge:before{content:"";width:6px;height:6px;background:#80f1ca;border-radius:50%}
+body[data-series=lens] #portrait:has(.past) .past{z-index:1}
+@media(min-aspect-ratio:1.0001){
+ body:not([data-screen=cover])[data-series=cel] .portraitFrame{top:1%;width:min(91cqw,79cqh,44vw)}
+ body:not([data-screen=cover])[data-series=lens] .portraitFrame{top:2%;width:min(87cqw,65cqh,39vw)}
+ body:not([data-screen=cover])[data-series=lens]:has(.minimal) .portraitFrame{width:min(87cqw,70cqh,39vw)}
+ body:not([data-screen=cover])[data-series=lens] #figure,body:not([data-screen=cover])[data-series=cel] #figure{top:0;bottom:auto;height:100%;mask-image:none}
+}
+dialog.wardrobe{width:min(94vw,780px,max(595px,97vh));max-height:96dvh}
+.wardrobe .dialogHead{margin:0;border:0;padding:16px 0 10px}
+.wardrobe #sheetBody{padding:0 clamp(14px,2vw,24px) 18px}
+.seriesTabs{display:flex;border-bottom:1px solid var(--line);gap:24px;margin-bottom:16px}
+.seriesTabs button{font-size:16px;color:#bdd5d9;border-bottom:2px solid transparent;padding:7px 3px}
+.seriesTabs .on,.seriesTabs button:hover{color:var(--gold);border-color:currentColor}
+.wardrobe .castCard{aspect-ratio:1.08;display:block}
+.faceTile{inset:0 auto auto 50%;width:100%;z-index:-1}
+
+.castList.lens{grid-template-columns:repeat(2,1fr);max-width:min(100%,60vh);margin:auto}
+.castList.lens .castCard{aspect-ratio:1.1}
+.wardrobe .castCard>span{padding:28px 12px 8px;background:linear-gradient(transparent,#041b2ad9 42%,#041b2af7 95%)}
+.wardrobe .castCard>span small{color:#c7dbdf}
+.wardrobe .castCard:hover .faceTile{scale:1.026;transform-origin:center 36%}
+.wardrobe #quote{margin-top:12px;font-size:16px}
+.wardrobe .row{margin-top:12px}
+.wardrobe .row button{min-height:42px;padding:6px 4px;font-size:16px}
+@media(max-height:750px) and (min-aspect-ratio:1.0001){
+ dialog.wardrobe{width:min(94vw,max(488px,102dvh))}
+ .wardrobe .castList{gap:8px}
+ .wardrobe .castCard{aspect-ratio:1.17}
+ .wardrobe .castCard>span{padding:19px 8px 4px;font-size:12px}
+ .wardrobe .castCard>span strong{font-size:16px}
+ .wardrobe .castCard>span small{font-size:12px}
+ .wardrobe .dialogHead{padding:9px 0 3px}
+ .seriesTabs{margin-bottom:9px}
+ .wardrobe #quote,.wardrobe .row{margin-top:8px}
+}
+@media(max-aspect-ratio:1/1){
+ body[data-series=lens] #figure{mask-image:none}
+ body[data-screen=cover][data-series=lens] .portraitFrame{top:17%;width:min(83cqw,65cqh)}
+ body[data-screen=cover][data-series=cel] .portraitFrame{top:12%;width:min(98cqw,78cqh)}
+ body:not([data-screen=cover]) #portrait .portraitFrame{top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(100cqw,100cqh)}
+ body:not([data-screen=cover])[data-series=lens] #figure{mask-image:none;left:0}
+ body:not([data-screen=cover])[data-series=lens] #portrait .portraitFrame{width:min(91cqw,95cqh);box-shadow:0 0 0 1px #f8dfac9e,0 0 0 4px #092d37af}
+ body:not([data-screen=cover]) .lensBadge{display:none}
+ .wardrobe .castList{grid-template-columns:1fr 1fr;gap:8px}
+ .wardrobe .castCard{aspect-ratio:1.05}
+ .wardrobe .castCard>span{padding:18px 6px 5px;font-size:12px;line-height:1.3}
+ .wardrobe .castCard>span strong{font-size:16px}
+ .wardrobe .castCard small{font-size:12px}
+ .wardrobe #quote{font-size:14px}
+ .wardrobe .row{gap:6px}
+ .wardrobe .row button{font-size:14px}
+ .seriesTabs{gap:0;justify-content:space-around}
+ .seriesTabs button{font-size:15px}
+}
+@media(max-height:520px) and (min-aspect-ratio:1.0001){
+ body:not([data-screen=cover])[data-series=lens] .portraitFrame{width:min(35vw,56cqh)}
+ body:not([data-screen=cover])[data-series=cel] .portraitFrame{width:min(40vw,70cqh)}
+ body:not([data-screen=cover]) .lensBadge{display:none}
+}

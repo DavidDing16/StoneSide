@@ -1,0 +1,281 @@
+/* 留一手 · 一吃棋
+ * 离线引擎与复盘题库。规则及接口见同目录说明。
+ * 0 空，1 黑，2 白。以左上角为 0，向右逐行编号。 */
+(function attachBayGo(root) {
+  'use strict';
+
+  const columns = 'ABCDEFGHJKLMNOPQRST';
+  const charts = new Map();
+  function empty(n = 9) {
+    if (!Number.isInteger(n) || n < 2 || n > columns.length) throw RangeError('不支持的棋盘大小');
+    return Array(n * n).fill(0);
+  }
+  function chart(n) {
+    if (charts.has(n)) return charts.get(n);
+    const points = empty(n).map((_, i) => {
+      const x = i % n, y = Math.floor(i / n), near = [];
+      if (x > 0) near.push(i - 1);
+      if (x < n - 1) near.push(i + 1);
+      if (y > 0) near.push(i - n);
+      if (y < n - 1) near.push(i + n);
+      return near;
+    });
+    charts.set(n, points);
+    return points;
+  }
+  const inside = (board, i) => Number.isInteger(i) && i >= 0 && i < board.length;
+  function coord(n, i) {
+    return Number.isInteger(i) && i >= 0 && i < n * n ? columns[i % n] + (n - Math.floor(i / n)) : '';
+  }
+  function index(n, s) {
+    const m = /^([a-hj-t])([1-9][0-9]?)$/i.exec(String(s).trim());
+    if (!m) return -1;
+    const x = columns.indexOf(m[1].toUpperCase()), y = n - Number(m[2]);
+    return x < n && y >= 0 ? n * y + x : -1;
+  }
+  function group(board, i) {
+    if (!inside(board, i) || !board[i]) return { stones: [], libs: [] };
+    const near = chart(Math.sqrt(board.length)), stones = [i], libs = [];
+    const seen = new Uint8Array(board.length);
+    seen[i] = 1;
+    for (let k = 0; k < stones.length; k++) {
+      for (const j of near[stones[k]]) {
+        if (seen[j]) continue;
+        seen[j] = 1;
+        if (!board[j]) libs.push(j);
+        else if (board[j] === board[i]) stones.push(j);
+      }
+    }
+    return { stones, libs };
+  }
+
+  // Label each connected string once. Distinct strings sharing the very same
+  // last liberty count as one threat, since a single stone may save both.
+  function inspect(board) {
+    const near = chart(Math.sqrt(board.length)), refs = Array(board.length), chains = [];
+    const marks = new Uint16Array(board.length);
+    const threat = [-1, -1, -1], picks = [[], [], []];
+    let score = 0;
+    for (let i = 0; i < board.length; i++) {
+      const side = board[i];
+      if (!side || refs[i]) continue;
+      const stones = [i], libs = [], c = { side, stones, libs };
+      chains.push(c);
+      refs[i] = c;
+      for (let k = 0; k < stones.length; k++) {
+        for (const j of near[stones[k]]) {
+          if (!board[j]) {
+            if (marks[j] !== i + 1) {
+              marks[j] = i + 1;
+              libs.push(j);
+            }
+          } else if (board[j] === side && !refs[j]) {
+            refs[j] = c;
+            stones.push(j);
+          }
+        }
+      }
+      const t = libs.length;
+      if (t === 1) {
+        const a = libs[0];
+        if (!picks[side].includes(a)) picks[side].push(a);
+        threat[side] = picks[side].length === 1 ? a : -2;
+      }
+      // A single fragile chain can lose the whole game. Extra liberties
+      // have diminishing value. Black is positive, white is negative.
+      const life = t <= 1 ? -540 : t === 2 ? -114 : t === 3 ? -23 : Math.min(4, t - 4) * 5;
+      score += (side === 1 ? 1 : -1) * (life + Math.min(4, stones.length - 1) * 4);
+    }
+    return { near, refs, chains, threat, picks, score };
+  }
+  function possible(info, board, i, side) {
+    for (const j of info.near[i]) {
+      if (!board[j]) return true;
+      const c = info.refs[j];
+      if (c.side === side ? c.libs.length > 1 : c.libs.length === 1) return true;
+    }
+    return false;
+  }
+  function legal(board, side) {
+    if (side !== 1 && side !== 2) return [];
+    const info = inspect(board), moves = [];
+    for (let i = 0; i < board.length; i++) {
+      if (!board[i] && possible(info, board, i, side)) moves.push(i);
+    }
+    return moves;
+  }
+  function play(board, i, side) {
+    function reject(reason) {
+      return { ok: false, board, captured: [], winner: 0, reason, draw: false };
+    }
+    if (!inside(board, i) || (side !== 1 && side !== 2)) return reject('outside');
+    if (board[i]) return reject('occupied');
+    const b = board.slice(), captured = [], near = chart(Math.sqrt(board.length));
+    b[i] = side;
+    // Test captures first. A move may have zero liberties until the
+    // opposing stones are removed (e.g. filling the last shared liberty).
+    for (const j of near[i]) {
+      if (b[j] !== 3 - side) continue;
+      const enemy = group(b, j);
+      if (enemy.libs.length) continue;
+      for (const k of enemy.stones) {
+        b[k] = 0;
+        captured.push(k);
+      }
+    }
+    const winner = captured.length ? side : 0;
+    if (!winner && !group(b, i).libs.length) return reject('suicide');
+    let draw = false;
+    if (!winner) {
+      draw = true;
+      const info = inspect(b);
+      for (let j = 0; j < b.length; j++) {
+        if (!b[j] && possible(info, b, j, 3 - side)) { draw = false; break; }
+      }
+    }
+    return { ok: true, board: b, captured, winner, reason: '', draw };
+  }
+
+  // Candidate ordering for free play. Predict liberties of the merged
+  // chain without changing the board. At this point no capture exists.
+  function ranked(board, side, info, preferred = -1) {
+    const list = [], seen = new Uint16Array(board.length);
+    const n = Math.sqrt(board.length), mid = (n - 1) / 2, forced = info.threat[side];
+    const from = forced >= 0 ? forced : 0, to = forced >= 0 ? forced + 1 : board.length;
+    for (let i = from; i < to; i++) {
+      if (board[i]) continue;
+      let lib = 0, attack = 0, defend = 0, adj = 0, width = 0;
+      const local = [];
+      seen[i] = i + 1;
+      for (const j of info.near[i]) {
+        if (!board[j]) {
+          if (seen[j] !== i + 1) { lib++; seen[j] = i + 1; }
+          continue;
+        }
+        const c = info.refs[j];
+        if (local.includes(c)) continue;
+        local.push(c);
+        const t = c.libs.length;
+        if (board[j] === side) {
+          defend += t === 1 ? 900 : t === 2 ? 130 : t === 3 ? 31 : 2;
+          width++;
+          for (const k of c.libs) {
+            if (seen[k] !== i + 1) { lib++; seen[k] = i + 1; }
+          }
+        } else {
+          if (t === 2) attack++;
+          adj += t === 3 ? 53 : 13;
+        }
+      }
+      if (!lib) continue;
+      const center = Math.abs(i % n - mid) + Math.abs(Math.floor(i / n) - mid);
+      let value = attack * 260 + defend + adj - center * 2 + width * 4;
+      value += lib === 1 ? -5000 : lib === 2 ? -104 : lib === 3 ? -13 : Math.min(6, lib) * 4;
+      list.push({ i, lib, attack, value, rank: value + (i === preferred ? 10000 : 0) });
+    }
+    list.sort((a, b) => b.rank - a.rank);
+    return list;
+  }
+
+  function ai(input, side, level = 2, ms = 450) {
+    if ((side !== 1 && side !== 2) || !input?.length) return -1;
+    const clock = typeof performance === 'object' && typeof performance.now === 'function'
+      ? () => performance.now() : () => Date.now();
+    const deadline = clock() + Math.max(0, Math.min(5000, +ms || 0));
+    const board = input.slice(), first = inspect(board);
+    const capture = first.picks[3 - side];
+    if (capture.length) {
+      let most = -1, q = capture[0];
+      for (const i of capture) {
+        const size = play(board, i, side).captured.length;
+        if (size > most) { q = i; most = size; }
+      }
+      return q;
+    }
+    if (!board.some(Boolean)) return Math.floor(board.length / 2);
+    const start = ranked(board, side, first);
+    if (!start.length) {
+      // The only saving move could be suicide. Other moves are legal
+      // but allow an immediate capture; do not pass in that case.
+      return legal(board, side)[0] ?? -1;
+    }
+    if (start.length === 1 || start[0].lib <= 1 || first.threat[side] === -2) return start[0].i;
+    if (+level !== 2) {
+      const pool = start.filter(m => m.lib >= 2 && m.value >= start[0].value - 85).slice(0, 7);
+      return pool[Math.floor(Math.random() ** 1.7 * pool.length)].i;
+    }
+    // Iterative negamax with forced atari continuations, tactical leaf
+    // search and lower/upper transposition bounds. The last fully
+    // completed iteration supplies the move if the clock expires.
+    const MATE = 100000, INF = MATE + 1;
+    const table = new Map(), stop = {};
+    let visits = 0, chosen = start[0].i, pv = chosen;
+    function search(side, depth, ply, low, high, tail) {
+      if ((visits++ & 15) === 0 && clock() >= deadline) throw stop;
+      const info = ply === 0 ? first : inspect(board);
+      if (info.picks[3 - side].length) return MATE - ply;
+      if (info.threat[side] === -2) {
+        for (let j = 0; j < board.length; j++) {
+          if (!board[j] && possible(info, board, j, side)) return -MATE + ply + 1;
+        }
+        return 0;
+      }
+      const forced = info.threat[side] >= 0;
+      const stand = info.score * (side === 1 ? 1 : -1);
+      if (ply >= 32) return stand;
+      const key = depth > 0 ? board.join('') : '';
+      const memo = key && table.get(key);
+      const alpha = low, beta = high;
+      if (memo && memo.depth >= depth) {
+        if (memo.kind === 0) return memo.value;
+        if (memo.kind > 0) low = Math.max(low, memo.value);
+        else high = Math.min(high, memo.value);
+        if (low >= high) return memo.value;
+      }
+      const pref = ply === 0 ? chosen : memo ? memo.best : -1;
+      const list = ranked(board, side, info, pref);
+      if (!list.length) {
+        if (forced) for (let i = 0; i < board.length; i++) {
+          if (!board[i] && possible(info, board, i, side)) return -MATE + ply + 1;
+        }
+        return 0;
+      }
+      let value = -INF, best = -1;
+      const tactical = depth <= 0 && !forced;
+      if (tactical) {
+        if (!list.some(m => m.lib > 1)) return -MATE + ply + 1;
+        if (tail <= 0 || stand >= high) return stand;
+        value = stand;
+        low = Math.max(low, value);
+      }
+      for (const m of list) {
+        if (m.lib < 2 || (tactical && !m.attack)) continue;
+        board[m.i] = side;
+        const v = -search(3 - side, depth - 1, ply + 1, -high, -low, tail - (tactical ? 1 : 0));
+        board[m.i] = 0;
+        if (v > value) {
+          value = v;
+          best = m.i;
+          if (ply === 0) pv = m.i;
+        }
+        low = Math.max(low, v);
+        if (low >= high || value >= MATE - ply - 2) break;
+      }
+      if (value === -INF) return -MATE + ply + 1;
+      if (key && table.size < 30000) {
+        table.set(key, { depth, best, value, kind: value <= alpha ? -1 : value >= beta ? 1 : 0 });
+      }
+      return value;
+    }
+    try {
+      for (let depth = 1; depth <= 10; depth++) {
+        const v = search(side, depth, 0, -INF, INF, 4);
+        chosen = pv;
+        if (Math.abs(v) > MATE - 100 || clock() >= deadline) break;
+      }
+    } catch (err) {
+      if (err !== stop) throw err;
+    }
+    return chosen;
+  }
+
