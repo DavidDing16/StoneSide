@@ -14,11 +14,18 @@ StoneSide is an offline Go companion for Windows. Play against KataGo with eight
 
 ## 开始一局
 
-1. 从 [Releases](https://github.com/DavidDing16/StoneSide/releases/latest) 下载 **StoneSide-Setup-x64.exe**。免安装版选 **StoneSide-portable-x64.zip**，完整解压后运行 `run.cmd`。另提供 MSI，三种任选一种。
-2. 浏览器会打开本机棋桌。首次默认为 **19 路、执黑、4D**。在「摆一盘棋」的对手下拉框选棋伴，也可以选同屏双人。
-3. 下完后关闭本机服务窗口。棋谱留在当前浏览器，重要对局建议从「我的棋谱」导出 SGF。
+两种版本都有八位棋伴、中文配音和运行环境。使用 64 位 Windows，无需账号或 API 密钥，可以离线对弈。
 
-桌面版需要 64 位 Windows 和支持 AVX2 的 CPU。自带 Python、KataGo、常规模型、Human SL 人类模型和中文配音，无需独立显卡、账号或 API 密钥。对局和语音播放均可离线进行。
+| 选哪个 | 下载 | 第一次打开 |
+| --- | --- | --- |
+| 想装好就下 | [整合安装版 EXE](https://github.com/DavidDing16/StoneSide/releases/latest/download/StoneSide-Setup-x64.exe) | 含 KataGo、常规模型和 Human SL。CPU 需支持 AVX2，无需独立显卡。 |
+| 已经有 KataGo | [自备引擎版 ZIP](https://github.com/DavidDing16/StoneSide/releases/latest/download/StoneSide-Client-x64.zip) | 完整解压后运行 `run.cmd`，选择自己的 KataGo 程序和常规模型。 |
+
+自备引擎版首次启动会在 PATH 和常用围棋软件目录查找候选文件，不做全盘扫描。核对来源和完整路径后点「测试并保存」，新程序才会运行。如果没有找到，点「选择」手动指定。只装常规模型时可全力搜索、分析和复盘。再选 Human SL 人类模型即可使用段位与棋伴棋风。整合版也能在「KataGo 设置」更换引擎。两版分别保存配置。
+
+浏览器会打开本机棋桌。在「摆一盘棋」的对手下拉框选棋伴，也可以选同屏双人。默认 **19 路、执黑**，有 Human SL 时默认 **4D**。下完后关闭本机服务窗口。棋谱留在当前浏览器，重要对局建议从「我的棋谱」导出 SGF。
+
+[全部下载与校验值](https://github.com/DavidDing16/StoneSide/releases/latest) 里另有整合免安装版 `StoneSide-portable-x64.zip`（解压后运行 `run.cmd`）和 MSI。
 
 [开局设置](docs/setup.jpg) · [场景与偏好](docs/settings.jpg) · [棋力测量方法](RANKS.md)
 
@@ -27,8 +34,8 @@ StoneSide is an offline Go companion for Windows. Play against KataGo with eight
 - **局部判断**　在实战或复盘的分析面板点选一串棋，查看气数、区域归属和判断分歧。碰上劫争、双活或复杂对杀，可以直接摆变化验证。
 - **读棋**　识别部分长、扳、刺、小飞、一间跳和两类星位定式开头。接触战中还会留意贸然脱先、过度纠缠和局部死活的变化。[识别条件和局限](docs/reading.md)
 - **复盘**　导入普通无让子 SGF 的首局主线，逐手回放、摆变化、比较候选点，或用「找转折」回到失误前。接手后原谱保留。
-- **棋力**　9、13、19 路，中国数子，黑贴 7.5 目。内置 13 档选择，含 10K、5K、1K、1D 至 9D 和全力搜索。19 路段位参照野狐历史棋谱的选点分布，未经过平台实战定段。
-- **自己的引擎**　在「KataGo 设置」里更换可信的本机程序和两份模型，调整线程与搜索次数，测试后保存。GPU 版需要相应运行环境。
+- **棋力**　9、13、19 路，中国数子，黑贴 7.5 目。配齐两种模型有 13 档选择，含 10K、5K、1K、1D 至 9D 和全力搜索。19 路段位参照野狐历史棋谱的选点分布，未经过平台实战定段。
+- **自己的引擎**　可调整线程与搜索次数。使用支持分析模式的 KataGo，推荐与整合版相同的 1.19.0。GPU 版需要相应运行环境。
 
 ## 今夜和谁下棋
 
@@ -53,7 +60,7 @@ StoneSide is an offline Go companion for Windows. Play against KataGo with eight
 # 轻量版，双击 out/留一手.html 即可下棋
 python -B tools/build.py
 
-# Windows x64 桌面版，含原生 KataGo
+# Windows x64 桌面版，同时生成整合版和自备引擎版
 python -B tools/package.py
 ```
 
@@ -68,6 +75,7 @@ node tests/cues.cjs
 node tests/styles.cjs
 python -B tests/pronunciation.py
 python -B tests/gpt_voice_test.py
+python -B tests/discovery.py
 python -B tests/engine_test.py out/StoneSide
 ```
 

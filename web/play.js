@@ -3,6 +3,8 @@ const localEngine=location.protocol==='http:'&&location.hostname==='127.0.0.1'
 let srv=null,worker=null,serial=0,requestId=0,queue=new Map(),delayTimer
 let shading=false,game=null,review=null,levelSet=[],msg='',suggested=-1,busy='',analysis=null,touched=0
 let startCfg={n:19,mode:'go',color:1,level:localEngine?'4d':'1',two:false,...read('pref',{})}
+// A regular model forces full search. Keep the player's actual rank preference.
+let preferredLevel=startCfg.mode==='go'?startCfg.level:'4d'
 const ranks=['初学','棋友','认真']
 const portableRanks=ranks.map((label,k)=>({id:String(k),label}))
 const shortRanks=[{id:'1',label:'轻松'},{id:'2',label:'认真'}]
@@ -85,7 +87,7 @@ function setup(){
   if(!rs.some(r=>r.id===String(c.level)))c.level=(quick?'2':localEngine?srv?.default:'1')||rs[0]?.id
   const needs=localEngine&&!quick&&!srv&&!c.two
   modal('摆一盘棋',
-   '<div class="row engine">'+icon('wave')+'<span>'+(c.two?'同屏轮流落子':quick?'一吃棋 · 先提到子的一方获胜':localEngine?'本机 KataGo · '+(srv?'人类棋风':'等待连接'):'便携版 · 内置轻量围棋引擎')+'</span></div>'+
+   '<div class="row engine">'+icon('wave')+'<span>'+(c.two?'同屏轮流落子':quick?'一吃棋 · 先提到子的一方获胜':localEngine?'本机 KataGo · '+(srv?c.level==='max'?'全力搜索':'人类棋风':'等待连接'):'便携版 · 内置轻量围棋引擎')+'</span></div>'+
     control('对手','<div class="segment rivals">'+opponentSelect(c.two)+
       btn('同屏双人','','pick:two:1',c.two?'on':'','aria-pressed="'+c.two+'"')+'</div>')+
     control('玩法',choose('mode',[['go','围棋'],['quick','一吃棋']],c.mode))+
@@ -93,7 +95,7 @@ function setup(){
     (c.two?'':control('我执',choose('color',[[1,'黑棋'],[2,'白棋'],[0,'猜先']],c.color))+
     (needs?'<p class="gold">'+esc(backendErr||'正在连接本机引擎…')+'</p>':control('棋力',rs.length>3?'<select id="level">'+rs.map(r=>'<option value="'+esc(r.id)+'" '+(r.id===c.level?'selected':'')+'>'+esc(r.label)+'</option>').join('')+'</select>':choose('level',rs.map(r=>[r.id,r.label]),c.level))))+
     '<small>'+(quick?'九路小盘，黑先。禁止自杀，无合法着则和棋。':'中国规则，黑贴 7.5 目。双方连续停一手后标死子、数棋。')+'</small>'+
-    (!quick&&!c.two&&localEngine&&srv?.note?'<small>'+esc(c.level==='max'?'全力档使用常规搜索。':c.n===19?('段位为选点参考。'+(opt.style?pal()+' · '+people[comp()][2]:'已关闭棋伴专属棋风。')):'人类棋风在小棋盘上仅作参考。')+'</small>':'')+
+    (!quick&&!c.two&&localEngine&&srv?.note?'<small>'+esc(!srv.human?srv.note:c.level==='max'?'全力档使用常规搜索。':c.n===19?('段位为选点参考。'+(opt.style?pal()+' · '+people[comp()][2]:'已关闭棋伴专属棋风。')):'人类棋风在小棋盘上仅作参考。')+'</small>':'')+
     (localEngine&&!quick&&!c.two?'<div class="engineLinks">'+btn('KataGo 设置','gear','config:setup','link')+btn('段位依据','book','detailsRank','link')+'</div>':'')+
     (slot?'<p class="gold">原有对局将收进「我的棋谱」，可从那里继续。</p>':'')+
     '<div class="row">'+btn('规则','book','help','minor')+(needs?btn('重连','retry','connect','primary'):btn('开局','next','start','primary'))+'</div>','setup')
@@ -140,7 +142,9 @@ function remember(obj){
 }
 function begin(again=false){
   if(slot?.moves.length)remember(slot)
-  const c={...startCfg};store('pref',c)
+  const c={...startCfg}
+  if(localEngine&&c.mode==='go'&&srv?.human&&c.level)preferredLevel=c.level
+  store('pref',localEngine&&c.mode==='go'?{...c,level:preferredLevel}:c)
   if(!c.color)c.color=1+Math.floor(Math.random()*2)
   if(c.two)c.color=1
   const g=newGame(c)

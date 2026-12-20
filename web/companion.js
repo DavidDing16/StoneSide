@@ -81,7 +81,7 @@ function rankDetails(){
     '<small>专属棋风只在相近候选间轻调偏好，可在偏好设置关闭。小棋盘不做野狐换算。全力档只取搜索首选点。</small>'+
     '<div class="row">'+btn('返回开局','back','setup','primary')+'</div>')
 }
-let panelSource='settings',draft,original,configTask=0
+let panelSource='settings',draft,original,configTask=0,externalEngine=false,found={}
 async function enginePanel(from){
   panelSource=from
   const id=++configTask
@@ -89,33 +89,56 @@ async function enginePanel(from){
   try{
     const r=await api('config',{action:'read'})
     if(id!==configTask||!sheet.open||!sheet.classList.contains('enginePanel'))return
-    draft=r.config;original=r.defaults
+    draft=r.config;original=r.defaults;externalEngine=!!r.external;found={}
     renderConfig()
+    if(externalEngine&&!srv)return configAction('discover')
   }catch(e){if(sheet.classList.contains('enginePanel'))$('#sheetBody p').textContent=e.message}
 }
 function renderConfig(note=''){
-  const file=(k,name)=>'<div class="filePick"><div><b>'+name+'</b><small title="'+esc(draft[k])+'">'+(draft[k]===original[k]?'内置 · '+esc(draft[k].split(/[\\/]/).pop()):esc(draft[k]))+'</small></div>'+btn('选择','','cfg:pick:'+k,'minor')+'</div>'
+  const file=(k,name)=>{
+    const value=draft[k],paths=[...new Set([value,...(found[k]||[])].filter(Boolean))]
+    if(!value||k==='human')paths.push('')
+    const label=p=>!p?(k==='human'?'不使用 · 仅全力搜索':'请选择文件'):p===original[k]?'内置 · '+p.split(/[\\/]/).pop():p
+    const choice=p=>p&&p!==original[k]?p.split(/[\\/]/).pop()+' · '+p:label(p)
+    const select='<select data-path="'+k+'" aria-label="'+name+'">'+paths.map(p=>'<option value="'+esc(p)+'" '+(value===p?'selected':'')+'>'+esc(choice(p))+'</option>').join('')+'</select>'
+    return '<div class="filePick"><div><b>'+name+'</b>'+(paths.length>1?select:'')+
+      '<small>'+esc(label(value))+'</small></div>'+btn('选择','','cfg:pick:'+k,'minor')+'</div>'
+  }
   const field=(k,label,min,max)=>control(label,'<input type="number" aria-label="'+label+'" id="cfg-'+k+'" value="'+draft[k]+'" min="'+min+'" max="'+max+'">')
-  modal('KataGo 设置','<small>使用内置引擎即可开局。更换时，请只选择可信的本机程序和模型。</small>'+
-    file('exe','KataGo 程序')+file('network','常规模型')+file('human','人类模型 · Human SL')+
+  modal('KataGo 设置','<small>'+(externalEngine?'自备引擎版会查找常用位置。核对文件来源后，点击测试才会运行新程序。':'已附带引擎和两种模型。更换时，请只选择可信的本机文件。')+'</small>'+
+    file('exe','KataGo 程序')+file('network','常规模型')+file('human','Human SL · 可选，启用段位与棋风')+
     field('threads','搜索线程 · 1–32',1,32)+
     field('visits','全力与分析次数 · 16–2048',16,2048)+
-    '<div class="engineLinks">'+btn('恢复内置','undo','cfg:default','link')+btn('测试连接','play','cfg:test','link')+'</div>'+
+    '<div class="engineLinks">'+btn('查找本机','','cfg:discover','link')+(externalEngine?'':btn('恢复内置','undo','cfg:default','link'))+btn('测试连接','play','cfg:test','link')+'</div>'+
     '<p id="cfgNote" role="status">'+esc(note||backendErr||srv?.model||'等待测试')+'</p><div class="row">'+
-    btn('返回','back',panelSource,'minor')+btn('测试并保存','mark','cfg:save','primary')+'</div>','enginePanel')
+    btn(panelSource==='close'?'暂不配置':'返回','back',panelSource,'minor')+btn('测试并保存','mark','cfg:save','primary')+'</div>','enginePanel')
+  for(const sel of $$('.enginePanel select'))sel.onchange=()=>{
+    draft[sel.dataset.path]=sel.value
+    sel.nextElementSibling.textContent=sel.value===original[sel.dataset.path]?sel.selectedOptions[0].textContent:sel.value
+    $('#cfgNote').textContent='已更改选择，测试并保存后生效。'
+  }
 }
 async function configAction(action,key){
   const el=$('#cfgNote')
   if(!el)return
   if(action==='default'){draft={...original};return renderConfig('已填入内置值，保存后生效。')}
   for(const k of ['threads','visits'])draft[k]=Number($('#cfg-'+k).value)
-  const buttons=$$('.enginePanel button,.enginePanel input')
+  const buttons=$$('.enginePanel button,.enginePanel input,.enginePanel select')
   for(const b of buttons)b.disabled=true
-  el.textContent=action==='pick'?'请在系统窗口中选择文件…':'正在测试 19 路落子…'
+  el.textContent=action==='pick'?'请在系统窗口中选择文件…':action==='discover'?'正在查找 PATH 和常用目录…':'正在测试 19 路落子…'
   try{
-    const r=await api('config',action==='pick'?{action,key}:{action,config:draft})
-    if(action==='save'){srv=r.status;backendErr='';badge()}
+    const r=await api('config',action==='pick'?{action,key}:action==='discover'?{action}:{action,config:draft})
+    if(action==='save'){
+      if(startCfg.mode==='go'&&r.status.human&&srv?.human===false)startCfg.level=preferredLevel
+      srv=r.status;backendErr='';badge()
+      if(screen==='game'&&game?.mode==='go'&&!srv.human)game.level='max'
+    }
     if(!el.isConnected||!sheet.open)return
+    if(action==='discover'){
+      found=r.choices
+      for(const k of ['exe','network','human'])if(!draft[k]&&found[k].length)draft[k]=found[k][0]
+      return renderConfig(draft.exe&&draft.network?'请核对程序和模型路径，确认可信后再测试。':'还缺少程序或常规模型，请点「选择」手动指定。')
+    }
     if(action==='pick'){if(r.path)draft[key]=r.path;renderConfig()}
     if(action==='test')el.textContent='测试通过 · '+r.engine+' · '+r.model+'。尚未保存。'
     if(action==='save'){
@@ -125,4 +148,3 @@ async function configAction(action,key){
   }catch(e){el.textContent=e.message}
   finally{for(const b of buttons)b.disabled=false}
 }
-

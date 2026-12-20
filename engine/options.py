@@ -1,12 +1,14 @@
-"""Desktop engine settings. Only use paths chosen through a local file dialog."""
+"""Desktop engine settings. Limit paths to saved, bundled, discovered or manually picked files."""
 from pathlib import Path
 import json, os, threading
 HERE=Path(__file__).resolve().parent
 HOME=Path(os.environ.get('ONEMOVE_HOME') or Path(os.environ.get('LOCALAPPDATA',Path.home()))/'OneMove')
-PREF=HOME/'engine.json'
+EXTERNAL=(HERE/'external.flag').exists()
+PREF=HOME/('external-engine.json' if EXTERNAL else 'engine.json')
 DEFAULTS=dict(exe=str(HERE/'runtime'/'katago.exe'),network=str(HERE/'g170b10.txt.gz'),
               human=str(HERE/'human.bin.gz'),threads=4,visits=192)
 FILES=('exe','network','human')
+if EXTERNAL:DEFAULTS.update(dict.fromkeys(FILES,''))
 ALLOWED={k:{DEFAULTS[k]} for k in FILES}
 dialog=threading.Lock()
 
@@ -16,7 +18,7 @@ def load():
         changed=json.loads(PREF.read_text(encoding='utf8'))
         if isinstance(changed,dict):
             for k,v in changed.items():
-                if k in FILES and isinstance(v,str) and Path(v).is_absolute():
+                if k in FILES and isinstance(v,str) and (Path(v).is_absolute() or (k=='human' and not v)):
                     ALLOWED[k].add(v)
                     opt[k]=v
                 if type(v) is int and (k=='threads' and 1<=v<=32 or k=='visits' and 16<=v<=2048):
@@ -32,9 +34,11 @@ def save(opt):
 def validate(opt):
     if not isinstance(opt,dict) or set(opt)!=set(DEFAULTS):raise ValueError('请完整填写设置')
     for k in FILES:
+        if k=='human' and opt[k]=='':continue
+        if opt[k]=='':raise ValueError('请先选择 KataGo 程序和常规模型')
         if not isinstance(opt[k],str) or opt[k] not in ALLOWED[k]:raise ValueError('请点「选择」指定文件')
         f=Path(opt[k])
-        if not f.is_file():raise ValueError('找不到 '+f.name+'，可恢复内置设置')
+        if not f.is_file():raise ValueError('找不到 '+f.name+'，请重新选择文件')
         if k=='exe' and not (f.name.lower().startswith('katago') and f.suffix.lower()=='.exe'):
             raise ValueError('请选择 KataGo 的可执行文件')
         if k!='exe' and f.suffix.lower() not in ('.gz','.bin','.txt'):raise ValueError('请选择 KataGo 模型文件')

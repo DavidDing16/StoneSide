@@ -1,7 +1,13 @@
 let backendErr=''
 async function connect(){
   backendErr=''
-  try{srv=await api('status')}
+  try{
+    const status=await api('status')
+    if(status.needsSetup){
+      srv=null;backendErr='请先在设置里选择本机 KataGo 和常规模型。'
+      if(!sheet.open&&screen==='cover')return enginePanel('close')
+    }else srv=status
+  }
   catch(e){srv=null;backendErr=e.message}
   if(sheet.open&&sheet.classList.contains('setup'))setup()
   if(screen==='cover')badge()

@@ -42,10 +42,15 @@ def checksums(out,names):
     (out/'SHA256SUMS.txt').write_text('\n'.join(sums)+'\n',encoding='ascii')
     print(*sums,sep='\n')
 
-def portable(game,out):
-    with zipfile.ZipFile(out/'StoneSide-portable-x64.zip','w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
+def portable(game,out,client=False):
+    prefix=Path('StoneSide-Client' if client else 'StoneSide')
+    filename='StoneSide-Client-x64.zip' if client else 'StoneSide-portable-x64.zip'
+    with zipfile.ZipFile(out/filename,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
+        if client:z.writestr('StoneSide-Client/engine/external.flag',b'')
         for f in sorted(game.rglob('*')):
-            if f.is_file():z.write(f,Path('StoneSide')/f.relative_to(game))
+            path=f.relative_to(game)
+            if client and (path.parts[:2]==('engine','runtime') or path.as_posix() in ('engine/g170b10.txt.gz','engine/human.bin.gz')):continue
+            if f.is_file():z.write(f,prefix/path)
 
 def package(out,cache,eng,with_msi=False):
     out.mkdir(exist_ok=True,parents=True)
@@ -88,8 +93,9 @@ def package(out,cache,eng,with_msi=False):
         staging=target.with_suffix('.exe.part')
         shutil.copyfile(tmp/target.name,staging)
         staging.replace(target)
-        names=['StoneSide-Setup-x64.exe','StoneSide-portable-x64.zip','StoneSide-src.zip']
+        names=['StoneSide-Setup-x64.exe','StoneSide-Client-x64.zip','StoneSide-portable-x64.zip','StoneSide-src.zip']
         portable(game,out)
+        portable(game,out,client=True)
         if with_msi:
             from msi import create
             create(game,out,cache)

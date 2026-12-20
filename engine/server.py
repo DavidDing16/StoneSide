@@ -162,12 +162,14 @@ class Kata:
         if self.proc is not None and self.proc.poll() is None:return self.info
         self.close()
         p=self.opt
-        options.validate(p)
+        try:options.validate(p)
+        except ValueError as e:raise EngineError(str(e)) from None
         home=options.HOME
         home.mkdir(exist_ok=True,parents=True)
         cfg=(HERE/'native.cfg').read_text(encoding='utf8').replace(' = 4\n',f" = {p['threads']}\n")
         (home/'analysis.cfg').write_text(cfg,encoding='utf8')
-        command=[p['exe'],'analysis','-config','analysis.cfg','-model',p['network'],'-human-model',p['human']]
+        command=[p['exe'],'analysis','-config','analysis.cfg','-model',p['network']]
+        if p['human']:command+=['-human-model',p['human']]
         env=os.environ.copy()
         env['KATAGO_HOME']=str(home)
         with (home/'katago.log').open('wb') as log:
@@ -179,14 +181,17 @@ class Kata:
             version=self.request({'action':'query_version'})
             models=self.request({'action':'query_models'})['models']
             normal=next(x['internalName'] for x in models if not x['usesHumanSLProfile'])
-            human=next(x['internalName'] for x in models if x['usesHumanSLProfile'])
-            self.info=dict(ok=True,engine='KataGo v'+version['version'],model=normal+' + '+human,
-                levels=LEVELS,styles=list(STYLES),threads=p['threads'],visits=p['visits'],default='4d',human=True,
-                note='Human SL 模仿相应段级的选点风格。小棋盘仅供风格参考，实际棋力未做段位认证。')
+            human=next((x['internalName'] for x in models if x['usesHumanSLProfile']),None)
+            if p['human'] and not human:raise EngineError('未加载 Human SL')
+            self.info=dict(ok=True,engine='KataGo v'+version['version'],model=normal+(' + '+human if human else ''),
+                levels=LEVELS if human else LEVELS[-1:],styles=list(STYLES),threads=p['threads'],
+                visits=p['visits'],default='4d' if human else 'max',human=bool(human),
+                note=('Human SL 模仿相应段级的选点风格。小棋盘仅供风格参考，实际棋力未做段位认证。'
+                      if human else '仅使用常规模型。添加 Human SL 后可选段位和棋风。'))
             return self.info
         except Exception:
             self.close()
-            raise EngineError('KataGo 未能加载，请检查程序及两种模型') from None
+            raise EngineError('KataGo 未能加载，请检查程序和模型') from None
 
     def configure(self,data):
         if not isinstance(data,dict):raise Illegal('无效设置')
@@ -195,7 +200,12 @@ class Kata:
             try:return dict(ok=True,path=options.pick(data.get('key')))
             except ValueError as e:raise Illegal(str(e)) from None
         with self.lock:
-            if action=='read':return dict(ok=True,config=self.opt,defaults=options.DEFAULTS)
+            if action=='read':return dict(ok=True,config=self.opt,defaults=options.DEFAULTS,external=options.EXTERNAL)
+            if action=='discover':
+                from discover import discover
+                choices=discover()
+                for key,paths in choices.items():options.ALLOWED[key].update(paths)
+                return dict(ok=True,choices=choices)
             if action not in ('test','save'):raise Illegal('无效操作')
             new=data.get('config')
             try:options.validate(new)
@@ -206,7 +216,7 @@ class Kata:
             self.opt=new.copy()
             try:
                 info=self.ensure()
-                self.go(dict(action='move',level='4d',n=19,moves=[]))
+                self.go(dict(action='move',level=info['default'],n=19,moves=[]))
                 if action=='save':
                     options.save(self.opt)
                     return dict(ok=True,status=info)
@@ -263,7 +273,7 @@ class Kata:
         action,n,moves,level=validate(data)
         b,previous=replay(n,moves)
         c=1+len(moves)%2
-        human=action=='move' and level!='max'
+        human=action=='move' and level!='max' and bool(self.opt['human'])
         # Analyse the last board before the final pair of passes, so the
         # ownership estimate remains usable in the scoring editor.
         record=moves[:-2] if action!='move' and moves[-2:]==[-1,-1] else moves
@@ -354,7 +364,10 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 with engine.lock:status=engine.ensure()
                 self.respond(status)
-            except Exception:self.reject('引擎未能启动，请打开 KataGo 设置检查程序和模型',503)
+            except Exception:
+                if options.EXTERNAL:
+                    self.respond(dict(ok=True,engine='KataGo · 等待配置',needsSetup=True))
+                else:self.reject('引擎未能启动，请打开 KataGo 设置检查程序和模型',503)
         else:self.reject('页面不存在',404)
     def do_POST(self):
         if not self.local():return
@@ -394,7 +407,7 @@ def main():
             return 1
     with server:
         try:
-            print('正在加载本机 KataGo 和 Human SL…',flush=True)
+            print('正在准备本机 KataGo…',flush=True)
             try:
                 info=engine.ensure()
                 print(info['engine'],info['model'],flush=True)

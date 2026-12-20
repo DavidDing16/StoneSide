@@ -28,9 +28,13 @@ dialog.enginePanel{width:min(94vw,540px)}
 .engineLinks{margin-top:12px}
 .engineLinks button{display:flex;align-items:center;gap:6px;color:var(--gold);font-size:15px}
 .filePick{margin:12px 0;border-bottom:1px solid var(--line);padding-bottom:10px}
-.filePick>div{min-width:0}
+.filePick>div{min-width:0;flex:1}
 .filePick button{flex:none;min-height:32px;padding:5px 13px;font-size:15px}
-.filePick small{display:block;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;unicode-bidi:plaintext}
+.filePick small{display:block;overflow-wrap:anywhere;font-size:13px;line-height:1.35;margin-top:3px}
+.filePick select{display:block;width:100%;font-size:14px;padding:5px;background:#102433;color:var(--gold);border:1px solid var(--line);border-radius:5px}
+.filePick select+small{display:none}
+.filePick select:has(option:checked:not([value=""]))+small{display:block}
+.enginePanel .engineLinks{gap:6px;flex-wrap:wrap}
 #cfgNote{font-size:14px;line-height:1.5;color:var(--gold);overflow-wrap:anywhere;margin:10px 0}
 .places button span{font-size:clamp(11px,2.8vw,14px)}
 .places img{aspect-ratio:1.93}
