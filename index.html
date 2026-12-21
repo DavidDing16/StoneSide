@@ -3660,10 +3660,10 @@ function bridgePanel(note='',pending=false){
     '<div class="engineCard '+(!ready?'selected':'')+'"><h3>浏览器对弈</h3><small>免安装。'+(rankURL?'19 路默认使用 5D 人类棋风，支持 1D 至 9D。另有初学、棋友、认真三档。':'初学、棋友、认真三档。')+'棋谱保存在当前浏览器。</small>'+
     btn(ready?'切换到浏览器':'继续使用浏览器','play','bridge:light','link')+'</div>'+
     '<div class="engineCard '+(ready?'selected':'')+'"><h3>本机 KataGo</h3><small>使用这台电脑的算力复盘、判断死活。加装人类模型后可选段位和棋风。</small>'+
-    '<div class="bridgeSteps">'+link('StoneSide-Helper-x64.exe','下载 Windows 助手','download')+
+    '<div class="bridgeSteps">'+link('StoneSide-Helper-x64.exe?v=0.2-preview.4','下载 Windows 助手','download')+
     '<a href="stoneside://start" id="wake">唤起助手</a>'+
     link(bridgeURL+'/','本机设置')+'</div>'+
-    '<small>首次安装后，在助手里选好引擎，回到这里点连接。如浏览器询问，请允许访问本机。</small>'+
+    '<small>首次安装后，在助手里选好引擎，回到这里点连接。如浏览器询问，请允许访问本机。旧版助手连接主站前，请先退出助手，再下载安装新版。</small>'+
     '<p role="status">'+esc(note||(ready?srv.engine+(srv.human?' · 人类棋风已启用':' · 全力搜索'):'尚未连接'))+'</p>'+
     '<div class="row">'+btn(ready?'重新检测':'连接助手','retry','bridge:check','minor',pending?'disabled':'')+
     (ready?btn('使用 KataGo','mark','bridge:back','primary'):'')+'</div></div>','bridgePanel')
