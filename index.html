@@ -439,6 +439,24 @@ body[data-screen=theatre] #talk{bottom:6%}
 .groupView .dialogHead{padding:10px 0;margin-bottom:12px}
 .groupPhoto{display:block;width:100%;object-fit:contain;max-height:70vh;border-radius:5px}
 
+@media(max-width:760px),(pointer:coarse) and (max-width:1024px){
+ :root{--buttons:clamp(44px,6.7dvh,54px)}
+ #actions{min-width:0;max-width:100%;gap:6px}
+ #actions .action,.moveTools .action{min-width:0;padding-inline:4px;letter-spacing:0;gap:4px}
+ #actions .moveConfirm{flex:2.6;white-space:nowrap;font-size:clamp(16px,4.6vw,20px)}
+ #actions .moveConfirm:disabled{opacity:1;color:#e0d8bf;background:#153846f5;border-color:#ceb88799}
+ #actions .moveConfirm:disabled svg{color:inherit;opacity:.75}
+ #actions .moveConfirm.accent{color:#142f39;background:linear-gradient(105deg,#ffe7af,#f1c47b);border:1px solid #ffe4ad;box-shadow:inset 0 1px 0 #fff1c3,0 2px 6px #07131b55}
+ #actions .moveConfirm.accent:active{background:#e6b368}
+ #actions .moveConfirm+.action{min-width:76px;font-size:15px}
+ .moveTools{display:flex;gap:6px;height:46px;margin:0 0 12px}
+ .moveTools .action{font-size:15px}
+}
+@media(max-width:389px),(max-height:520px) and (max-width:1024px){
+ #actions .action:not(.moveConfirm) svg,.moveTools .action svg{display:none}
+ #actions .action:not(.moveConfirm){font-size:14px;padding-inline:2px}
+}
+
 /* Square portrait sheets are sampled in CSS. A small bleed keeps adjacent frames invisible. */
 #portrait{container-type:size}
 .portraitFrame,.faceTile{position:absolute;overflow:hidden;aspect-ratio:1;left:50%;transform:translateX(-50%);display:block}
@@ -2600,6 +2618,21 @@ function canMove(g){
   return g.two||whoTurn(g)===g.color
 }
 const ab=(name,k,a,off=false)=>btn(name,k,a,'action',off?'disabled':'')
+// Small screens and touch phones keep the primary move control in one place.
+const compactBoard=matchMedia('(max-width: 760px), (pointer: coarse) and (max-width: 1024px)')
+function mobileMatch(g){
+  return compactBoard.matches&&screen==='game'&&!g.pid
+}
+function moveButton(g){
+  const selected=pending>=0&&canMove(g)
+  const label=selected?'确认落子 '+F.coord(g.n,pending):'确认落子'
+  return btn(label,'mark','confirmMove:'+pending,'action moveConfirm'+(selected?' accent':''),selected?'':'disabled')
+}
+function confirmMove(point){
+  const g=screen==='review'?review?.g:game
+  if(!g||pending<0||pending!==point||!canMove(g)||boardNow(g)[point])return
+  tryPoint(point,false,true)
+}
 function update(){
   if(screen==='review')return showReplay()
   if(online)countPlayTime()
@@ -2624,12 +2657,21 @@ function update(){
     a=ab('重做','retry','restart')+ab('提示','hint','helpP')+btn('退回重试','undo','undo','action accent')
   }else if(p){
     a=ab('退一手','undo','undo',!g.moves.length)+ab('提示','hint','hint',!!busy)+ab('重做','retry','restart')+ab('选题','book','chooseP')
+  }else if(mobileMatch(g)){
+    a=moveButton(g)+ab('更多','more','more')
   }else{
     a=ab('悔棋','undo','undo',!canUndo(g))+ab('提示','hint','hint',!canMove(g))+(q?'':ab('停一手','pass','pass',!canMove(g)))+ab('更多','more','more')
   }
   if(!info&&p)info='<h3>黑先 · '+((p.plies+1)/2)+' 手内提白</h3>'+(msg||p.intro)
   if(!info&&msg)info=msg+(analysis?.choices?.length?btn('详看','eye','details','link detail'):'')
-  if(pending>=0)info='再点 '+F.coord(g.n,pending)+' 确认，或点别处重选。'
+  if(pending>=0&&canMove(g)){
+    const coord=F.coord(g.n,pending)
+    if(mobileMatch(g))info='已选 '+coord+'，点下方确认落子，或点别处重选。'
+    else if(compactBoard.matches){
+      a=moveButton(g)+ab('取消','back','clearMove')
+      info='已选 '+coord+'，点下方确认落子。'
+    }else info='再点 '+coord+' 确认，或点别处重选。'
+  }
   if(!info&&!p){
     const last=g.moves.at(-1)
     info='<span class="meta">'+(g.two?'同屏双人':(q?'一吃棋':localEngine?'KataGo':rankURL&&humanMode(g)?'人类棋风':'轻量引擎')+' · '+esc(labelFor(g)))+'　'+(last===undefined?'黑先':colorName(3-t)+' '+F.coord(g.n,last))+'</span>'
@@ -2653,7 +2695,7 @@ function tryPoint(i,fine=false,key=false){
     saveSlot();update();stoneFx();return
   }
   if(!canMove(g))return
-  if(i>=0&&!key&&(fine||opt.confirm)&&pending!==i&&!boardNow(g)[i]){pending=i;update();return}
+  if(i>=0&&!key&&(fine||opt.confirm||mobileMatch(g))&&pending!==i&&!boardNow(g)[i]){pending=i;update();return}
   pending=suggested=-1;msg='';analysis=null;shading=false
   if(screen==='review')return variation(i)
   const before=boardNow(g),t=whoTurn(g)
@@ -2803,7 +2845,10 @@ function scoreFinal(){
 }
 function more(){
   const g=game
-  modal('对局',(rankURL&&humanMode(g)&&loadSummary?'<small>'+esc(loadSummary)+'</small>':'')+btn('复盘当前棋局','history','review','tile')+btn('导出 SGF 棋谱','save','sgf','tile')+
+  const shortcuts=mobileMatch(g)&&!g.finished&&!g.failed&&g.status==='play'?
+    '<div class="moveTools">'+ab('悔棋','undo','undo',!canUndo(g))+ab('提示','hint','hint',!canMove(g))+
+    (g.mode==='quick'?'':ab('停一手','pass','pass',!canMove(g)))+'</div>':''
+  modal('对局',shortcuts+(rankURL&&humanMode(g)&&loadSummary?'<small>'+esc(loadSummary)+'</small>':'')+btn('复盘当前棋局','history','review','tile')+btn('导出 SGF 棋谱','save','sgf','tile')+
     (g.pulse?btn('刚才那两手','eye','pulse','tile'):'')+
     (localEngine&&g.mode==='go'?btn('看死活 · 区域归属','eye','inspect','tile',busy?'disabled':''):'')+
     (!g.two?btn('更换棋力 · '+esc(labelFor(g)),'gear','rank','tile',busy?'disabled':''):'')+
@@ -3264,10 +3309,12 @@ function showReplay(){
   }
   $('#actions').innerHTML=trying?ab('退一手','undo','tryUndo',g.moves.length===idx)+ab('回原谱','back','original')+ab('分析','hint','hint',!!busy||g.finished):
     ab('上手','prev','prev',idx===0)+ab('下手','fwd','fwd',idx===n)+(r.pid?'':ab('试下','fork','vary',!!busy||!!r.scoreDone&&idx===n||r.mode==='quick'&&idx===n&&r.finished))+back
+  if(trying&&compactBoard.matches&&pending>=0&&canMove(g))
+    $('#actions').innerHTML=moveButton(g)+ab('取消','back','clearMove')
   const note=$('#asideInfo')
   note.className='note replayNote'
   const p=puzzleById(r.pid)
-  note.innerHTML='<div class="analysis">'+(busy||msg||(p?(p.explain):trying?'点棋盘摆变化，原谱不变。':r.desc||'拖动进度条，或按左右方向键逐手复盘。'))+(analysis?.choices?.length?btn('详看','eye','details','link detail'):'')+'</div>'+ 
+  note.innerHTML='<div class="analysis">'+(busy||msg||(p?(p.explain):trying?(pending>=0&&compactBoard.matches?'已选 '+F.coord(g.n,pending)+'，点下方确认落子。':'点棋盘摆变化，原谱不变。'):r.desc||'拖动进度条，或按左右方向键逐手复盘。'))+(analysis?.choices?.length?btn('详看','eye','details','link detail'):'')+'</div>'+
     (trying?'':'<div class="rTools">'+(!p?btn('分析','hint','hint','link',busy?'disabled':''):'')+(r.mode==='go'&&n>=2?btn('找转折','wave','turning','link',busy?'disabled':''):'')+
     btn('导出','save','sgf','link')+(r.mode==='go'?btn('接手','play','pickUp','link'):!r.finished&&review.from!=='current'?btn('续弈','play','resumeRecord','link'):'')+tool('开头','skip','zero')+tool('末手','pass','end')+'</div>')
   redraw()
@@ -3870,7 +3917,7 @@ async function submitFeedback(){
   try{
     const r=await fetch('https://stoneside.pages.dev/api/feedback',{
       method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:ac.signal,
-      headers:{'Content-Type':'application/json'},body:JSON.stringify({...feedbackDraft,version:'0.2.2'})})
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({...feedbackDraft,version:'0.2.3'})})
     if(r.status===429)error='提交较多，请稍候一分钟再试。'
     if(r.ok&&(await r.json()).ok===true){
       feedbackDraft=null
@@ -4021,13 +4068,13 @@ function badge(){
 function settings(){
   let content='<div class="prefsBody"><div>'+(online?(screen==='cover'?btn('对弈引擎','wave','bridge:settings','tile'):''):localEngine?btn('KataGo 设置','gear','config:settings','tile'):'')
   for(const [k,l] of [['voice','语音'],['bgm','音乐'],['fx','落子声']])content+=control(l,'<input type="range" aria-label="'+l+'" data-vol="'+k+'" min="0" max="100" value="'+opt[k]+'">')
-  for(const [k,l] of [['natural','自然肤色'],['style','棋伴专属棋风'],['quiet','少说几句'],['confirm','点两次确认落子'],['coords','显示棋盘坐标'],['num','显示手数'],['drift','流萤']])content+=control(l,btn(opt[k]?'开':'关','','toggle:'+k,'switch '+(opt[k]?'on':''),'aria-pressed="'+opt[k]+'"'))
+  for(const [k,l] of [['natural','自然肤色'],['style','棋伴专属棋风'],['quiet','少说几句'],...(compactBoard.matches?[]:[['confirm','点两次确认落子']]),['coords','显示棋盘坐标'],['num','显示手数'],['drift','流萤']])content+=control(l,btn(opt[k]?'开':'关','','toggle:'+k,'switch '+(opt[k]?'on':''),'aria-pressed="'+opt[k]+'"'))
   const places={park:'深圳湾公园',cafe:'街角咖啡馆',room:'月光卧室',grove:'树荫小径',bay:'夜湾',teaStand:'茶摊',bus:'雨夜',dawn:'朝霞'}
   content+='</div><div><h3>对局场景</h3><div class="places">'+Object.entries(places).map(([k,v])=>'<button data-act="scene:'+k+'" class="'+(opt.scene===k?'on':'')+'"><img alt="" src="'+(art[k]||art.bay)+'"><span>'+v+'</span></button>').join('')+'</div></div></div>'
-  modal('偏好设置',content+'<small>触屏下 13、19 路默认点两次落子。语音为 AI 合成。</small><div class="row">'+btn('关于','book','about','minor')+btn('完成','mark','close','primary')+'</div>','preferences')
+  modal('偏好设置',content+'<small>手机对局先点棋盘，再点「确认落子」或再点原处。悔棋、提示与停一手在「更多」里。语音为 AI 合成。</small><div class="row">'+btn('关于','book','about','minor')+btn('完成','mark','close','primary')+'</div>','preferences')
 }
 function about(){
-  modal('留一手 · StoneSide '+(online?'0.2.2':'0.2'),'<p>与八位棋伴对弈。四位漫画棋伴支持动态立绘，可在「换棋伴」中切换。点人物可以聊天，点对白旁的喇叭可以重听。模拟镜头使用 AI 绘制的静态表情图，无需摄像头。普通话对白由 AI 合成，使用 GPT-Realtime 2.1 和 GPT-4o mini TTS 预先制作。语音随对局播放。</p><p>'+esc(localEngine?(srv?.engine||'KataGo')+' · 本机运行。'+(srv?.note||''):rankURL?'19 路默认由浏览器运行 KataGo Human SL。对弈时可从「更多」切换段位或轻量引擎。复盘和形势判断可选本机助手。':'轻量引擎在浏览器内计算。连接本机助手并加载人类模型后，可选择段位和棋风。')+'</p><small>'+(online?'本站按日匿名汇总打开次数、开局数、前台停留及对弈时长，不记录玩家标识或棋谱。':'')+'音乐《晚风》《劫》《月光》为本作原创。棋谱只存于当前浏览器。OneMove Contributors · MIT。模型与素材详见随附说明。</small><div class="row">'+btn('返回设置','prev','settings','minor')+btn('入座','mark','close','primary')+'</div>')
+  modal('留一手 · StoneSide '+(online?'0.2.3':'0.2'),'<p>与八位棋伴对弈。四位漫画棋伴支持动态立绘，可在「换棋伴」中切换。点人物可以聊天，点对白旁的喇叭可以重听。模拟镜头使用 AI 绘制的静态表情图，无需摄像头。普通话对白由 AI 合成，使用 GPT-Realtime 2.1 和 GPT-4o mini TTS 预先制作。语音随对局播放。</p><p>'+esc(localEngine?(srv?.engine||'KataGo')+' · 本机运行。'+(srv?.note||''):rankURL?'19 路默认由浏览器运行 KataGo Human SL。对弈时可从「更多」切换段位或轻量引擎。复盘和形势判断可选本机助手。':'轻量引擎在浏览器内计算。连接本机助手并加载人类模型后，可选择段位和棋风。')+'</p><small>'+(online?'本站按日匿名汇总打开次数、开局数、前台停留及对弈时长，不记录玩家标识或棋谱。':'')+'音乐《晚风》《劫》《月光》为本作原创。棋谱只存于当前浏览器。OneMove Contributors · MIT。模型与素材详见随附说明。</small><div class="row">'+btn('返回设置','prev','settings','minor')+btn('入座','mark','close','primary')+'</div>')
 }
 function help(){
   modal('落子与终局','<h3>围棋</h3><p>黑先白后，落子在交叉点。紧挨棋子的上下左右空点是气。同色相连共享气。最后一口气被堵，就把整块棋提走。禁止自杀和全局同形。</p><p>双方连续停一手进入数棋。检查红叉，点棋块可调整死活。中国规则，黑贴 7.5 目，空与活子都计入。也可以在「更多」里直接商定数棋。</p><h3>一吃棋</h3><p>九路快棋，先提到对方任意一颗棋子即胜。枕边六局和十八道棋题另有限手要求。</p><small>键盘可用方向键选点、回车落子。手数小圆圈标记最后一手。</small><div class="row">'+btn('知道了','mark','setup','primary')+'</div>')
@@ -4104,10 +4151,12 @@ function dispatch(act){
     case 'restart':return startPuzzle(puzzleById(game.pid))
     case 'nextPuzzle':return nextPuzzle()
     case 'helpP':undo();return hint()
-    case 'hint':return hint()
+    case 'confirmMove':return confirmMove(Number(k))
+    case 'clearMove':pending=-1;return update()
+    case 'hint':closeModal();return hint()
     case 'retry':game.failed=false;msg='';return rankURL?prepareRank(game):nextAI()
-    case 'undo':return undo()
-    case 'pass':return tryPoint(-1)
+    case 'undo':closeModal();return undo()
+    case 'pass':closeModal();return tryPoint(-1)
     case 'more':return more()
     case 'rank':return modal('更换棋力','<p>下一次应手起生效。</p>'+ranksFor(game).map(r=>btn(esc(r.label),r.id===String(game.level)?'mark':'','setRank:'+r.id,'tile')).join(''))
     case 'setRank':game.level=k;game.failed=false;msg='';saveSlot();closeModal();update();if(rankURL)prepareRank(game);return
@@ -4200,6 +4249,9 @@ document.addEventListener('keydown',e=>{
   }
   if(screen==='review'&&e.target.id!=='seek'&&!review.try&&['ArrowLeft','ArrowRight'].includes(e.key))seek(review.idx+(e.key==='ArrowLeft'?-1:1))
 })
+function updateBoardLayout(){if($('#actions'))update()}
+if(compactBoard.addEventListener)compactBoard.addEventListener('change',updateBoardLayout)
+else compactBoard.addListener(updateBoardLayout)
 window.addEventListener('resize',()=>{redraw();codaStep=-2})
 window.addEventListener('pointerdown',()=>{lastTap=Date.now()},{passive:true})
 setInterval(()=>{
