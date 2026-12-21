@@ -610,6 +610,44 @@ dialog.ownershipDialog{width:min(94vw,calc(74dvh + 360px),1050px)}
  .ownershipDialog .dialogHead{padding:12px 0;margin-bottom:12px}
 }
 
+/* Keep color and strength in the same visual group, with one tap per rank. */
+dialog.setup{width:min(560px,94vw)}
+.setup .control{margin:9px 0}
+.setup .control>.segment{max-width:78%}
+.setup .strength .control:first-child>span{color:var(--gold);font-weight:600}
+.strength .segment button{padding-inline:2px;min-width:0;font-weight:600}
+.strength .segment button:hover:not(.on){background:#164957}
+.strength .segment button.on{box-shadow:inset 0 0 0 1px #ffe7b9}
+@media(max-height:760px){
+ .setup #sheetBody{padding-bottom:15px}
+ .setup .control{min-height:0;margin:5px 0;padding:0}
+ .setup .row,.setup .engineLinks{margin-top:8px}
+ .setup p.gold{margin:4px 0;font-size:13px}
+ .setup .dialogHead{padding:10px 0;margin-bottom:6px}
+ .setup .row:last-child button{min-height:40px;padding:7px}
+}
+@media(max-height:640px){
+ .setup .segment button{min-height:31px}
+ .setup .row,.setup .engineLinks{margin-top:5px}
+ .setup .control{margin:4px 0}
+ .setup .dialogHead{padding:6px 0}
+}
+@media(max-width:510px){
+ .setup .control{gap:7px;font-size:14px}
+ .setup .segment{gap:3px}
+ .setup .strength .control:first-child{display:block}
+ .setup .strength .control:first-child .segment{max-width:none;margin-top:4px}
+ .setup .segment button{font-size:14px;padding-inline:2px}
+ .setup .segment button:last-child{min-width:max-content}
+ .setup .strength .segment button:last-child{min-width:0}
+ .setup .control>.segment{max-width:75%}
+}
+@media(max-width:360px){
+ .setup .strength .control:first-child .segment{display:grid;grid-template-columns:repeat(5,1fr)}
+ .setup .control{font-size:13px}
+}
+
+
 .rankLoad{width:min(460px,94vw);padding:clamp(20px,4vw,34px);text-align:center;background:radial-gradient(ellipse at 50% -15%,#246165,#0d3544 62%,#082736);font-variant-numeric:tabular-nums}
 .rankTop,.rankMeter{display:flex;align-items:center;justify-content:center;gap:14px}
 .rankTop{font:15px var(--serif);color:#eddbb6;letter-spacing:.06em}
@@ -646,9 +684,8 @@ dialog.ownershipDialog{width:min(94vw,calc(74dvh + 360px),1050px)}
  .engineCard .row button{padding-inline:6px;letter-spacing:0}
 }
 @media(max-height:760px) and (min-aspect-ratio:1/1){
- .setup .dialogHead,.bridgePanel .dialogHead{padding:12px 0;margin-bottom:10px}
- .setup .row,.bridgePanel .row,.setup .engineLinks{margin-top:10px}
- .setup .control{min-height:48px;padding:6px 0;margin:2px 0}
+ .bridgePanel .dialogHead{padding:12px 0;margin-bottom:10px}
+ .bridgePanel .row{margin-top:10px}
  .bridgePanel .engineCard{padding:12px 14px;margin-top:8px}
 }
 
@@ -663,6 +700,42 @@ dialog.ownershipDialog{width:min(94vw,calc(74dvh + 360px),1050px)}
  body:not([data-screen=cover]):not([data-screen=theatre]) #talk{bottom:calc(2.6vh + 95px)}
  body:has(.minimal):not([data-screen=cover]):not([data-screen=theatre]) #talk{bottom:62px}
 }
+
+.feedbackLink.tool{width:auto;padding:0 14px;border-radius:26px;font-size:14px;white-space:nowrap}
+#feedbackBox label{display:block;font-size:15px;margin:12px 0}
+#feedbackBox input,#feedbackBox select,#feedbackBox textarea{display:block;width:100%;font:15px/1.6 var(--body);padding:9px 12px;color:var(--ivory);border:1px solid var(--line);border-radius:6px;background:#051f2d;margin-top:5px;user-select:text}
+#feedbackBox textarea{resize:vertical;min-height:96px}
+#feedbackBox :is(select,textarea,input):focus{outline:1px solid var(--gold);outline-offset:1px}
+#feedbackBox ::placeholder{color:#93afb6}
+#feedbackBoxStatus{font-size:14px;color:var(--gold);margin-top:6px}
+#feedbackBox .row button{white-space:nowrap;padding-inline:5px}
+#starInvite{display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;color:var(--muted);text-shadow:0 1px 4px #02212e}
+.menu #starInvite{margin:1.5vh auto 0}
+#starInvite a{display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:none;min-height:32px}
+#starInvite a svg,#starInvite a:hover{color:var(--gold)}
+#starInvite a:hover{text-decoration:underline}
+#starInvite .tool{width:30px;height:30px;border:0;background:none;font-size:13px}
+@media(max-width:730px){
+ .feedbackLink.tool{padding:0;width:36px}
+ .feedbackLink span{display:none}
+}
+@media(max-width:430px){
+ body[data-screen=cover] header{left:9px;right:9px}
+ body[data-screen=cover] #tools{gap:4px}
+ body[data-screen=cover] #tools .tool{width:32px;height:32px}
+ body[data-screen=cover] .changeRole{padding:0 8px}
+ body[data-screen=cover] .changeRole svg{display:none}
+}
+@media(max-width:350px){
+ body[data-screen=cover] [data-act="full"]{display:none}
+}
+@media(max-width:1023px){header #starInvite{display:none}}
+@media(max-height:640px){
+ .feedbackPanel .dialogHead{padding:10px 0;margin-bottom:8px}
+ #feedbackBox label{margin:6px 0}
+ #feedbackBox textarea{height:100px}
+}
+
 </style></head>
 <body data-screen="cover">
 <div id="sky" aria-hidden="true"><div id="land"></div></div>
@@ -1330,6 +1403,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const body=document.body,view=$('#view'),sheet=$('#sheet'),F=FullGo,B=BayGo
 const path={
+  feedback:'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7 9h10M7 13h6',
   home:'M14 5l-7 7 7 7M7 12h14',
   back:'M5 12h14M12 5l-7 7 7 7', next:'M4 12h16m-7-7 7 7-7 7',prev:'M15 5l-7 7 7 7',fwd:'M9 5l7 7-7 7',
   close:'M6 6l12 12M6 18 18 6',full:'M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5',
@@ -1422,7 +1496,7 @@ function landscape(key){
 }
 function topbar(title=''){
   $('#brand').innerHTML=screen==='cover'?(online?bridgeBadge():'<div class="signature">'+icon('wave')+' 灯下棋约</div>'):tool('返回首页','back','home')+'<strong>'+title+'</strong>'
-  $('#tools').innerHTML=(screen==='cover'?tool('留声簿','music','music'):'')+((screen==='cover'||screen==='theatre'||screen==='game'||(screen==='review'&&!review?.record?.pid?.startsWith('s')))?btn('换棋伴','star','cast','changeRole'):'')+tool(opt.mute?'打开声音':'静音',opt.mute?'mute':'sound','mute')+tool('偏好设置','gear','settings')+(document.fullscreenEnabled?tool('切换全屏','full','full'):'')
+  $('#tools').innerHTML=(online&&screen==='cover'?btn('<span>反馈建议</span>','feedback','feedback','tool feedbackLink','aria-label="反馈建议" title="反馈建议"'):'')+(screen==='cover'?tool('留声簿','music','music'):'')+((screen==='cover'||screen==='theatre'||screen==='game'||(screen==='review'&&!review?.record?.pid?.startsWith('s')))?btn('换棋伴','star','cast','changeRole'):'')+tool(opt.mute?'打开声音':'静音',opt.mute?'mute':'sound','mute')+tool('偏好设置','gear','settings')+(document.fullscreenEnabled?tool('切换全屏','full','full'):'')
 }
 function modal(title,content,cls=''){
   sheet.className=cls
@@ -1433,6 +1507,7 @@ function modal(title,content,cls=''){
 }
 function closeModal(){if(sheet.open)sheet.close()}
 function screenTo(next,title){
+  if(online){countPlayTime();$('#starInvite')?.remove()}
   closeModal();screen=body.dataset.screen=next;view.innerHTML=''
   if(rankURL&&next!=='cover'&&!(next==='game'&&game&&humanMode(game)))stopWarmup()
   topbar(title);lastTap=Date.now()
@@ -1449,6 +1524,7 @@ function cover(silent=false){
     '<div class="menu">'+btn(pair()+'<span id="startLabel">'+(res?'续上这盘棋':'和'+pal()+'对弈')+'</span>'+icon('next'),'',res?'continue':'setup','primary start')+
     (res?btn('另开新局','puzzle','setup','newgame'):'')+
     '<nav>'+btn('枕边六局<small>'+count+' / 6</small>','book','story')+btn('解棋题','puzzle','daily')+btn('我的棋谱','history','records')+'</nav></div></section>'
+  if(online)showStarInvite()
   let h=new Date().getHours()
   say(!silent?'hello':res?returnLine(slot):h<5?'night':h<17?'day':pick('helloAgain',2)==='helloAgain1'?'hello2':'hello3','silent')
   tune('bay')
@@ -2360,6 +2436,15 @@ function choose(key,options,value,act='pick'){
   return '<div class="segment">'+options.map(([v,label])=>btn(label,'',act+':'+key+':'+v,String(value)===String(v)?'on':'','aria-pressed="'+(String(value)===String(v))+'"')).join('')+'</div>'
 }
 function control(label,input){return '<div class="control"><span>'+label+'</span>'+input+'</div>'}
+function levelChoices(c,rs){
+  const row=items=>choose('level',items.map(r=>[r.id,esc(r.label.split(' · ')[0])]),c.level)
+  if(rs.length<=3)return control('对手棋力',row(rs))
+  const dan=rs.filter(r=>/^(human[1-9]|[1-9]d)$/.test(r.id))
+  const other=rs.filter(r=>!dan.includes(r))
+  return '<div class="strength" role="group" aria-label="对手棋力">'+
+    control('对手棋力',row(dan))+
+    (other.length?control(localEngine?'其他档位':'轻量版',row(other)):'')+'</div>'
+}
 function setup(){
   const c=startCfg,quick=c.mode==='quick',rs=ranksFor(c)
   if(!rs.some(r=>r.id===String(c.level)))c.level=(quick?'2':localEngine?srv?.default:webLevel(c.n))||rs[0]?.id
@@ -2372,7 +2457,7 @@ function setup(){
     control('玩法',choose('mode',[['go','围棋'],['quick','一吃棋']],c.mode))+
     (quick?'':control('棋盘',choose('n',[[9,'9 路'],[13,'13 路'],[19,'19 路']],c.n)))+
     (c.two?'':control('我执',choose('color',[[1,'黑棋'],[2,'白棋'],[0,'猜先']],c.color))+
-    (needs?'<p class="gold">'+esc(backendErr||'正在连接本机引擎…')+'</p>':control('棋力',rs.length>3?'<select id="level">'+rs.map(r=>'<option value="'+esc(r.id)+'" '+(r.id===c.level?'selected':'')+'>'+esc(r.label)+'</option>').join('')+'</select>':choose('level',rs.map(r=>[r.id,r.label]),c.level))))+
+    (needs?'<p class="gold">'+esc(backendErr||'正在连接本机引擎…')+'</p>':levelChoices(c,rs)))+
     '<small>'+(quick?'九路小盘，黑先。禁止自杀，无合法着则和棋。':'中国规则，黑贴 7.5 目。双方连续停一手后标死子、数棋。')+'</small>'+
     (!quick&&!c.two&&localEngine&&srv?.note?'<small>'+esc(!srv.human?srv.note:c.level==='max'?'全力档使用常规搜索。':c.n===19?('段位为选点参考。'+(opt.style?pal()+' · '+people[comp()][2]:'已关闭棋伴专属棋风。')):'人类棋风在小棋盘上仅作参考。')+'</small>':'')+
     (rankURL&&humanMode(c)?'<small>段位为人类选点参考。<span id="rankNote">'+rankNoteText()+'</span></small>':'')+
@@ -2383,8 +2468,9 @@ function setup(){
 function chooseOpt(k,v){
   if(k==='two')v=v==='1'
   if(k==='n'||k==='color')v=+v
-  if(k==='mode'||k==='n')startCfg.level=v==='quick'?'2':(localEngine?srv?.default:webLevel(k==='n'?v:startCfg.n))
+  if((k==='mode'||k==='n')&&startCfg[k]!==v)startCfg.level=v==='quick'?'2':(localEngine?srv?.default:webLevel(k==='n'?v:startCfg.n))
   startCfg[k]=v;setup()
+  if(k==='level')sheet.querySelector('[data-act^="pick:level:"].on')?.focus({preventScroll:true})
 }
 const whoTurn=g=>g.moves.length%2?2:1
 const colorName=c=>c===1?'黑':'白'
@@ -2480,6 +2566,7 @@ function canMove(g){
 const ab=(name,k,a,off=false)=>btn(name,k,a,'action',off?'disabled':'')
 function update(){
   if(screen==='review')return showReplay()
+  if(online)countPlayTime()
   const g=game
   if(!g||!$('#status'))return
   const p=puzzleById(g.pid),black=g.loss.reduce((s,l,i)=>s+(i%2?0:l.length),0),white=g.loss.reduce((s,l,i)=>s+(i%2?l.length:0),0)
@@ -2659,6 +2746,7 @@ async function startCount(){
 }
 function finish(winner,desc,suffix='胜',voiceKey='',margin=null){
   const g=game;invalidate()
+  if(online)countPlayTime()
   g.finished=true;g.status='done';g.winner=winner;g.desc=desc
   g.result=winner?colorName(winner)+suffix:'和棋'
   if(g.pid){
@@ -2669,6 +2757,7 @@ function finish(winner,desc,suffix='胜',voiceKey='',margin=null){
   if(voiceKey)say(voiceKey)
   else if(!g.two)say(resultLine(g,winner,margin))
   update()
+  if(online&&!g.pid)showStarInvite()
 }
 function scoreFinal(){
   const g=game,s=F.score(boardNow(g),g.dead)
@@ -2681,6 +2770,7 @@ function more(){
     (g.pulse?btn('刚才那两手','eye','pulse','tile'):'')+
     (localEngine&&g.mode==='go'?btn('看死活 · 区域归属','eye','inspect','tile',busy?'disabled':''):'')+
     (!g.two?btn('更换棋力 · '+esc(labelFor(g)),'gear','rank','tile',busy?'disabled':''):'')+
+    (online?btn('反馈建议','feedback','feedback','tile'):'')+
     (g.mode==='go'?btn('双方同意数棋','mark','askCount','tile'):'')+btn('认输','flag','askResign','tile')+btn('保留棋局，回到首页','back','home','tile'))
 }
 
@@ -3703,6 +3793,96 @@ function bridgeAction(key){
   bridgeReturn=key;bridgePanel()
 }
 
+// Feedback stays in this tab until explicitly submitted. Never include a game record.
+let feedbackDraft=null,sending=false
+function feedbackPanel(){
+  if(!feedbackDraft)feedbackDraft={topic:'棋力与棋风',message:'',contact:'',id:crypto.randomUUID()}
+  modal('反馈建议',
+    '<div id="feedbackBox"><label>想聊哪方面<select id="topic">'+
+    ['棋力与棋风','棋伴与语音','使用问题','其他建议'].map(t=>'<option'+(feedbackDraft.topic===t?' selected':'')+'>'+t+'</option>').join('')+
+    '</select></label><label>想对作者说的话<textarea id="message" maxlength="1000" rows="5" placeholder="比如选了几段、哪一手让你觉得奇怪，或希望增加什么功能…"></textarea></label>'+
+    '<label>联系方式（选填）<input id="contact" maxlength="100" placeholder="邮箱或微信号，方便作者回复"></label>'+
+    '<small>内容只发给作者，附带版本号，不会自动上传棋谱。</small>'+
+    '<div id="feedbackBoxStatus" role="status"></div><div class="row">'+btn('返回','','close','minor')+
+    btn('提交反馈','next','sendFeedback','primary')+'</div></div>','feedbackPanel')
+  const box=$('#feedbackBox')
+  for(const key of ['message','contact'])$('#'+key).value=feedbackDraft[key]
+  box.oninput=e=>{
+    feedbackDraft[e.target.id]=e.target.value
+    feedbackDraft.id=crypto.randomUUID()
+    $('#feedbackBoxStatus').textContent=''
+  }
+  feedbackBusy(sending)
+}
+function feedbackBusy(value){
+  sending=value
+  if(!$('#feedbackBox'))return
+  for(const el of $$('#feedbackBox textarea,#feedbackBox input,#feedbackBox select,[data-act="sendFeedback"]'))el.disabled=value
+  $('#feedbackBoxStatus').textContent=value?'正在发送…':''
+}
+async function submitFeedback(){
+  if(sending||!feedbackDraft)return
+  if(!feedbackDraft.message.trim()){
+    $('#feedbackBoxStatus').textContent='请先写下你的想法。'
+    $('#message').focus()
+    return
+  }
+  feedbackBusy(true)
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),18000)
+  let error='未确认送达，内容已保留在当前页面，请稍后重试。'
+  try{
+    const r=await fetch('https://stoneside.pages.dev/api/feedback',{
+      method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:ac.signal,
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({...feedbackDraft,version:'0.2.1'})})
+    if(r.status===429)error='提交较多，请稍候一分钟再试。'
+    if(r.ok&&(await r.json()).ok===true){
+      feedbackDraft=null
+      error=''
+    }
+  }catch{}finally{clearTimeout(timer);feedbackBusy(false)}
+  if(sheet.open&&$('#feedbackBox')){
+    if(error)$('#feedbackBoxStatus').textContent=error
+    else modal('反馈已送达','<p>谢谢你陪我们下棋，作者已收到你的留言。</p><div class="row">'+btn('知道了','mark','close','primary')+'</div>')
+  }else if(!sheet.open)toast(error||'反馈已送达，谢谢你！',4000)
+}
+
+// Count only visible play after the first stone. Checkpoint locally, never report play time.
+const starThreshold=20*60*1000
+let played=Number(read('playedMs',0))||0, tickStart=null, lastSave=played
+let starOff=read('starOff',false)
+function countPlayTime(){
+  if(starOff||played>=starThreshold)return
+  const now=performance.now()
+  if(tickStart!==null)played+=Math.min(now-tickStart,6000)
+  const active=screen==='game'&&game?.moves.length&&!game.pid&&!game.finished&&game.status==='play'&&
+    !game.failed&&!document.hidden&&!sheet.open&&!$('.rankLoad[open]')
+  tickStart=active?now:null
+  if(played-lastSave>=30000||played>=starThreshold||(!active&&played>lastSave)){
+    store('playedMs',played);lastSave=played
+  }
+}
+setInterval(countPlayTime,3000)
+document.addEventListener('visibilitychange',countPlayTime)
+window.addEventListener('pagehide',()=>{countPlayTime();tickStart=null;if(played>lastSave)store('playedMs',played)})
+function dismissStar(){
+  starOff=true;store('starOff',true)
+  $('#starInvite')?.remove()
+}
+function showStarInvite(){
+  if(played<starThreshold||starOff||read('starOff',false)||$('#starInvite'))return
+  const home=screen==='cover'
+  if(!home&&(!game?.finished||innerWidth<1024))return
+  const host=home?$('.cover .menu'):$('header')
+  const invite=document.createElement('div')
+  invite.id='starInvite'
+  invite.innerHTML='<a target="_blank" rel="noopener noreferrer" href="https://github.com/DavidDing16/StoneSide">'+
+    icon('star')+'喜欢《留一手》？去 GitHub 点个 Star</a>'+tool('不再提醒','close','dismissStar')
+  invite.querySelector('a').addEventListener('click',()=>setTimeout(dismissStar,0))
+  if(home)host.append(invite)
+  else host.insertBefore(invite,$('#tools'))
+}
+
+
 let backendErr=''
 async function connect(){
   backendErr=''
@@ -3730,7 +3910,7 @@ function settings(){
   modal('偏好设置',content+'<small>触屏下 13、19 路默认点两次落子。语音为 AI 合成。</small><div class="row">'+btn('关于','book','about','minor')+btn('完成','mark','close','primary')+'</div>','preferences')
 }
 function about(){
-  modal('留一手 · StoneSide 0.2','<p>与八位棋伴对弈。四位漫画棋伴支持动态立绘，可在「换棋伴」中切换。点人物可以聊天，点对白旁的喇叭可以重听。模拟镜头使用 AI 绘制的静态表情图，无需摄像头。普通话对白由 AI 合成，使用 GPT-Realtime 2.1 和 GPT-4o mini TTS 预先制作。语音随对局播放。</p><p>'+esc(localEngine?(srv?.engine||'KataGo')+' · 本机运行。'+(srv?.note||''):rankURL?'19 路默认由浏览器运行 KataGo Human SL。对弈时可从「更多」切换段位或轻量引擎。复盘和形势判断可选本机助手。':'轻量引擎在浏览器内计算。连接本机助手并加载人类模型后，可选择段位和棋风。')+'</p><small>音乐《晚风》《劫》《月光》为本作原创。棋谱只存于当前浏览器。OneMove Contributors · MIT。模型与素材详见随附说明。</small><div class="row">'+btn('返回设置','prev','settings','minor')+btn('入座','mark','close','primary')+'</div>')
+  modal('留一手 · StoneSide '+(online?'0.2.1':'0.2'),'<p>与八位棋伴对弈。四位漫画棋伴支持动态立绘，可在「换棋伴」中切换。点人物可以聊天，点对白旁的喇叭可以重听。模拟镜头使用 AI 绘制的静态表情图，无需摄像头。普通话对白由 AI 合成，使用 GPT-Realtime 2.1 和 GPT-4o mini TTS 预先制作。语音随对局播放。</p><p>'+esc(localEngine?(srv?.engine||'KataGo')+' · 本机运行。'+(srv?.note||''):rankURL?'19 路默认由浏览器运行 KataGo Human SL。对弈时可从「更多」切换段位或轻量引擎。复盘和形势判断可选本机助手。':'轻量引擎在浏览器内计算。连接本机助手并加载人类模型后，可选择段位和棋风。')+'</p><small>音乐《晚风》《劫》《月光》为本作原创。棋谱只存于当前浏览器。OneMove Contributors · MIT。模型与素材详见随附说明。</small><div class="row">'+btn('返回设置','prev','settings','minor')+btn('入座','mark','close','primary')+'</div>')
 }
 function help(){
   modal('落子与终局','<h3>围棋</h3><p>黑先白后，落子在交叉点。紧挨棋子的上下左右空点是气。同色相连共享气。最后一口气被堵，就把整块棋提走。禁止自杀和全局同形。</p><p>双方连续停一手进入数棋。检查红叉，点棋块可调整死活。中国规则，黑贴 7.5 目，空与活子都计入。也可以在「更多」里直接商定数棋。</p><h3>一吃棋</h3><p>九路快棋，先提到对方任意一颗棋子即胜。枕边六局和十八道棋题另有限手要求。</p><small>键盘可用方向键选点、回车落子。手数小圆圈标记最后一手。</small><div class="row">'+btn('知道了','mark','setup','primary')+'</div>')
@@ -3774,6 +3954,9 @@ function dispatch(act){
     case 'pulse':return pulsePanel()
     case 'detailsRank':return rankDetails()
     case 'settings':return settings()
+    case 'feedback':return feedbackPanel()
+    case 'sendFeedback':return submitFeedback()
+    case 'dismissStar':return dismissStar()
     case 'about':return about()
     case 'cast':return castMenu()
     case 'motion':
@@ -3885,7 +4068,6 @@ document.addEventListener('change',e=>{
       $('#opponent').focus({preventScroll:true})
     }
   }
-  if(e.target.id==='level'){startCfg.level=e.target.value;setup()}
   if(e.target.dataset.vol==='voice')say(spoken)
   if(e.target.dataset.vol==='fx')stoneFx()
 })
