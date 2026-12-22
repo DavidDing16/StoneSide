@@ -1612,10 +1612,11 @@ function screenTo(next,title){
 }
 function pair(){return '<span class="pair"><i></i><i></i></span>'}
 function resumeLabel(r){return !r.two&&Object.hasOwn(people,r.who)?'和'+people[r.who][0]+'续弈':'续上这盘棋'}
-const releaseVersion='v0.3.0'
+const releaseVersion='v0.3.1'
 function releaseNotes(){
   const snow=comp()==='snow'
   modal('更新说明','<div class="releaseNotes"><small>'+releaseVersion+'</small>'+
+    '<h3>白汐的应答</h3><p>开局问候后，挂角、守角和点三三都能更快得到回应。中盘遇到扳、长、提子或解围，她也会多说几句。喜欢安静的话，可以在偏好设置里打开「少说几句」。</p>'+
     '<h3>白汐的棋册</h3><p>选中白汐后，首页「我的棋谱」旁就能翻开棋册。有未下完的棋也能看第一章，不会影响续弈。</p>'+
     '<h3>三段故事，四十四句新配音</h3><p>听一罐风，留一手棋，等她数到第二百零一朵浪花。新插画和千问灵心配音已加入，默认配乐换成了古琴风格的《留白》。</p>'+
     '<h3>白汐复盘</h3><p>19 路人类棋风对弈中，浏览器从第 31 手起在后台复核。终局后可回看前三候选和值得再摆的棋。</p></div>'+
@@ -3468,17 +3469,21 @@ function whiteTide(F,observe){
     }
     if(options.blocked||e.point<0)return
     const gap=i-(s.spoken.at(-1)?.[0]??-100)
-    function pick(tag,key){
-      // Give the player room to think. A real event may also pass without a comment.
+    function pick(tag,key,alternate){
+      // A greeting is not a comment on the board. Once the clip ends, the very
+      // first corner interaction is eligible, including immediately on resume.
+      const corner=['approach','invade','enclose'].includes(tag)
       const urgent=['ko','large','link','risk','save','escape'].includes(tag)
-      if(gap<(urgent?2:4)||(options.elapsed??Infinity)<(urgent?14:22))return
+      const elapsed=options.elapsed??Infinity
+      const delay=corner?(options.greeting?0:4):urgent?8:12
+      if(gap<(urgent||corner?2:3)||elapsed<delay)return
       const last=s.spoken.findLast(row=>row[2]===tag)
-      if(last&&i-last[0]<(tag==='ko'?10:tag==='opening'?8:18))return
-      // Rotate existing voiced takes and new writing without repeating either within a game.
-      if(s.round%2)key=({bxTurn:'bxTurn2',bxPoke:'goPoke',bxTakeNow:'got1',bxLostNow:'catch2'})[key]||key
-      if(s.round%3===2&&key==='bxWing')key='goFly'
-      if(s.round%3===1&&key==='bxStep')key='goJump'
-      if(!s.spoken.some(row=>row[1]===key))return {key,tag,ply:i}
+      if(last&&i-last[0]<(corner?4:tag==='ko'?8:tag==='answer'?10:14))return
+      // Alternate only recordings which make the same claim about this move.
+      const choices=alternate?[key,alternate]:[key]
+      if(s.round%2)choices.reverse()
+      const fresh=choices.find(k=>!s.spoken.some(row=>row[1]===k))
+      if(fresh)return {key:fresh,tag,ply:i}
     }
     if(e.ko){
       if(recentKo&&i-recentKo.ply<=26&&!retake)return
@@ -3490,40 +3495,41 @@ function whiteTide(F,observe){
     if(e.saved>=3&&e.captured.length)return pick('escape',mine?'bxTrade':'bxFree')
     if(!mine&&t.length===2)return pick('risk','bxDouble')
     if(!mine&&t.length===1&&t[0].stones.length>=6&&t[0].releases.length)return pick('risk','risk3')
-    if(!t.length&&e.saved>=4&&!e.captured.length)return pick('save',mine?'bxRun':'bxOut')
-    if(!mine&&options.thought>=90&&!t.length&&!e.captured.length)return pick('pace','bxWait')
+    if(!t.length&&e.saved>=2&&!e.captured.length)return pick('save',mine?'bxRun':'bxOut')
+    if(!mine&&c&&i<=80){
+      if(c.key==='approach')return pick('approach',c.shape.endsWith('高挂')?'bxHigh':'bxApproach')
+      if(c.key==='invade33')return pick('invade',c.previousInvasion?'bxAgain':'bxInvade')
+      if(c.key==='enclose')return pick('enclose','bxHome')
+    }
+    if(!mine&&options.thought>=60&&!t.length&&!e.captured.length)return pick('pace','bxWait')
     if(e.connected?.length>=2&&!t.length&&!e.captured.length&&!e.saved)
       return pick('link',mine?'bxLinkMe':'bxLinkYou')
-    if(i===4&&s.seen.length===4&&g.n===19&&g.moves.every(j=>j>=0&&[3,15].includes(j%19)&&[3,15].includes(Math.floor(j/19)))){
+    // Do not fill the player's fifth move with a comment on our own fourth.
+    if(!mine&&i===4&&s.seen.length===4&&g.n===19&&g.moves.every(j=>j>=0&&[3,15].includes(j%19)&&[3,15].includes(Math.floor(j/19)))){
       const diagonal=g.moves[0]+g.moves[2]===360
       return pick('opening',diagonal?'bxDiagonal':'bxMirror')
     }
-    if(!mine&&c&&i<=50){
-      if(c.previousInvasion)return pick('opening','bxAgain')
-      if(c.key==='invade33')return pick('opening','bxInvade')
-      if(c.key==='enclose')return pick('opening','bxHome')
-      if(c.key==='approach'&&c.shape==='小飞挂')return pick('opening','bxApproach')
-      if(c.key==='approach'&&c.shape==='一间高挂')return pick('opening','bxHigh')
-    }
     if(e.captured.length>=2&&!t.length)return pick('pair',mine?'bxPocket':'bxPair')
     if(next&&e.captured.length===1&&e.captured[0]===g.moves.at(-2)&&!t.length&&!e.saved)
-      return pick('immediate',mine?'bxTakeNow':'bxLostNow')
+      return pick('immediate',mine?'bxTakeNow':'bxLostNow',mine?'got1':'catch2')
+    if(e.captured.length===1&&!t.length&&!e.saved&&!e.atari)
+      return pick('single',mine?'got1':'catch2')
     if(!mine||!next||t.length||e.captured.length||e.saved)return
     const last=s.probes.at(-1)
     if(s.probes.length>=5&&i-last.ply<=3&&s.probes.slice(-5).every((r,k)=>
       r.top&&r.level===String(g.level)&&r.source===last.source&&r.ply===last.ply-8+2*k))
       return pick('strength','bxTop')
-    if(reading?.key==='goPoke')return pick('answer','bxPoke')
+    if(reading?.key==='goPoke')return pick('answer','bxPoke','goPoke')
     const near=(a,b)=>Math.max(Math.abs(a%g.n-b%g.n),Math.abs(Math.floor(a/g.n)-Math.floor(b/g.n)))
     const [prior,player,reply]=g.moves.slice(-3)
     if(player<0||reply<0||near(player,reply)>2)return
-    if(i>24&&near(prior,player)<=3&&reading?.key==='goJump')return pick('answer','bxStep')
-    if(i>24&&near(prior,player)<=3&&reading?.key==='goFly')return pick('answer','bxWing')
-    if(reading?.key==='goHane'&&near(player,reply)===1&&F.group(g.h.at(-1),reply).stones.length>1)
-      return pick('answer','bxFollow')
+    if(i>10&&near(prior,player)<=3&&reading?.key==='goJump')return pick('answer','bxStep','goJump')
+    if(i>10&&near(prior,player)<=3&&reading?.key==='goFly')return pick('answer','bxWing','goFly')
+    if(i>14&&reading?.key==='goExtend')return pick('answer','goExtend')
+    if(reading?.key==='goHane')return pick('answer','bxFollow','goHane')
     // Only react to a distant switch if we also replied locally after a close exchange.
     if(i>4&&prior>=0&&g.moves.at(-4)>=0&&near(g.moves.at(-4),prior)<=2&&near(prior,player)>=10)
-      return pick('shift','bxTurn')
+      return pick('shift','bxTurn','bxTurn2')
   }
   return {lines,eligible,trim,step,assess}
 }
@@ -3543,10 +3549,12 @@ const Baixi=(()=>{
     if(Date.now()-journal.last>=14*86400000)return journal.waves?'bxWaves':'bxBack'
     return 'bxFamiliar'
   }
+  let greetingTime=null
   function enter(g,key){
     clock=null
     if(active(g)&&key==='resume'&&!g.shore)key='bxContinue'
     say(key)
+    greetingTime=active(g)?lastSpeak:null
   }
   function tick(){
     if(screen!=='game'||!active(game)||!canMove(game)||game.failed||document.hidden||sheet.open||$('.rankLoad[open]')){
@@ -3597,16 +3605,31 @@ const Baixi=(()=>{
       (performance.now()-clock.start)/1000:0
     clock=null
     if(mine)reactToPosition(g,pulse&&{...pulse},true)
-    const blocked=opt.quiet||!!activeVoice||document.hidden||sheet.open
-    const action=policy.step(g,mine?g.pulse?.reading:null,{pulse,thought,blocked,round:g.shore?.round??journal.rounds??0,elapsed:(Date.now()-lastSpeak)/1000})
+    const greeting=greetingTime===lastSpeak
+    const blocked=opt.quiet||document.hidden||sheet.open||!!activeVoice&&!greeting
+    const action=policy.step(g,mine?g.pulse?.reading:null,{pulse,thought,blocked,greeting,round:g.shore?.round??journal.rounds??0,elapsed:(Date.now()-lastSpeak)/1000})
     if(mine&&!pulse)void judge(g)
     if(!mine&&g.moves.at(-1)>=0&&(!journal.last||journal.lastId!==g.id||Date.now()-journal.last>300000)){
       journal.last=Date.now();journal.lastId=g.id;write()
     }
     if(mine&&g.moves.at(-1)<0&&!document.hidden&&!sheet.open&&!opt.quiet&&!activeVoice){say('pass');return}
     if(!action)return
-    g.shore.spoken.push([action.ply,action.key,action.tag])
-    say(action.key)
+    const speak=()=>{
+      g.shore.spoken.push([action.ply,action.key,action.tag])
+      say(action.key)
+    }
+    if(!activeVoice)return speak()
+    // Only the greeting may delay an opening reaction. Don't talk over it or
+    // ask which way to block once a reply is already on the board.
+    if(!['approach','invade','enclose'].includes(action.tag))return
+    const token=serial,started=lastSpeak,at=Date.now()
+    voice.addEventListener('ended',()=>{
+      if(token!==serial||game!==g||screen!=='game'||g.finished||g.status!=='play'||!active(g)||
+        lastSpeak!==started||activeVoice||opt.quiet||document.hidden||sheet.open||Date.now()-at>3000)return
+      const extra=g.moves.length-action.ply
+      if(extra!==0&&!(extra===1&&action.tag==='approach'&&g.moves.at(-1)>=0))return
+      speak();saveSlot()
+    },{once:true})
   }
   function keepable(r,i){
     return active(r)&&r.finished&&i>0&&i%2===r.color%2&&r.moves[i-1]>=0&&r.shore?.seen.includes(i)
@@ -4460,7 +4483,7 @@ async function submitFeedback(){
   try{
     const r=await fetch('https://stoneside.pages.dev/api/feedback',{
       method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:ac.signal,
-      headers:{'Content-Type':'application/json'},body:JSON.stringify({...feedbackDraft,version:'0.3.0'})})
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({...feedbackDraft,version:'0.3.1'})})
     if(r.status===429)error='提交较多，请稍候一分钟再试。'
     if(r.ok&&(await r.json()).ok===true){
       feedbackDraft=null
