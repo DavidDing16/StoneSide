@@ -12,10 +12,12 @@ const Baixi=(()=>{
     if(Date.now()-journal.last>=14*86400000)return journal.waves?'bxWaves':'bxBack'
     return 'bxFamiliar'
   }
+  let greetingTime=null
   function enter(g,key){
     clock=null
     if(active(g)&&key==='resume'&&!g.shore)key='bxContinue'
     say(key)
+    greetingTime=active(g)?lastSpeak:null
   }
   function tick(){
     if(screen!=='game'||!active(game)||!canMove(game)||game.failed||document.hidden||sheet.open||$('.rankLoad[open]')){
@@ -66,16 +68,31 @@ const Baixi=(()=>{
       (performance.now()-clock.start)/1000:0
     clock=null
     if(mine)reactToPosition(g,pulse&&{...pulse},true)
-    const blocked=opt.quiet||!!activeVoice||document.hidden||sheet.open
-    const action=policy.step(g,mine?g.pulse?.reading:null,{pulse,thought,blocked,round:g.shore?.round??journal.rounds??0,elapsed:(Date.now()-lastSpeak)/1000})
+    const greeting=greetingTime===lastSpeak
+    const blocked=opt.quiet||document.hidden||sheet.open||!!activeVoice&&!greeting
+    const action=policy.step(g,mine?g.pulse?.reading:null,{pulse,thought,blocked,greeting,round:g.shore?.round??journal.rounds??0,elapsed:(Date.now()-lastSpeak)/1000})
     if(mine&&!pulse)void judge(g)
     if(!mine&&g.moves.at(-1)>=0&&(!journal.last||journal.lastId!==g.id||Date.now()-journal.last>300000)){
       journal.last=Date.now();journal.lastId=g.id;write()
     }
     if(mine&&g.moves.at(-1)<0&&!document.hidden&&!sheet.open&&!opt.quiet&&!activeVoice){say('pass');return}
     if(!action)return
-    g.shore.spoken.push([action.ply,action.key,action.tag])
-    say(action.key)
+    const speak=()=>{
+      g.shore.spoken.push([action.ply,action.key,action.tag])
+      say(action.key)
+    }
+    if(!activeVoice)return speak()
+    // Only the greeting may delay an opening reaction. Don't talk over it or
+    // ask which way to block once a reply is already on the board.
+    if(!['approach','invade','enclose'].includes(action.tag))return
+    const token=serial,started=lastSpeak,at=Date.now()
+    voice.addEventListener('ended',()=>{
+      if(token!==serial||game!==g||screen!=='game'||g.finished||g.status!=='play'||!active(g)||
+        lastSpeak!==started||activeVoice||opt.quiet||document.hidden||sheet.open||Date.now()-at>3000)return
+      const extra=g.moves.length-action.ply
+      if(extra!==0&&!(extra===1&&action.tag==='approach'&&g.moves.at(-1)>=0))return
+      speak();saveSlot()
+    },{once:true})
   }
   function keepable(r,i){
     return active(r)&&r.finished&&i>0&&i%2===r.color%2&&r.moves[i-1]>=0&&r.shore?.seen.includes(i)

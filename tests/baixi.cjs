@@ -34,7 +34,7 @@ fight.moves=Array(201).fill(180)
 assert.equal(experimental.step(fight,null,{thought:98,elapsed:98}).key,'bxWait')
 const corners=make()
 for(const j of [60,72,300,288])play(corners,j)
-const star=make()
+const star=make();star.color=2
 for(const j of corners.moves){
   play(star,j)
   const line=policy.step(star)

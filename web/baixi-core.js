@@ -63,17 +63,21 @@ function whiteTide(F,observe){
     }
     if(options.blocked||e.point<0)return
     const gap=i-(s.spoken.at(-1)?.[0]??-100)
-    function pick(tag,key){
-      // Give the player room to think. A real event may also pass without a comment.
+    function pick(tag,key,alternate){
+      // A greeting is not a comment on the board. Once the clip ends, the very
+      // first corner interaction is eligible, including immediately on resume.
+      const corner=['approach','invade','enclose'].includes(tag)
       const urgent=['ko','large','link','risk','save','escape'].includes(tag)
-      if(gap<(urgent?2:4)||(options.elapsed??Infinity)<(urgent?14:22))return
+      const elapsed=options.elapsed??Infinity
+      const delay=corner?(options.greeting?0:4):urgent?8:12
+      if(gap<(urgent||corner?2:3)||elapsed<delay)return
       const last=s.spoken.findLast(row=>row[2]===tag)
-      if(last&&i-last[0]<(tag==='ko'?10:tag==='opening'?8:18))return
-      // Rotate existing voiced takes and new writing without repeating either within a game.
-      if(s.round%2)key=({bxTurn:'bxTurn2',bxPoke:'goPoke',bxTakeNow:'got1',bxLostNow:'catch2'})[key]||key
-      if(s.round%3===2&&key==='bxWing')key='goFly'
-      if(s.round%3===1&&key==='bxStep')key='goJump'
-      if(!s.spoken.some(row=>row[1]===key))return {key,tag,ply:i}
+      if(last&&i-last[0]<(corner?4:tag==='ko'?8:tag==='answer'?10:14))return
+      // Alternate only recordings which make the same claim about this move.
+      const choices=alternate?[key,alternate]:[key]
+      if(s.round%2)choices.reverse()
+      const fresh=choices.find(k=>!s.spoken.some(row=>row[1]===k))
+      if(fresh)return {key:fresh,tag,ply:i}
     }
     if(e.ko){
       if(recentKo&&i-recentKo.ply<=26&&!retake)return
@@ -85,40 +89,41 @@ function whiteTide(F,observe){
     if(e.saved>=3&&e.captured.length)return pick('escape',mine?'bxTrade':'bxFree')
     if(!mine&&t.length===2)return pick('risk','bxDouble')
     if(!mine&&t.length===1&&t[0].stones.length>=6&&t[0].releases.length)return pick('risk','risk3')
-    if(!t.length&&e.saved>=4&&!e.captured.length)return pick('save',mine?'bxRun':'bxOut')
-    if(!mine&&options.thought>=90&&!t.length&&!e.captured.length)return pick('pace','bxWait')
+    if(!t.length&&e.saved>=2&&!e.captured.length)return pick('save',mine?'bxRun':'bxOut')
+    if(!mine&&c&&i<=80){
+      if(c.key==='approach')return pick('approach',c.shape.endsWith('高挂')?'bxHigh':'bxApproach')
+      if(c.key==='invade33')return pick('invade',c.previousInvasion?'bxAgain':'bxInvade')
+      if(c.key==='enclose')return pick('enclose','bxHome')
+    }
+    if(!mine&&options.thought>=60&&!t.length&&!e.captured.length)return pick('pace','bxWait')
     if(e.connected?.length>=2&&!t.length&&!e.captured.length&&!e.saved)
       return pick('link',mine?'bxLinkMe':'bxLinkYou')
-    if(i===4&&s.seen.length===4&&g.n===19&&g.moves.every(j=>j>=0&&[3,15].includes(j%19)&&[3,15].includes(Math.floor(j/19)))){
+    // Do not fill the player's fifth move with a comment on our own fourth.
+    if(!mine&&i===4&&s.seen.length===4&&g.n===19&&g.moves.every(j=>j>=0&&[3,15].includes(j%19)&&[3,15].includes(Math.floor(j/19)))){
       const diagonal=g.moves[0]+g.moves[2]===360
       return pick('opening',diagonal?'bxDiagonal':'bxMirror')
     }
-    if(!mine&&c&&i<=50){
-      if(c.previousInvasion)return pick('opening','bxAgain')
-      if(c.key==='invade33')return pick('opening','bxInvade')
-      if(c.key==='enclose')return pick('opening','bxHome')
-      if(c.key==='approach'&&c.shape==='小飞挂')return pick('opening','bxApproach')
-      if(c.key==='approach'&&c.shape==='一间高挂')return pick('opening','bxHigh')
-    }
     if(e.captured.length>=2&&!t.length)return pick('pair',mine?'bxPocket':'bxPair')
     if(next&&e.captured.length===1&&e.captured[0]===g.moves.at(-2)&&!t.length&&!e.saved)
-      return pick('immediate',mine?'bxTakeNow':'bxLostNow')
+      return pick('immediate',mine?'bxTakeNow':'bxLostNow',mine?'got1':'catch2')
+    if(e.captured.length===1&&!t.length&&!e.saved&&!e.atari)
+      return pick('single',mine?'got1':'catch2')
     if(!mine||!next||t.length||e.captured.length||e.saved)return
     const last=s.probes.at(-1)
     if(s.probes.length>=5&&i-last.ply<=3&&s.probes.slice(-5).every((r,k)=>
       r.top&&r.level===String(g.level)&&r.source===last.source&&r.ply===last.ply-8+2*k))
       return pick('strength','bxTop')
-    if(reading?.key==='goPoke')return pick('answer','bxPoke')
+    if(reading?.key==='goPoke')return pick('answer','bxPoke','goPoke')
     const near=(a,b)=>Math.max(Math.abs(a%g.n-b%g.n),Math.abs(Math.floor(a/g.n)-Math.floor(b/g.n)))
     const [prior,player,reply]=g.moves.slice(-3)
     if(player<0||reply<0||near(player,reply)>2)return
-    if(i>24&&near(prior,player)<=3&&reading?.key==='goJump')return pick('answer','bxStep')
-    if(i>24&&near(prior,player)<=3&&reading?.key==='goFly')return pick('answer','bxWing')
-    if(reading?.key==='goHane'&&near(player,reply)===1&&F.group(g.h.at(-1),reply).stones.length>1)
-      return pick('answer','bxFollow')
+    if(i>10&&near(prior,player)<=3&&reading?.key==='goJump')return pick('answer','bxStep','goJump')
+    if(i>10&&near(prior,player)<=3&&reading?.key==='goFly')return pick('answer','bxWing','goFly')
+    if(i>14&&reading?.key==='goExtend')return pick('answer','goExtend')
+    if(reading?.key==='goHane')return pick('answer','bxFollow','goHane')
     // Only react to a distant switch if we also replied locally after a close exchange.
     if(i>4&&prior>=0&&g.moves.at(-4)>=0&&near(g.moves.at(-4),prior)<=2&&near(prior,player)>=10)
-      return pick('shift','bxTurn')
+      return pick('shift','bxTurn','bxTurn2')
   }
   return {lines,eligible,trim,step,assess}
 }

@@ -38,7 +38,7 @@ async function submitFeedback(){
   try{
     const r=await fetch('https://stoneside.pages.dev/api/feedback',{
       method:'POST',credentials:'omit',referrerPolicy:'no-referrer',signal:ac.signal,
-      headers:{'Content-Type':'application/json'},body:JSON.stringify({...feedbackDraft,version:'0.3.0'})})
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({...feedbackDraft,version:'0.3.1'})})
     if(r.status===429)error='提交较多，请稍候一分钟再试。'
     if(r.ok&&(await r.json()).ok===true){
       feedbackDraft=null
