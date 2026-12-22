@@ -1,0 +1,8 @@
+name = "stoneside"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "./site"
+
+[[d1_databases]]
+binding = "FEEDBACK"
+database_name = "stoneside-feedback"
+database_id = "YOUR_D1_DATABASE_ID"

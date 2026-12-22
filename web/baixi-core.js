@@ -1,0 +1,125 @@
+// Character policy. Engine, clock, observation and dialogue delivery are kept separate.
+function whiteTide(F,observe){
+  const lines=typeof module!=='undefined'?require('../assets/voice/baixi.json'):voices.snow
+  function eligible(g){return g?.mode==='go'&&!g.pid&&!g.two&&!g.imported&&[9,13,19].includes(g.n)}
+  function trim(g){
+    const s=g.shore
+    if(!s)return
+    const n=g.moves.length
+    s.seen=s.seen.filter(j=>j<=n)
+    s.spoken=s.spoken.filter(([j])=>j<=n)
+    s.invasions=s.invasions.filter(e=>e.ply<=n)
+    s.probes=s.probes.filter(r=>r.ply<n)
+    if(s.kos)s.kos=s.kos.filter(a=>a.ply<=n)
+    delete s.shared
+  }
+  // Only analyse completed player decisions with a usable pre-move search.
+  function probe(g,p){
+    const s=g.shore,j=p?.moveNo,root=p?.evidence?.[0],browser=p?.source==='browser'
+    if(!s||!Number.isInteger(j)||j<=30||j>=g.moves.length||j%2!==g.color%2||
+       !s.seen.includes(j)||!s.seen.includes(j+1)||j<=(s.probes.at(-1)?.ply||0)||
+       g.moves[j-1]<0||g.moves[j]<0||typeof p.top!=='boolean'||
+       !Number.isFinite(root?.visits)||root.visits<(browser?32:48))return
+    const cs=root.candidates||[]
+    if(cs.filter(a=>a[0]>=0&&a[1]>=3).length<2||cs[0][1]>.90*root.visits)return
+    if(![p.now,p.after,p.before].every(Number.isFinite))return
+    const drop=p.now-p.before,kept=p.after-p.before
+    const loss=!p.top&&drop>=(browser?7:5)&&kept>=(browser?5:4)
+    s.probes.push({ply:j,top:p.top,loss,source:browser?'browser':'local',
+      level:String(g.level),visits:root.visits})
+    return true
+  }
+  // All three positions are analysed by the regular model from Black's perspective.
+  function assess(g,j,before,now,after){
+    if(![before,now,after].every(a=>a?.backend==='katago'&&a.visits>=32&&Number.isFinite(a.blackLead)))return
+    const cs=before.choices
+    if(!cs?.length||cs[0].move<0)return
+    const sign=g.color===1?-1:1
+    const rank=cs.findIndex(c=>c.move===g.moves[j-1])
+    // Never praise an unsearched prior or a tie across the top-three boundary.
+    const top=rank>=0&&rank<3&&cs[rank].visits>=3&&cs[rank].visits>(cs[3]?.visits||0)
+    return probe(g,{source:'browser',moveNo:j,top,before:sign*before.blackLead,now:sign*now.blackLead,
+      after:sign*after.blackLead,evidence:[{visits:before.visits,candidates:cs.map(c=>[c.move,c.visits])}]})
+  }
+  function step(g,reading,options={}){
+    const i=g.moves.length,s=g.shore??={seen:[],spoken:[],invasions:[],probes:[]}
+    if(s.seen.at(-1)===i)return
+    const next=s.seen.at(-1)===i-1
+    s.round??=options.round||0
+    s.seen.push(i)
+    const e=observe({...g,events:s.invasions,previousEvent:next?s.shared:null},null)
+    const mine=e.side!==g.color,t=e.threats,c=e.corner
+    if(c?.key==='invade33')s.invasions.push({ply:i,side:e.side,point:e.point,corner:c})
+    s.shared=e.sharedLib===null?null:{sharedLib:e.sharedLib,threats:t}
+    if(mine&&next)probe(g,options.pulse)
+    // Record both sides of the ko even when dialogue is paused. Never queue a stale reaction.
+    let retake=false
+    let recentKo
+    if(e.ko){
+      s.kos??=[]
+      recentKo=s.kos.findLast(k=>k.point===e.captured[0]||k.point===e.point)
+      retake=recentKo?.point===e.captured[0]&&recentKo.removed===e.point&&i-recentKo.ply<=12
+      s.kos.push({point:e.point,removed:e.captured[0],ply:i})
+    }
+    if(options.blocked||e.point<0)return
+    const gap=i-(s.spoken.at(-1)?.[0]??-100)
+    function pick(tag,key){
+      // Give the player room to think. A real event may also pass without a comment.
+      const urgent=['ko','large','link','risk','save','escape'].includes(tag)
+      if(gap<(urgent?2:4)||(options.elapsed??Infinity)<(urgent?14:22))return
+      const last=s.spoken.findLast(row=>row[2]===tag)
+      if(last&&i-last[0]<(tag==='ko'?10:tag==='opening'?8:18))return
+      // Rotate existing voiced takes and new writing without repeating either within a game.
+      if(s.round%2)key=({bxTurn:'bxTurn2',bxPoke:'goPoke',bxTakeNow:'got1',bxLostNow:'catch2'})[key]||key
+      if(s.round%3===2&&key==='bxWing')key='goFly'
+      if(s.round%3===1&&key==='bxStep')key='goJump'
+      if(!s.spoken.some(row=>row[1]===key))return {key,tag,ply:i}
+    }
+    if(e.ko){
+      if(recentKo&&i-recentKo.ply<=26&&!retake)return
+      return pick('ko',retake?'bxReturn':mine?'bxKo':'bxFind')
+    }
+    if(e.selfAtari||e.sharedLib!==null)return
+    if(mine&&e.join)return pick('link','bxJoin')
+    if(e.captured.length>=5)return pick('large',mine?'bxTake':'bxLoss')
+    if(e.saved>=3&&e.captured.length)return pick('escape',mine?'bxTrade':'bxFree')
+    if(!mine&&t.length===2)return pick('risk','bxDouble')
+    if(!mine&&t.length===1&&t[0].stones.length>=6&&t[0].releases.length)return pick('risk','risk3')
+    if(!t.length&&e.saved>=4&&!e.captured.length)return pick('save',mine?'bxRun':'bxOut')
+    if(!mine&&options.thought>=90&&!t.length&&!e.captured.length)return pick('pace','bxWait')
+    if(e.connected?.length>=2&&!t.length&&!e.captured.length&&!e.saved)
+      return pick('link',mine?'bxLinkMe':'bxLinkYou')
+    if(i===4&&s.seen.length===4&&g.n===19&&g.moves.every(j=>j>=0&&[3,15].includes(j%19)&&[3,15].includes(Math.floor(j/19)))){
+      const diagonal=g.moves[0]+g.moves[2]===360
+      return pick('opening',diagonal?'bxDiagonal':'bxMirror')
+    }
+    if(!mine&&c&&i<=50){
+      if(c.previousInvasion)return pick('opening','bxAgain')
+      if(c.key==='invade33')return pick('opening','bxInvade')
+      if(c.key==='enclose')return pick('opening','bxHome')
+      if(c.key==='approach'&&c.shape==='小飞挂')return pick('opening','bxApproach')
+      if(c.key==='approach'&&c.shape==='一间高挂')return pick('opening','bxHigh')
+    }
+    if(e.captured.length>=2&&!t.length)return pick('pair',mine?'bxPocket':'bxPair')
+    if(next&&e.captured.length===1&&e.captured[0]===g.moves.at(-2)&&!t.length&&!e.saved)
+      return pick('immediate',mine?'bxTakeNow':'bxLostNow')
+    if(!mine||!next||t.length||e.captured.length||e.saved)return
+    const last=s.probes.at(-1)
+    if(s.probes.length>=5&&i-last.ply<=3&&s.probes.slice(-5).every((r,k)=>
+      r.top&&r.level===String(g.level)&&r.source===last.source&&r.ply===last.ply-8+2*k))
+      return pick('strength','bxTop')
+    if(reading?.key==='goPoke')return pick('answer','bxPoke')
+    const near=(a,b)=>Math.max(Math.abs(a%g.n-b%g.n),Math.abs(Math.floor(a/g.n)-Math.floor(b/g.n)))
+    const [prior,player,reply]=g.moves.slice(-3)
+    if(player<0||reply<0||near(player,reply)>2)return
+    if(i>24&&near(prior,player)<=3&&reading?.key==='goJump')return pick('answer','bxStep')
+    if(i>24&&near(prior,player)<=3&&reading?.key==='goFly')return pick('answer','bxWing')
+    if(reading?.key==='goHane'&&near(player,reply)===1&&F.group(g.h.at(-1),reply).stones.length>1)
+      return pick('answer','bxFollow')
+    // Only react to a distant switch if we also replied locally after a close exchange.
+    if(i>4&&prior>=0&&g.moves.at(-4)>=0&&near(g.moves.at(-4),prior)<=2&&near(prior,player)>=10)
+      return pick('shift','bxTurn')
+  }
+  return {lines,eligible,trim,step,assess}
+}
+if(typeof module!=='undefined')module.exports=whiteTide

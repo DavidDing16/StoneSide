@@ -34,7 +34,7 @@ function cue(p){
   if(p.moveNo>55&&Math.abs(p.now)<1.3&&Math.abs(p.after)<1.8)return 'close1'
   return ''
 }
-function reactToPosition(g,p){
+function reactToPosition(g,p,readOnly=false){
   const reading=readPlay(g,p)
   if(!p&&!reading){delete g.pulse;return false}
   // Only retain a short explanation in saves, never the engine's heatmaps.
@@ -42,6 +42,7 @@ function reactToPosition(g,p){
   delete p.evidence
   if(reading)p.reading=reading
   g.pulse=p
+  if(readOnly)return true
   const specific=reading?.key,urgent=['goTenuki','goLinger','goTrouble','goTrapped'].includes(specific)
   const generic=p.shapeOnly?'':cue(p)
   const k=urgent?specific:['caught','escape1','gift','slip','turn1'].includes(generic)?generic:specific||generic
@@ -76,7 +77,7 @@ function pulsePanel(){
     btn('复盘','history','review','minor')+btn('继续下','next','close','primary')+'</div>')
 }
 function rankDetails(){
-  modal('段位依据','<p>默认 19 路、4D。按所选段位使用 KataGo Human SL。人类棋风会有起伏，段位也可以在对局中更换。</p>'+
+  modal('段位依据','<p>默认 19 路、'+(rankURL&&!localEngine?'5D':'4D')+'。按所选段位使用 KataGo Human SL。人类棋风会有起伏，段位也可以在对局中更换。</p>'+
     '<p>取野狐历史同段棋局，1D 到 9D 每档抽取 500 个十九路局面。1D 到 7D 略微修正选点概率，8D、9D 沿用原分布。未通过野狐账号实战定段。</p>'+
     '<small>专属棋风只在相近候选间轻调偏好，可在偏好设置关闭。小棋盘不做野狐换算。全力档只取搜索首选点。</small>'+
     '<div class="row">'+btn('返回开局','back','setup','primary')+'</div>')

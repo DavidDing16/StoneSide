@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><title>留一手 · 19 路 Human SL 性能复测</title><link rel="icon" href="data:,">
+<output>准备测试</output>
+<script>
+const worker=new Worker('./worker.js')
+let serial=0
+window.query=data=>new Promise((resolve,reject)=>{
+  const t=performance.now()
+  worker.onmessage=({data:r})=>{
+    if(r.error)return reject(Error(r.error))
+    r.elapsed=performance.now()-t
+    if(r.prob){
+      const ref=data.ref
+      const top=x=>x.indexOf(Math.max(...x))
+      r.tv=r.prob.reduce((s,v,i)=>s+Math.abs(v-Math.max(0,ref[i])),0)/2
+      r.top=top(r.prob);r.native=top(ref)
+      r.agreement=r.weights[data.target]??0
+      r.rank=data.rank;r.ply=data.moves.length
+      delete r.prob;delete r.weights
+    }
+    document.querySelector('output').textContent='第 '+serial+' 次 · '+r.elapsed.toFixed(1)+' ms'
+    resolve(r)
+  }
+  worker.onerror=e=>reject(Error(e.message))
+  worker.postMessage({...data,id:++serial})
+})
+</script></html>

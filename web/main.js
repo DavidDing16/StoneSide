@@ -14,24 +14,32 @@ async function connect(){
 }
 function badge(){
   const el=$('.signature')
-  if(el)el.title=(localEngine?(srv?srv.engine:'本机 KataGo'):'便携版 · 内置轻量引擎')
+  if(el)el.title=(localEngine?(srv?srv.engine:'本机 KataGo'):rankURL?'浏览器 · Human SL 与轻量引擎':'便携版 · 内置轻量引擎')
 }
 function settings(){
-  let content='<div class="prefsBody"><div>'+(localEngine?btn('KataGo 设置','gear','config:settings','tile'):'')
+  let content='<div class="prefsBody"><div>'+(online?(screen==='cover'?btn('对弈引擎','wave','bridge:settings','tile'):''):localEngine?btn('KataGo 设置','gear','config:settings','tile'):'')
   for(const [k,l] of [['voice','语音'],['bgm','音乐'],['fx','落子声']])content+=control(l,'<input type="range" aria-label="'+l+'" data-vol="'+k+'" min="0" max="100" value="'+opt[k]+'">')
-  for(const [k,l] of [['natural','自然肤色'],['style','棋伴专属棋风'],['quiet','少说几句'],['confirm','点两次确认落子'],['coords','显示棋盘坐标'],['num','显示手数'],['drift','流萤']])content+=control(l,btn(opt[k]?'开':'关','','toggle:'+k,'switch '+(opt[k]?'on':''),'aria-pressed="'+opt[k]+'"'))
+  for(const [k,l] of [['natural','自然肤色'],['style','棋伴专属棋风'],['quiet','少说几句'],...(compactBoard.matches?[]:[['confirm','点两次确认落子']]),['coords','显示棋盘坐标'],['num','显示手数'],['drift','流萤']])content+=control(l,btn(opt[k]?'开':'关','','toggle:'+k,'switch '+(opt[k]?'on':''),'aria-pressed="'+opt[k]+'"'))
   const places={park:'深圳湾公园',cafe:'街角咖啡馆',room:'月光卧室',grove:'树荫小径',bay:'夜湾',teaStand:'茶摊',bus:'雨夜',dawn:'朝霞'}
   content+='</div><div><h3>对局场景</h3><div class="places">'+Object.entries(places).map(([k,v])=>'<button data-act="scene:'+k+'" class="'+(opt.scene===k?'on':'')+'"><img alt="" src="'+(art[k]||art.bay)+'"><span>'+v+'</span></button>').join('')+'</div></div></div>'
-  modal('偏好设置',content+'<small>触屏下 13、19 路默认点两次落子。语音为 AI 合成。</small><div class="row">'+btn('关于','book','about','minor')+btn('完成','mark','close','primary')+'</div>','preferences')
+  modal('偏好设置',content+'<small>手机对局先点棋盘，再点「确认落子」或再点原处。悔棋、提示与停一手在「更多」里。语音为 AI 合成。</small><div class="row">'+(screen==='cover'?btn('留声簿','music','music','minor'):'')+btn('关于','book','about','minor')+btn('完成','mark','close','primary')+'</div>','preferences')
 }
 function about(){
-  modal('留一手 · StoneSide 0.11','<p>与八位棋伴对弈。四位漫画棋伴支持动态立绘，可在「换棋伴」中切换。点人物可以聊天，点对白旁的喇叭可以重听。模拟镜头使用 AI 绘制的静态表情图，无需摄像头。普通话对白由 AI 合成，使用 GPT-Realtime 2.1 和 GPT-4o mini TTS 预先制作。游戏只播放本机音频。</p><p>'+esc(localEngine?(srv?.engine||'KataGo')+' · 本机运行。'+(srv?.note||''):'便携网页使用内置轻量搜索。如需段位和读棋反应，请启动桌面版。')+'</p><small>音乐《晚风》《劫》《月光》为本作原创。棋谱只存于当前浏览器。OneMove Contributors · MIT。模型与素材详见随附说明。</small><div class="row">'+btn('返回设置','prev','settings','minor')+btn('入座','mark','close','primary')+'</div>')
+  modal('留一手 · StoneSide 0.3 白汐预览','<p>与八位棋伴对弈。四位漫画棋伴支持动态立绘，开局前可换棋伴，续弈和复盘保留原棋伴。点人物可以聊天，点对白旁的喇叭可以重听。模拟镜头使用 AI 绘制的静态表情图，无需摄像头。普通话对白由 AI 合成，使用 GPT-Realtime 2.1、GPT-4o mini TTS 和千问灵心预先制作。白汐新增对白暂以字幕试演。</p><p>'+esc(localEngine?(srv?.engine||'KataGo')+' · 本机运行。'+(srv?.note||''):rankURL?'19 路默认由浏览器运行 KataGo Human SL。对弈时可从「更多」切换段位或轻量引擎。复盘和形势判断可选本机助手。':'轻量引擎在浏览器内计算。连接本机助手并加载人类模型后，可选择段位和棋风。')+'</p><small>'+(online?'本站按日匿名汇总打开次数、开局数、前台停留及对弈时长，不记录玩家标识或棋谱。':'')+'音乐《留白》《晚风》《劫》《月光》为本作原创。棋谱只存于当前浏览器。OneMove Contributors · MIT。模型与素材详见随附说明。</small><div class="row">'+btn('返回设置','prev','settings','minor')+btn('入座','mark','close','primary')+'</div>')
 }
 function help(){
-  modal('落子与终局','<h3>围棋</h3><p>黑先白后，落子在交叉点。紧挨棋子的上下左右空点是气。同色相连共享气。最后一口气被堵，就把整块棋提走。禁止自杀和全局同形。</p><p>双方连续停一手进入数棋。检查红叉，点棋块可调整死活。中国规则，黑贴 7.5 目，空与活子都计入。也可以在「更多」里直接商定数棋。</p><h3>一吃棋</h3><p>九路快棋，先提到对方任意一颗棋子即胜。枕边六局和十八道棋题另有限手要求。</p><small>键盘可用方向键选点、回车落子。手数小圆圈标记最后一手。</small><div class="row">'+btn('知道了','mark','setup','primary')+'</div>')
+  modal('落子与终局','<h3>围棋</h3><p>黑先白后，落子在交叉点。紧挨棋子的上下左右空点是气。同色相连共享气。最后一口气被堵，就把整块棋提走。禁止自杀和全局同形。</p><p>双方连续停一手进入数棋。检查红叉，点棋块可调整死活。中国规则，黑贴 7.5 目，空与活子都计入。也可以在「更多」里直接商定数棋。</p><h3>一吃棋</h3><p>九路快棋，先提到对方任意一颗棋子即胜。</p><small>键盘可用方向键选点、回车落子。手数小圆圈标记最后一手。</small><div class="row">'+btn('知道了','mark','setup','primary')+'</div>')
 }
 function album(){
-  modal('留声簿','<p>海边的三首曲子，和一张可以弹的棋盘。</p>'+['晚风','劫','月光'].map((v,i)=>'<button class="tile track" data-act="song:'+['bay','ko','years'][i]+'">'+icon(musicKey===['bay','ko','years'][i]&&!music.paused?'pause':'play')+'<span><b>'+v+'</b><small>'+['海风、单车铃与棋摊','五拍子里，谁先忍不住动手','最后十三个音，是一张棋谱'][i]+'</small></span>'+['1:43','1:47','2:11'][i]+'</button>').join('')+
+  const tracks=[
+    ['qin','留白','古琴风格独奏 · 弦音与余韵','3:24'],
+    ['bay','晚风','海风、单车铃与棋摊','1:43'],
+    ['ko','劫','五拍子里，谁先忍不住动手','1:47'],
+    ['years','月光','最后十三个音，是一张棋谱','2:11']
+  ]
+  modal('留声簿','<p>对弈时默认播放《留白》。偏好设置里可以单独调低音乐。</p>'+
+    tracks.map(([key,title,desc,length])=>'<button class="tile track" data-act="song:'+key+'">'+
+      icon(musicKey===key&&!music.paused?'pause':'play')+'<span><b>'+title+'</b><small>'+desc+'</small></span>'+length+'</button>').join('')+
     btn('听她说话 · 台词集','sound','theatre','tile')+btn('用棋子弹一首','music','keys','tile'))
 }
 function keyboard(){
@@ -60,16 +68,28 @@ function home(){
 function dispatch(act){
   const [a,k,v]=act.split(':')
   switch(a){
+    case 'releaseNotes':return releaseNotes()
+    case 'openDiary':
+      if(screen!=='cover')return
+      if(comp()!=='snow')setCompanion('snow')
+      return Baixi.action('diary')
+    case 'tide':return Baixi.action(k)
     case 'home':return home()
     case 'mute':opt.mute=!opt.mute;saveOpt();if(opt.mute)hush();return
     case 'full':return (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>toast('当前浏览器未允许全屏'))
+    case 'bridge':return bridgeAction(k)
     case 'config':return enginePanel(k)
     case 'cfg':return configAction(k,v)
     case 'pulse':return pulsePanel()
     case 'detailsRank':return rankDetails()
     case 'settings':return settings()
+    case 'share':return sharePanel()
+    case 'invite':return shareInvite(k)
+    case 'feedback':return feedbackPanel()
+    case 'sendFeedback':return submitFeedback()
+    case 'dismissStar':return dismissStar()
     case 'about':return about()
-    case 'cast':return castMenu()
+    case 'cast':if(!seated())return castMenu();return
     case 'motion':
       opt.motion=!motionEnabled();store('setting',opt)
       showFace('lan');castMenu()
@@ -96,13 +116,15 @@ function dispatch(act){
     case 'restart':return startPuzzle(puzzleById(game.pid))
     case 'nextPuzzle':return nextPuzzle()
     case 'helpP':undo();return hint()
-    case 'hint':return hint()
-    case 'retry':game.failed=false;msg='';return nextAI()
-    case 'undo':return undo()
-    case 'pass':return tryPoint(-1)
+    case 'confirmMove':return confirmMove(Number(k))
+    case 'clearMove':pending=-1;return update()
+    case 'hint':closeModal();return hint()
+    case 'retry':game.failed=false;msg='';return rankURL?prepareRank(game):nextAI()
+    case 'undo':closeModal();return undo()
+    case 'pass':closeModal();return tryPoint(-1)
     case 'more':return more()
     case 'rank':return modal('更换棋力','<p>下一次应手起生效。</p>'+ranksFor(game).map(r=>btn(esc(r.label),r.id===String(game.level)?'mark':'','setRank:'+r.id,'tile')).join(''))
-    case 'setRank':game.level=k;saveSlot();closeModal();update();return
+    case 'setRank':game.level=k;game.failed=false;msg='';saveSlot();closeModal();update();if(rankURL)prepareRank(game);return
     case 'askCount':return modal('现在数棋？','<p>可以先查看死子和点目，再决定是否续弈。</p><div class="row">'+btn('取消','','close','minor')+btn('数棋','mark','count','primary')+'</div>')
     case 'count':closeModal();return startCount()
     case 'unmark':game.dead=[];saveSlot();return update()
@@ -162,7 +184,7 @@ document.addEventListener('click',e=>{
   if(b.id==='listen'){if(!awakened)return hello();return say(spoken)}
   let act=b.dataset.act
   if(!act)return
-  if(!awakened&&act!=='mute'){awakened=true;tune('bay');if(act==='setup')say('hello')}
+  if(!awakened&&act!=='mute'){awakened=true;tune('qin');if(act==='setup')say(comp()==='snow'?Baixi.greeting():'hello')}
   dispatch(act)
 })
 document.addEventListener('input',e=>{
@@ -179,12 +201,11 @@ document.addEventListener('change',e=>{
       $('#opponent').focus({preventScroll:true})
     }
   }
-  if(e.target.id==='level'){startCfg.level=e.target.value;setup()}
   if(e.target.dataset.vol==='voice')say(spoken)
   if(e.target.dataset.vol==='fx')stoneFx()
 })
 document.addEventListener('keydown',e=>{
-  if(sheet.open)return
+  if(sheet.open||$('.rankLoad[open]'))return
   if(e.key==='Escape'){
     if(pending>=0){pending=-1;update()}
     else if(screen==='review')leaveReview()
@@ -193,10 +214,14 @@ document.addEventListener('keydown',e=>{
   }
   if(screen==='review'&&e.target.id!=='seek'&&!review.try&&['ArrowLeft','ArrowRight'].includes(e.key))seek(review.idx+(e.key==='ArrowLeft'?-1:1))
 })
+function updateBoardLayout(){if($('#actions'))update()}
+if(compactBoard.addEventListener)compactBoard.addEventListener('change',updateBoardLayout)
+else compactBoard.addListener(updateBoardLayout)
 window.addEventListener('resize',()=>{redraw();codaStep=-2})
 window.addEventListener('pointerdown',()=>{lastTap=Date.now()},{passive:true})
 setInterval(()=>{
   if(screen!=='game'||game.finished||game.two||opt.quiet||document.hidden||sheet.open||busy||game.status!=='play')return
+  if(Baixi.active(game))return
   if(Date.now()-lastTap>69000&&Date.now()-lastSpeak>60000){say(pick('idle',3),'aside');lastTap=Date.now()+110000}
 },5000)
 $('#listen').innerHTML=icon('sound')

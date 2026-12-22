@@ -62,8 +62,8 @@ function nextPuzzle(){
   }
 }
 function recordsMenu(){
-  const items=records.map((r,j)=>'<button class="tile" data-act="record:'+j+'">'+pair()+'<span><b>'+esc(gameTitle(r))+' · '+esc(r.result||'未完')+'</b><small>'+esc(r.date)+'　'+r.moves.length+' 手　'+esc(r.imported?'导入':r.two?'同屏':people[r.who]?.[0]||'')+'</small></span>'+icon('fwd')+'</button>').join('')
-  modal('我的棋谱',btn('导入 SGF','book','openFile','tile')+'<input hidden type="file" id="sgfInput" accept=".sgf"><small>当前浏览器保留最近 64 份棋谱。重要对局可以导出 SGF。</small>'+(slot?btn('接着下 · '+slot.moves.length+' 手','play','continue','tile'):'')+(items||'<p>终局后，整盘棋会收在这里。</p>'))
+  const items=records.flatMap((r,j)=>r.pid?[]:[{r,j}]).map(({r,j})=>'<button class="tile" data-act="record:'+j+'">'+pair()+'<span><b>'+esc(gameTitle(r))+' · '+esc(r.result||'未完')+'</b><small>'+esc(r.date)+'　'+r.moves.length+' 手　'+esc(r.imported?'导入':r.two?'同屏':people[r.who]?.[0]||'')+'</small></span>'+icon('fwd')+'</button>').join('')
+  modal('我的棋谱',btn('导入 SGF','book','openFile','tile')+'<input hidden type="file" id="sgfInput" accept=".sgf"><small>当前浏览器保留最近 64 份棋谱。重要对局可以导出 SGF。</small>'+(slot?btn(resumeLabel(slot)+' · '+slot.moves.length+' 手','play','continue','tile'):'')+(items||'<p>终局后，整盘棋会收在这里。</p>'))
 }
 function goReplay(obj,from='current'){
   invalidate();msg=''
@@ -97,12 +97,15 @@ function showReplay(){
   }
   $('#actions').innerHTML=trying?ab('退一手','undo','tryUndo',g.moves.length===idx)+ab('回原谱','back','original')+ab('分析','hint','hint',!!busy||g.finished):
     ab('上手','prev','prev',idx===0)+ab('下手','fwd','fwd',idx===n)+(r.pid?'':ab('试下','fork','vary',!!busy||!!r.scoreDone&&idx===n||r.mode==='quick'&&idx===n&&r.finished))+back
+  if(trying&&compactBoard.matches&&pending>=0&&canMove(g))
+    $('#actions').innerHTML=moveButton(g)+ab('取消','back','clearMove')
   const note=$('#asideInfo')
   note.className='note replayNote'
   const p=puzzleById(r.pid)
-  note.innerHTML='<div class="analysis">'+(busy||msg||(p?(p.explain):trying?'点棋盘摆变化，原谱不变。':r.desc||'拖动进度条，或按左右方向键逐手复盘。'))+(analysis?.choices?.length?btn('详看','eye','details','link detail'):'')+'</div>'+ 
+  note.innerHTML='<div class="analysis">'+(busy||msg||(p?(p.explain):trying?(pending>=0&&compactBoard.matches?'已选 '+F.coord(g.n,pending)+'，点下方确认落子。':'点棋盘摆变化，原谱不变。'):r.desc||'拖动进度条，或按左右方向键逐手复盘。'))+(analysis?.choices?.length?btn('详看','eye','details','link detail'):'')+'</div>'+
     (trying?'':'<div class="rTools">'+(!p?btn('分析','hint','hint','link',busy?'disabled':''):'')+(r.mode==='go'&&n>=2?btn('找转折','wave','turning','link',busy?'disabled':''):'')+
     btn('导出','save','sgf','link')+(r.mode==='go'?btn('接手','play','pickUp','link'):!r.finished&&review.from!=='current'?btn('续弈','play','resumeRecord','link'):'')+tool('开头','skip','zero')+tool('末手','pass','end')+'</div>')
+  Baixi.reviewTools(r,idx,trying)
   redraw()
 }
 function vary(){
@@ -129,7 +132,7 @@ function leaveReview(){
 function sgf(obj){
   const n=obj.n,p=puzzleById(obj.pid),abc='abcdefghijklmnopqrstuvwxyz',pt=i=>i<0?'':abc[i%n]+abc[Math.floor(i/n)]
   const player=c=>obj.imported?colorName(c)+'棋':obj.two?colorName(c)+'棋':obj.color===c?'执棋人':people[obj.who]?.[0]||'棋伴'
-  let s='(;GM[1]FF[4]CA[UTF-8]AP[StoneSide:0.11]SZ['+n+']KM['+(obj.mode==='go'?'7.5':'0')+']RU['+(obj.mode==='go'?'Chinese':'First Capture')+']PB['+player(1)+']PW['+player(2)+']GN[留一手 · '+gameTitle(obj)+']'
+  let s='(;GM[1]FF[4]CA[UTF-8]AP[StoneSide:0.2]SZ['+n+']KM['+(obj.mode==='go'?'7.5':'0')+']RU['+(obj.mode==='go'?'Chinese':'First Capture')+']PB['+player(1)+']PW['+player(2)+']GN[留一手 · '+gameTitle(obj)+']'
   if(obj.finished&&!p&&!obj.imported){
     const res=obj.winner?(obj.winner===1?'B':'W')+'+'+(obj.scoreDone?F.score(boardNow(inflate(obj)),obj.dead).margin:obj.mode==='quick'?'':'R'):'0'
     s+='RE['+res+']'

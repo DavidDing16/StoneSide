@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白汐 · 她看见了哪一手</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1020px;background:#082933;color:#f7eed8;padding:24px 5vw 64px;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+h1,h2,blockquote{font-family:"Songti SC",SimSun,serif;font-weight:600}h1{font-size:clamp(26px,4vw,40px);margin:6px 0}h2{font-size:23px;margin:0}p{margin:8px 0 14px}button,input{font:inherit;color:inherit;background:#0c3640;border:1px solid #52716d;border-radius:7px;padding:7px 14px;cursor:pointer}button:hover,button[aria-pressed=true]{color:#082933;background:#f7dca1}small,p,summary{color:#b6cfcb}small{letter-spacing:2px}nav{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}main{display:grid;grid-template-columns:minmax(290px,1fr) 1fr;gap:5%;align-items:center;margin:24px 0 34px}
+#grid{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;background:#edc584;border-radius:9px;box-shadow:0 6px 22px #0003;padding:5%}
+#grid button{border:0;padding:0;position:relative;border-radius:0;aspect-ratio:1;background:linear-gradient(#5f452d,#5f452d) var(--x,50%) 50% /var(--w,100%) 1px no-repeat,linear-gradient(#5f452d,#5f452d) 50% var(--y,50%) /1px var(--h,100%) no-repeat}
+#grid button:nth-child(8n+1){--x:100%;--w:50%}
+#grid button:nth-child(n+57){--y:0%;--h:50%}
+#grid button:before{content:'';position:absolute;inset:5%;border-radius:50%}
+#grid button.star:before{inset:43%;background:#49280a}
+#grid button.b:before,#grid button.w:before,#grid button:enabled:hover:before{background:radial-gradient(circle at 28% 20%,#555,#161616 50%,#060708);box-shadow:1px 3px 4px #2217;inset:4%}
+#grid button.w:before{background:radial-gradient(circle at 28% 20%,white,#fff9ef 50%,#bcb19f)}
+#grid button:enabled:hover:before{opacity:.55}
+#grid button.hit:after{content:'';position:absolute;inset:34%;border:2px solid #ffcd82;border-radius:50%}
+#grid button span{position:absolute;color:#513318;font:12px/1 system-ui;pointer-events:none}
+#grid .letter{top:100%;left:50%;transform:translateX(-50%)}#grid .digit{right:100%;top:50%;transform:translateY(-50%)}
+#grid button:disabled{opacity:1;cursor:default}
+blockquote{font-size:22px;color:#ffdfa4;margin:14px 0}#info{min-height:178px;padding-top:12px;border-top:1px solid #487079}
+summary{cursor:pointer;font-size:18px}section{border-top:1px solid #497178;padding:22px 0 2px}article{padding:15px 0;border-top:1px solid #36545c}article strong{color:#f3d59e}article p{font-size:14px;margin:4px 0}input{width:100%;cursor:text;margin:12px 0}input::placeholder{color:#b8ccce}
+@media(max-width:700px){main{grid-template-columns:1fr;gap:12px}#grid{width:min(100%,355px);margin:auto}button{font-size:14px;padding:7px 11px}#info{min-height:140px}nav{margin:8px 0}h2{font-size:20px}}
+</style>
+<small>留一手　/　白汐　·　0.3 试读</small><h1>守角、挂角，还是先不说？</h1>
+<p>19 路左下角，白汐执白。先选角上已有的棋，再试放一颗黑子。金圈标出新落点。换成白汐的棋，看看同一手会变成什么。</p>
+<main><div id="grid" aria-label="左下角八乘八局部棋盘"></div><div><nav id="setup"></nav><nav id="spots"></nav><small>快捷落点 · 也可直接点棋盘</small><div id="info" aria-live="polite"></div></div></main>
+<section><h2>白汐的说话分寸</h2><p>能认出棋形，也可以只看一眼棋盘。这里显示候选台词，正式对局还要看她是否正在说话、这句是否说过，以及应手是否已经落下。仅演示干净角部的几种形态，不判断好坏、死活或定式正误。</p></section>
+<section><details open><summary id="title"></summary><nav id="filters"></nav><input type="search" id="find" placeholder="搜索原句、改稿、棋形或触发条件" aria-label="检索台词"><small id="hits"></small><div id="rows"></div></details></section>
+<script>
+/*CORNER*/
+const lines=/*LINES*/[]
+const $=s=>document.getElementById(s)
+function add(parent,tag,text){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+function button(parent,label,fn,on){const b=add(parent,'button',label);b.onclick=fn;if(on!==undefined)b.setAttribute('aria-pressed',String(on));return b}
+const pos=(x,y)=>x-1+(19-y)*19,coord=(x,y)=>'ABCDEFGH'[x-1]+y
+const scenes=[
+  ['你占星 D4',[[4,4,1]],'F3 G3 F4 G4 D3 C4'],
+  ['白汐占星 D4',[[4,4,2]],'F3 F4 C3'],
+  ['你占小目 C4',[[3,4,1]],'E3 F3 E4 F4'],
+  ['你占小目 D3',[[4,3,1]],'C5 C6 D5 D6'],
+  ['白汐小目 C4',[[3,4,2]],'E3 F3 E4 F4'],
+  ['白汐小目 D3',[[4,3,2]],'C5 C6 D5 D6'],
+  ['空角',[],'C3 C4 D3 D4'],
+  ['附近有子',[[4,4,2],[5,4,1]],'C3 F3 F4']
+]
+let scene=0,x=6,y=3
+const notes={star:'空角占星。',komoku:'空角先占小目。',open33:'空角直接占三三。',invade33:'白汐先占星，你再点入三三。挡哪边要看周围配置。',approach:'角上原有一颗白子。黑棋从这一侧挂角。',enclose:'两颗黑子配合守角。这里只认棋形，不评价此时守角的大小。',stand:'从四线向三线立一手，与原来的星位紧邻。'}
+function setScene(i){
+  scene=i
+  const targets=scenes[i][2].split(' ')
+  if(!targets.includes(coord(x,y)))setPoint(targets[0])
+  else redraw()
+}
+function setPoint(s){x='ABCDEFGH'.indexOf(s[0])+1;y=Number(s[1]);redraw()}
+function redraw(){
+  const b=Array(361).fill(0)
+  for(const [u,v,c] of scenes[scene][1])b[pos(u,v)]=c
+  const pick=pos(x,y),e=readCorner(b,pick,1)
+  for(const id of ['setup','spots','grid','info'])$(id).replaceChildren()
+  scenes.forEach(([label],i)=>button($('setup'),label,()=>setScene(i),i===scene))
+  for(const spot of scenes[scene][2].split(' '))button($('spots'),spot,()=>setPoint(spot),spot===coord(x,y))
+  for(let v=8;v>=1;v--)for(let u=1;u<=8;u++){
+    const i=pos(u,v),p=button($('grid'),'',()=>{x=u;y=v;redraw()})
+    p.disabled=!!b[i];p.title=coord(u,v);p.setAttribute('aria-label',p.title+(['',' 黑棋',' 白棋'][b[i]]||''))
+    if(u===1)add(p,'span',String(v)).className='digit'
+    if(v===1)add(p,'span',p.title[0]).className='letter'
+    p.className=i===pick?'b hit':b[i]===1?'b':b[i]===2?'w':u===4&&v===4?'star':''
+  }
+  add($('info'),'h2',coord(x,y)+'　'+(e?e.label:'暂不判断'))
+  const line=chooseBaixiLine(e)
+  add($('info'),'blockquote',line?'“'+line+'”':'〔 白汐安静看棋 〕')
+  const skip=scene===0&&x===3&&y===3?'黑棋已有 D4。这里只看到两颗同色棋子，不推断这手的用意。':'当前局面不满足试读条件，白汐不评价。'
+  add($('info'),'p',e?notes[e.key]:skip)
+}
+let filter='全部'
+function render(){
+  $('filters').replaceChildren();$('rows').replaceChildren()
+  for(const a of ['全部','停用','改写','静默','限用','保留'])button($('filters'),a,()=>{filter=a;render()},filter===a)
+  let count=0
+  for(const r of lines){
+    if(filter!=='全部'&&filter!==r.action||!Object.values(r).join(' ').includes($('find').value.trim()))continue
+    count++
+    const row=add($('rows'),'article','')
+    add(row,'strong',r.action+'　');add(row,'span',r.original)
+    if(r.line)add(row,'div','改为「'+r.line+'」')
+    add(row,'p',r.condition)
+  }
+  $('hits').textContent='显示 '+count+' 条'
+}
+$('title').textContent='现版白汐 · '+lines.length+' 条台词审读稿'
+$('find').oninput=render;redraw();render()
+</script></html>

@@ -1,0 +1,194 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>留一手 · 白汐的 36 盘棋</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3eb;color:#213934;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;--pine:#1d514d;--rust:#a14c31;--edge:#d6d9cb;--muted:#59716b}
+main{max-width:1230px;margin:auto;padding:0 3vw 36px}
+header,.bar,.tools,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:18px 0 13px;border-bottom:1px solid #bfcabb}
+h1,h2,p{margin:0}h1,h2,.voice{font-family:Georgia,"Songti SC",SimSun,serif}h1{font-size:25px;letter-spacing:1px}h2{font-size:20px}small,#source{color:var(--muted);font-size:13px}a{color:var(--pine)}
+button,select,textarea{font:inherit;border:1px solid var(--edge);background:#fffdf7;color:inherit;padding:8px 12px;border-radius:7px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}button:not(:disabled):hover,select:hover{border-color:var(--pine)}button:focus-visible,select:focus-visible{outline:2px solid #b27436}
+.bar{padding:14px 0;flex-wrap:wrap}select{flex:1;max-width:100%;min-width:120px}.row{justify-content:flex-start;flex-wrap:wrap}.bar button{white-space:nowrap}
+button.on,.primary{background:var(--pine);border-color:var(--pine);color:white}.grid{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,1fr);gap:3.2%}
+#board{display:block;width:100%;height:auto;border-radius:8px;background:#e3b770;box-shadow:0 3px 9px #52370e26}
+.left{min-width:0;align-self:start;position:sticky;top:10px}#scrub{width:100%;accent-color:var(--pine);margin:14px 0 6px}.tools button{padding:6px 10px}.tools{font-size:14px;flex-wrap:wrap}
+#source{margin-top:12px;overflow-wrap:anywhere}.face{width:74px;height:82px;object-fit:cover;object-position:center top;align-self:end}
+.speaker{background:#113f40;padding:12px 16px 0 5px;border-radius:9px;display:flex;align-items:center;gap:10px;color:#fff8dd}
+.speaker small{color:#b6dcd4}.speaker>div{padding-bottom:12px}.voice{font-size:20px;font-weight:bold;margin-top:5px}
+#evidence{padding:12px 0 10px;line-height:1.65}#evidence p{font-size:14px;margin:3px 0}#evidence b{color:var(--rust);margin-right:10px}
+#reason{font-size:13px;color:var(--muted);padding:4px 0}#list{overflow:auto;max-height:clamp(210px,38vh,470px);border-bottom:1px solid var(--edge);scrollbar-width:thin}
+#list button{display:grid;grid-template-columns:34px 50px 1fr;width:100%;text-align:left;gap:5px;align-items:center;padding:8px 7px;background:none;border:0;border-top:1px solid var(--edge);border-radius:0}
+#list button.active{background:#e0ebe0;box-shadow:inset 3px 0 0 var(--pine)}#list button:hover{background:#ece8da}
+#list b,#list small{font-size:13px;font-weight:500}#list i{font-size:12px;font-style:normal;color:var(--muted);display:block}
+.tabs{display:flex;margin:11px 0 0;gap:4px}.tabs button{padding:7px;flex:1;font-size:14px;white-space:nowrap}
+textarea{resize:vertical;width:100%;cursor:text;min-height:54px;padding:7px;margin-top:9px;display:block}
+#notes{margin:8px 0;font-size:13px}#notes button{padding:4px 8px}
+details{border-top:1px solid var(--edge);margin-top:18px;padding:14px 0;color:#39554d}summary{cursor:pointer}details p{margin-top:10px}#dates{padding:10px 0;font-size:14px;color:var(--muted)}
+#marks{font-size:13px;accent-color:var(--pine)}#filter{padding:5px;font-size:14px;max-width:134px}
+@media(min-width:850px){#board{max-width:min(100%,73vh);margin:auto}.left{max-width:min(100%,73vh);justify-self:center;width:100%}}
+@media(max-width:849px){main{padding:0 14px 24px;max-width:620px}.grid{display:block}.left{position:static}.right{margin-top:12px}h1{font-size:21px}header small{font-size:12px}.bar select{flex-basis:100%}.bar{padding:10px 0}.face{width:60px;height:72px}.tabs button{font-size:13px;padding:6px 2px}.tools{gap:4px}.tools button{padding:6px;font-size:13px}.voice{font-size:18px}#list{max-height:340px}}
+dialog{width:min(640px,94vw);max-height:84vh;border:none;border-radius:14px;background:#faf8ef;padding:0 24px 16px;color:inherit}dialog::backdrop{background:#06272996}
+dialog header{position:sticky;top:0;background:#faf8ef;padding:12px 0}dialog section{border-top:1px solid var(--edge);padding:12px 0}dialog b{color:var(--rust);margin-right:12px}dialog p{font-size:17px;color:var(--pine);margin-top:6px}dialog>small{display:block;margin:10px 0}
+@media(min-width:850px) and (max-width:1050px){.bar select{flex-basis:100%}}
+</style>
+<main>
+<header><h1>留一手　·　白汐的 36 盘棋</h1><small>职业 18 局　/　野狐高段 18 局</small></header>
+<div class="bar"><select id="game" aria-label="选择棋谱"></select><div class="row"><button id="black">白汐执黑</button><button id="white">白汐执白</button></div><button id="case">看共气实例</button><button id="risk">看八子被打吃</button><button id="again">再点三三</button><button id="outside" class="primary">棋盘之外</button></div>
+<div class="grid"><div class="left">
+<svg id="board" viewBox="0 0 620 620" role="img" aria-label="十九路棋盘"></svg>
+<input type="range" min="1" value="1" id="scrub" aria-label="逐手回放">
+<div class="tools"><button id="prev">‹ 上一手</button><b id="ply"></b><button id="next">下一手 ›</button><button id="back">上句</button><button id="forward" class="primary">下句</button></div>
+<div id="source"></div>
+<div class="tools" id="marks"><label><input id="mark" type="checkbox" checked>标出关联棋子与气</label><button id="before">看落子前</button></div>
+</div><div class="right">
+<div class="speaker"><img class="face" alt="白汐" src="data:image/webp;base64,AVATAR"><div><small id="turn"></small><p id="talk" class="voice"></p></div></div>
+<div class="tabs" id="modes"></div>
+<div id="evidence"></div><div id="reason"></div>
+<div class="tools" id="dates"><b id="total"></b><select id="filter" aria-label="筛选手数"><option value="lines">只看发言</option><option value="corner">角部识别</option><option value="detected">全部识别</option><option value="all">完整手顺</option></select></div>
+<div id="list"></div>
+<textarea id="note" rows="2" placeholder="记下这句哪里不合适，或直接写你的改稿。按棋局、执色、版本和手数保存。" aria-label="审读备注"></textarea>
+<div class="tools" id="notes"><small id="save"></small><button id="export">导出审读意见</button></div>
+</div></div>
+<details><summary>怎么审读 · 棋谱来源和模拟条件</summary>
+<p>金色或红色圆环表示本手。青色小点标记角部原有的棋子或刚被打吃的棋子，青色方框是其最后一气。查看落子前时，用空圈标记下一落点。按左右方向键逐手走，或直接点对白跳转。切换版本与执色时保留当前手数。所有对白都是白汐的模拟台词，与原棋手无关。此页只读文字，不播放语音。</p>
+<p>逐手还原原谱，两次分饰黑、白。左侧是原谱，右侧识别事实独立于台词。若从应手才能确认前一手的形状，在应手当下才显示。未做深度胜率分析，不推断对局者意图。没有发言的局可切换到完整手顺。</p>
+<p>「0.2.3」调用浏览器版原有对局反应和读棋函数，假定每手 10 秒、每盘重置台词轮换、语音不重叠、未开启少说几句，不含问候、选项、终局和本机 KataGo 评价。原谱缺逐手时钟，真人下棋时频率会变。「角部原型」只响应玩家小飞挂、点入单星三三，同类一次、间隔 25 秒。「本轮试稿」在前 50 手挑选至多两句角部台词，也会记得同一方之前点过另一处三三。遇到六子以上单串被打吃，会试算有没有一步能让这串棋恢复到至少两气。另试提劫、多串被打吃、连接、解打吃、一次提至少五子等反应。同类型每盘至多一次，发言至少相隔 12 手。均为离线实验。</p>
+<p>2025 年日本 <a href="https://homepages.cwi.nl/~aeb/go/games/games/Kisei/index.html">棋圣战</a>、<a href="https://homepages.cwi.nl/~aeb/go/games/games/Honinbo/index.html">本因坊战</a>、<a href="https://homepages.cwi.nl/~aeb/go/games/games/Meijin/index.html">名人战</a> 三场头衔争夺战全部 18 局，局号取自赛事目录。野狐采用 <a href="https://github.com/featurecat/go-dataset">featurecat 历史 SGF</a>，2019 年双方同段、无让子、至少 120 手，按手顺摘要取样，每档 6 局。隐藏网名，不作现役等级推断。原谱胜负字段原样保留，不重算贴目。</p></details>
+</main>
+<dialog id="examples"><header><h1>棋盘之外</h1><form method="dialog"><button>回到棋谱</button></form></header>
+<small>以下为单独构造的情境，供讨论用。时间、搜索结果和过往经历均为假设，未计入 36 盘实谱的对白。</small>
+<!--CONTEXT--></dialog><script>
+/*CORE*/
+const games=/*SAMPLE*/[]
+const $=id=>document.getElementById(id),labels={draft:'本轮试稿',trial:'角部原型',legacy:'0.2.3'}
+let g,actor=2,mode='draft',i=0,boards=[],sentences=[],buttons=[],showBefore=false
+const track=()=>g.tracks[actor-1]
+const text=j=>said(track(),mode,j)
+const noteKey=()=>[g.id,actor,mode,i+1].join('/')
+let notes={},storage=true
+try{notes=JSON.parse(localStorage.getItem('stoneside-review-03')||'{}')||{}}catch{storage=false}
+function add(el,tag,content){const v=document.createElement(tag);v.textContent=content;el.append(v);return v}
+function init(){
+  for(const game of games){
+    const option=add($('game'),'option',game.title+'　'+game.black+' vs '+game.white+'　'+game.moves.length+' 手')
+    option.value=game.id
+  }
+  for(const [k,name] of Object.entries(labels)){
+    const btn=add($('modes'),'button',name);btn.id=k
+    btn.onclick=()=>{mode=k;refresh(false)}
+  }
+  $('game').onchange=()=>select($('game').value)
+  $('black').onclick=()=>{actor=1;refresh(false)}
+  $('white').onclick=()=>{actor=2;refresh(false)}
+  $('filter').onchange=()=>refresh(false)
+  $('scrub').oninput=()=>go(Number($('scrub').value)-1)
+  $('mark').onchange=draw;$('before').onclick=()=>{showBefore=!showBefore;draw()}
+  $('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1)
+  $('back').onclick=()=>go(sentences.filter(j=>j<i).at(-1))
+  $('forward').onclick=()=>go(sentences.find(j=>j>i))
+  $('case').onclick=()=>{mode='draft';actor=2;$('filter').value='all';select('F9-3');go(136)}
+  $('again').onclick=()=>{mode='draft';actor=2;$('filter').value='lines';select('F8-6');go(28)}
+  $('outside').onclick=()=>$('examples').showModal()
+  $('risk').onclick=()=>{mode='draft';actor=2;$('filter').value='all';select('Hon5');go(100)}
+  document.addEventListener('keydown',e=>{
+    if(['SELECT','TEXTAREA','INPUT'].includes(e.target.tagName))return
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(i+(e.key==='ArrowLeft'?-1:1))}
+  })
+  $('note').oninput=()=>{
+    if($('note').value.trim())notes[noteKey()]=[g.title,color(actor),labels[mode],i+1,locationText(g.events[i]),text(i),$('note').value]
+    else delete notes[noteKey()]
+    try{localStorage.setItem('stoneside-review-03',JSON.stringify(notes))}catch{storage=false}
+    saveStatus()
+  }
+  $('export').onclick=()=>{
+    const file=new Blob([JSON.stringify(Object.values(notes).map(([棋局,白汐执色,版本,手数,落点,对白,意见])=>({棋局,白汐执色,版本,手数,落点,对白,意见})),null,2)],{type:'application/json'})
+    const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='白汐-审读意见.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+  }
+  select('Hon5')
+}
+function saveStatus(){$('save').textContent=(storage?'本机保存 ':'本次暂存，关闭前请导出 ')+Object.keys(notes).length+' 条'}
+function select(id){
+  g=games.find(a=>a.id===id);$('game').value=g.id
+  boards=[Array(361).fill(0)]
+  for(const e of g.events){
+    const b=boards.at(-1).slice()
+    if(e.point>=0)b[e.point]=e.side
+    for(const j of e.captured)b[j]=0
+    boards.push(b)
+  }
+  $('scrub').max=g.events.length
+  $('source').textContent=g.date+'　黑 '+g.black.replace(/^黑 /,'')+' · 白 '+g.white.replace(/^白 /,'')+'　原谱 '+g.result+'　'
+  const a=add($('source'),'a',g.ref||'原始 SGF');a.href=g.source;a.target='_blank';a.rel='noreferrer'
+  refresh(true)
+}
+function refresh(reset){
+  for(const [k,name] of Object.entries(labels)){
+    $(k).className=k===mode?'on':''
+    $(k).textContent=name+' '+g.events.filter((_,j)=>said(track(),k,j)).length
+  }
+  $('white').className=actor===2?'on':'';$('black').className=actor===1?'on':''
+  const list=$('list'),filter=$('filter').value
+  list.replaceChildren();sentences=[];buttons=[]
+  for(const [j,e] of g.events.entries()){
+    const speech=text(j),facts=describe(e)
+    if(speech)sentences.push(j)
+    if(filter==='lines'&&!speech||filter==='detected'&&!facts.length||filter==='corner'&&!e.corner)continue
+    const btn=add(list,'button','');buttons.push([j,btn])
+    add(btn,'small',j+1);add(btn,'b',locationText(e))
+    const body=add(btn,'span',speech||'—')
+    if(facts.length)add(body,'i',facts.map(f=>f[0]).join(' · '))
+    btn.onclick=()=>go(j)
+  }
+  if(!buttons.length)add(list,'p','本局当前筛选没有记录，可查看完整手顺。')
+  $('total').textContent='全局 '+sentences.length+' 句 · 当前 '+buttons.length+' 手'
+  go(reset?buttons[0]?.[0]??0:i)
+}
+function go(j){
+  if(j===undefined||j<0||j>=g.events.length)return
+  i=j;showBefore=false
+  const e=g.events[i]
+  $('scrub').value=i+1;$('ply').textContent=(i+1)+' / '+g.events.length
+  $('prev').disabled=i===0;$('next').disabled=i===g.events.length-1
+  $('back').disabled=!sentences.some(j=>j<i);$('forward').disabled=!sentences.some(j=>j>i)
+  $('turn').textContent='白汐执'+color(actor)+'　·　第 '+(i+1)+' 手　'+locationText(e)+'　'+(actor===e.side?'她落子后':'对手落子后')
+  $('talk').textContent=text(i)?'「'+text(i)+'」':'〔 白汐安静看棋 〕'
+  $('evidence').replaceChildren()
+  for(const [label,why] of describe(e)){
+    const p=add($('evidence'),'p','');add(p,'b',label);add(p,'span',why)
+  }
+  if(!$('evidence').children.length)add($('evidence'),'small','本手没有命中共用的棋形或战术规则。')
+  $('reason').textContent=rationale(e,track(),mode,i)
+  $('note').value=notes[noteKey()]?.at(-1)||'';saveStatus()
+  for(const [k,btn] of buttons)btn.className=k===i?'active':''
+  const target=(buttons.find(([k])=>k>=i)||buttons.at(-1))?.[1]
+  if(target){
+    const list=$('list'),r=target.getBoundingClientRect(),l=list.getBoundingClientRect()
+    if(r.top<l.top||r.bottom>l.bottom)list.scrollTop+=r.top-l.top-50
+  }
+  draw()
+}
+function draw(){
+  $('before').textContent=showBefore?'回到落子后':'看落子前'
+  const e=g.events[i],board=boards[i+(showBefore?0:1)]
+  let s='<defs><radialGradient id="b" cx=".3" cy=".25" r=".76"><stop stop-color="#535657"/><stop offset=".7" stop-color="#13171a"/><stop offset="1" stop-color="#050605"/></radialGradient><radialGradient id="w" cx=".3" cy=".22" r=".81"><stop stop-color="#fff"/><stop offset=".75" stop-color="#f9f8f1"/><stop offset="1" stop-color="#c4beb0"/></radialGradient></defs>'
+  const px=j=>40+30*(j%19),py=j=>40+30*Math.floor(j/19)
+  for(let j=0;j<19;j++){
+    const a=40+30*j
+    s+='<path d="M40 '+a+'H580 M'+a+' 40V580" stroke="#513a23" fill="none" stroke-width="'+(j===0||j===18?1.8:1)+'"/>'
+    for(const b of [18,602])s+='<g text-anchor="middle" font-size="14" fill="#624523"><text x="'+a+'" y="'+(b+5)+'">'+coordinate(j)[0]+'</text><text x="'+b+'" y="'+(a+5)+'">'+(19-j)+'</text></g>'
+  }
+  function dot(j,r,fill,stroke='none'){s+='<circle cx="'+px(j)+'" cy="'+py(j)+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="3"/>'}
+  for(const x of [3,9,15])for(const y of [3,9,15])dot(x+y*19,3.6,'#4b331e')
+  board.forEach((v,j)=>{if(v){s+='<g><title>'+coordinate(j)+'</title>';dot(j,14.4,v===1?'url(#b)':'url(#w)');s+='</g>'}})
+  if(!showBefore&&$('mark').checked){
+    if(e.corner?.anchor!=null)dot(e.corner.anchor,4,'#169e98')
+    for(const group of e.threats){
+      for(const j of group.stones)dot(j,3.5,'#169e98')
+      s+='<rect x="'+(px(group.lib)-7)+'" y="'+(py(group.lib)-7)+'" width="14" height="14" fill="#a6f5e3" stroke="#00695f" stroke-width="2"/>'
+    }
+  }
+  if(e.point>=0)dot(e.point,8,'none',!showBefore&&e.side===1?'#ffca60':'#bc3c1c')
+  $('board').innerHTML=s
+}
+init()
+</script></html>

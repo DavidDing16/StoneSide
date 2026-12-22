@@ -3,6 +3,8 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const body=document.body,view=$('#view'),sheet=$('#sheet'),F=FullGo,B=BayGo
 const path={
+  share:'M9 12l7-5m-7 5 7 5M3 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 19a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+  feedback:'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM7 9h10M7 13h6',
   home:'M14 5l-7 7 7 7M7 12h14',
   back:'M5 12h14M12 5l-7 7 7 7', next:'M4 12h16m-7-7 7 7-7 7',prev:'M15 5l-7 7 7 7',fwd:'M9 5l7 7-7 7',
   close:'M6 6l12 12M6 18 18 6',full:'M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5',
@@ -28,7 +30,7 @@ const tool=(label,key,act)=>btn('',key,act,'tool','title="'+label+'" aria-label=
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('onemove.v1.'+k))??d}catch{return d}}
 let saved=true
 function store(k,v){try{localStorage.setItem('onemove.v1.'+k,JSON.stringify(v));return true}catch{if(saved)toast('浏览器限制存储。请导出棋谱留存。');saved=false;return false}}
-let opt={voice:96,bgm:40,fx:70,mute:false,quiet:false,coords:true,num:false,confirm:false,drift:true,scene:'park',who:'snow',natural:true,style:true,...read('setting',{})}
+let opt={voice:96,bgm:30,fx:70,mute:false,quiet:false,coords:true,num:false,confirm:false,drift:true,scene:'park',who:'snow',natural:true,style:true,...read('setting',{})}
 let progress=read('progress',{}),records=read('games',[]),slot=read('active',null)
 let screen='cover',msgTimer,activeVoice=0,spoken='hello',lastSpeak=0,roamTimer,lastTap=Date.now()
 const music=new Audio,voice=new Audio
@@ -56,14 +58,18 @@ function speakEnd(){activeVoice=0;talk.classList.remove('playing');tuneTarget=1;
 voice.onended=speakEnd;voice.onerror=speakEnd
 function hush(){voice.pause();speakEnd()}
 function say(k,mode='event'){
-  if(!voiceBook()[k])return
-  const [exp,text,url]=voiceBook()[k],now=Date.now()
+  const line=voiceBook()[k]
+  if(!line)return
+  const [exp,text,url]=line,now=Date.now()
   if(mode==='aside'&&(opt.quiet||activeVoice||now-lastSpeak<7500))return
   lastSpeak=now;spoken=k;hush()
   const entrance=mode==='silent'&&screen==='cover'||k==='hello'||k==='resume'||k.startsWith('start')
   const alternate={tap2:'wink',tap8:'wink',got3:'wink',right3:'wink',tap4:'stone'}
   showFace(edition()==='cel'?(entrance?'hero':k==='tap4'?exp:alternate[k]||exp):exp)
   $('#subtitle').textContent=text
+  $('#listen').disabled=!url
+  $('#listen').title=url?'重听':'字幕试演'
+  $('#listen').setAttribute('aria-label',url?'重听这句话':'字幕试演，暂无录音')
   talk.classList.remove('enter');void talk.offsetWidth;talk.classList.add('enter')
   if(url&&!opt.mute&&opt.voice&&awakened&&mode!=='silent'){
     activeVoice=now;tuneTarget=.37;volume()
@@ -73,7 +79,7 @@ function say(k,mode='event'){
 }
 function hello(){
   if(awakened)return
-  awakened=true;tune('bay')
+  awakened=true;tune('qin')
   if(screen==='cover')say(spoken)
 }
 function touch(){
@@ -94,8 +100,9 @@ function landscape(key){
   land.dataset.key=key;land.style.backgroundImage='url('+art[key]+')'
 }
 function topbar(title=''){
-  $('#brand').innerHTML=screen==='cover'?'<div class="signature">'+icon('wave')+' 灯下棋约</div>':tool('返回首页','back','home')+'<strong>'+title+'</strong>'
-  $('#tools').innerHTML=(screen==='cover'?tool('留声簿','music','music'):'')+((screen==='cover'||screen==='theatre'||screen==='game'||(screen==='review'&&!review?.record?.pid?.startsWith('s')))?btn('换棋伴','star','cast','changeRole'):'')+tool(opt.mute?'打开声音':'静音',opt.mute?'mute':'sound','mute')+tool('偏好设置','gear','settings')+(document.fullscreenEnabled?tool('切换全屏','full','full'):'')
+  $('#brand').innerHTML=screen==='cover'?(online?bridgeBadge():'<div class="signature">'+icon('wave')+' 灯下棋约</div>'):tool('返回首页','back','home')+'<strong>'+title+'</strong>'
+  $('#tools').innerHTML=(online?btn('<span>分享</span>','share','share','tool shareLink','aria-label="分享给朋友" title="分享给朋友"'):'')+
+    (online&&screen==='cover'?btn('<span>反馈建议</span>','feedback','feedback','tool feedbackLink','aria-label="反馈建议" title="反馈建议"'):'')+((screen==='cover'||screen==='theatre')?btn('换棋伴','star','cast','changeRole'):'')+tool(opt.mute?'打开声音':'静音',opt.mute?'mute':'sound','mute')+tool('偏好设置','gear','settings')+(document.fullscreenEnabled?tool('切换全屏','full','full'):'')
 }
 function modal(title,content,cls=''){
   sheet.className=cls
@@ -106,23 +113,38 @@ function modal(title,content,cls=''){
 }
 function closeModal(){if(sheet.open)sheet.close()}
 function screenTo(next,title){
+  if(online){countPlayTime();$('#starInvite')?.remove()}
   closeModal();screen=body.dataset.screen=next;view.innerHTML=''
+  if(rankURL&&next!=='cover'&&!(next==='game'&&game&&humanMode(game)))stopWarmup()
   topbar(title);lastTap=Date.now()
   $('#companion').classList.remove('wide')
 }
 function pair(){return '<span class="pair"><i></i><i></i></span>'}
+function resumeLabel(r){return !r.two&&Object.hasOwn(people,r.who)?'和'+people[r.who][0]+'续弈':'续上这盘棋'}
+const releaseVersion='v0.3.0'
+function releaseNotes(){
+  const snow=comp()==='snow'
+  modal('更新说明','<div class="releaseNotes"><small>'+releaseVersion+'</small>'+
+    '<h3>白汐的棋册</h3><p>选中白汐后，首页「我的棋谱」旁就能翻开棋册。有未下完的棋也能看第一章，不会影响续弈。</p>'+
+    '<h3>三段故事，四十四句新配音</h3><p>听一罐风，留一手棋，等她数到第二百零一朵浪花。新插画和千问灵心配音已加入，默认配乐换成了古琴风格的《留白》。</p>'+
+    '<h3>白汐复盘</h3><p>19 路人类棋风对弈中，浏览器从第 31 手起在后台复核。终局后可回看前三候选和值得再摆的棋。</p></div>'+
+    '<div class="row">'+btn('关闭','','close','minor')+btn(snow?'打开白汐的棋册':'切换到白汐看棋册','book','openDiary','primary')+'</div>')
+}
 function cover(silent=false){
   invalidate();stopCoda();screenTo('cover');landscape(opt.scene)
   slot=read('active',slot)
-  const res=slot?.moves?.length, count=B.story.filter(p=>progress[p.id]).length
+  if(rankURL)scheduleWarmup()
+  const res=slot?.moves?.length
   view.innerHTML='<section class="cover"><div class="tit"><img src="'+art.logo+'" alt="留一手"><span class="seal">白<br>汐</span></div>'+
     '<div class="dedicate"><i></i><span id="tagline">与龙同弈</span><i></i></div>'+
-    '<div class="menu">'+btn(pair()+'<span id="startLabel">'+(res?'续上这盘棋':'和'+pal()+'对弈')+'</span>'+icon('next'),'',res?'continue':'setup','primary start')+
-    (res?btn('另开新局','puzzle','setup','newgame'):'')+
-    '<nav>'+btn('枕边六局<small>'+count+' / 6</small>','book','story')+btn('解棋题','puzzle','daily')+btn('我的棋谱','history','records')+'</nav></div></section>'
+    '<div class="menu">'+btn(pair()+'<span id="startLabel">'+(res?resumeLabel(slot):'和'+pal()+'对弈')+'</span>'+icon('next'),'',res?'continue':'setup','primary start')+
+    '<nav>'+(res?btn('新开一盘','play','setup'):'')+btn('我的棋谱','history','records')+
+    btn('白汐的棋册','book','tide:diary','homeDiary','id="homeDiary"'+(comp()==='snow'?'':' hidden'))+'</nav></div></section>'+
+    btn(releaseVersion+icon('next'),'','releaseNotes','versionLink','title="查看更新说明" aria-label="'+releaseVersion+'，查看更新说明"')
+  if(online)showStarInvite()
   let h=new Date().getHours()
-  say(!silent?'hello':res?returnLine(slot):h<5?'night':h<17?'day':pick('helloAgain',2)==='helloAgain1'?'hello2':'hello3','silent')
-  tune('bay')
+  say(comp()==='snow'?Baixi.greeting():!silent?'hello':res?returnLine(slot):h<5?'night':h<17?'day':pick('helloAgain',2)==='helloAgain1'?'hello2':'hello3','silent')
+  tune('qin')
   refreshName()
 }
 const drift=$('#wind'),wctx=drift.getContext('2d')

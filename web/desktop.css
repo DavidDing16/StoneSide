@@ -93,3 +93,40 @@ dialog.ownershipDialog{width:min(94vw,calc(74dvh + 360px),1050px)}
  #ownershipText b,#ownershipText p{font-size:14px}
  .ownershipDialog .dialogHead{padding:12px 0;margin-bottom:12px}
 }
+
+/* Keep color and strength in the same visual group, with one tap per rank. */
+dialog.setup{width:min(560px,94vw)}
+.setup .control{margin:9px 0}
+.setup .control>.segment{max-width:78%}
+.setup .strength .control:first-child>span{color:var(--gold);font-weight:600}
+.strength .segment button{padding-inline:2px;min-width:0;font-weight:600}
+.strength .segment button:hover:not(.on){background:#164957}
+.strength .segment button.on{box-shadow:inset 0 0 0 1px #ffe7b9}
+@media(max-height:760px){
+ .setup #sheetBody{padding-bottom:15px}
+ .setup .control{min-height:0;margin:5px 0;padding:0}
+ .setup .row,.setup .engineLinks{margin-top:8px}
+ .setup p.gold{margin:4px 0;font-size:13px}
+ .setup .dialogHead{padding:10px 0;margin-bottom:6px}
+ .setup .row:last-child button{min-height:40px;padding:7px}
+}
+@media(max-height:640px){
+ .setup .segment button{min-height:31px}
+ .setup .row,.setup .engineLinks{margin-top:5px}
+ .setup .control{margin:4px 0}
+ .setup .dialogHead{padding:6px 0}
+}
+@media(max-width:510px){
+ .setup .control{gap:7px;font-size:14px}
+ .setup .segment{gap:3px}
+ .setup .strength .control:first-child{display:block}
+ .setup .strength .control:first-child .segment{max-width:none;margin-top:4px}
+ .setup .segment button{font-size:14px;padding-inline:2px}
+ .setup .segment button:last-child{min-width:max-content}
+ .setup .strength .segment button:last-child{min-width:0}
+ .setup .control>.segment{max-width:75%}
+}
+@media(max-width:360px){
+ .setup .strength .control:first-child .segment{display:grid;grid-template-columns:repeat(5,1fr)}
+ .setup .control{font-size:13px}
+}

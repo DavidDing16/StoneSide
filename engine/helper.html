@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><title>留一手 · 本机助手</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;padding:4vh 4vw;color:#ebf3ea;background:radial-gradient(ellipse at 30% 0,#184959,#071e2d 80%);min-height:100vh;font:15px/1.6 "Microsoft YaHei",sans-serif;color-scheme:dark}
+main{max-width:720px;margin:auto}header,section,footer,label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}
+h1{font:600 25px SimSun,serif;letter-spacing:.1em;color:#ffdf9b}small,p{color:#b8d6d6}p{margin:6px 0 16px}
+article{background:#082939bb;border:1px solid #e5c78855;border-radius:14px;padding:18px 24px;margin:14px 0}section{margin:10px 0}b{width:102px}
+select,input,button{font:inherit;padding:8px 12px;border:1px solid #9bbdbd66;border-radius:7px;background:#102f40}
+button{cursor:pointer;color:#ffe0ac}button:hover{border-color:#ffde9c}button:disabled{opacity:.5}select{flex:1;min-width:100px}
+.primary{background:#ffdc99;color:#162f38;font-weight:bold}output{display:block;overflow-wrap:anywhere;padding:8px 0;color:#a5eee0}
+details{margin-top:15px}summary{cursor:pointer;color:#ffe0ac}input{width:90px}footer{margin-top:14px}
+</style>
+<main>
+<header><h1>留一手 · 本机助手</h1><small>Windows x64　/　0.2</small></header>
+<p>在这台电脑上运行 KataGo。请先核对文件来源，确认可信后再启动。路径只在本机显示。</p>
+<article>
+<div id="files"></div>
+<details><summary>搜索参数</summary><section>
+<label>线程数 <input type="number" min="1" max="32" id="threads"></label>
+<label>分析次数 <input type="number" min="16" max="2048" id="visits"></label></section></details>
+<footer><button id="find">重新查找</button><button id="save">测试并保存</button></footer>
+</article>
+<article>
+<strong>缺少文件？</strong>
+<p>保留已选文件，下载缺少的组件并测试。默认 CPU 版需要 AVX2。人类模型用于段位和棋伴棋风。</p>
+<section><button id="basic">补齐基础引擎</button><button id="addHuman" class="primary">补齐人类棋风</button></section>
+</article>
+<output id="note" role="status">正在查找本机文件…</output>
+<footer><small>使用时可关闭此页。退出助手会断开棋桌连接。</small><button id="quit">退出助手</button></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id),note=el('note')
+const slots={exe:'KataGo',network:'常规模型',human:'人类模型'}
+let draft={},choices={},closed=false
+async function api(action,extra={}){
+ const res=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...extra})})
+ const r=await res.json()
+ if(!r.ok)throw Error(r.error)
+ return r
+}
+async function run(fn){
+ document.querySelectorAll('button,input,select').forEach(b=>b.disabled=true)
+ try{await fn()}catch(e){note.textContent=e.message}
+ finally{if(!closed)document.querySelectorAll('button,input,select').forEach(b=>b.disabled=false)}
+}
+function sizes(){
+ const base=(draft.exe?0:6)+(draft.network?0:15)
+ el('basic').hidden=!base
+ el('addHuman').hidden=!!draft.human
+ el('basic').textContent='补齐基础引擎 · 约 '+base+' MB'
+ el('addHuman').textContent='补齐人类棋风 · 约 '+(base+99)+' MB'
+ el('basic').closest('article').hidden=!base&&!!draft.human
+ el('save').hidden=!!base
+}
+function render(){
+ el('files').replaceChildren()
+ for(const [k,label] of Object.entries(slots)){
+  const row=document.createElement('section'),b=document.createElement('b'),s=document.createElement('select'),pick=document.createElement('button')
+  b.textContent=label;s.id=k;s.setAttribute('aria-label',label)
+  s.add(new Option(k==='human'?'暂不使用':'尚未选择',''))
+  for(const path of new Set([draft[k],...choices[k]]))if(path)s.add(new Option(path,path))
+  s.value=draft[k];s.title=s.value
+  s.onchange=()=>{s.title=draft[k]=s.value;sizes();note.textContent='选项已更改，测试通过后保存。'}
+  pick.textContent='选择'
+  pick.onclick=()=>run(async()=>{const r=await api('pick',{key:k});if(r.path){draft[k]=r.path;render()}})
+  row.append(b,s,pick);el('files').append(row)
+ }
+ sizes()
+}
+async function find(){
+ const r=await api('read')
+ draft=r.config
+ for(const k of ['threads','visits'])el(k).value=draft[k]
+ choices=(await api('discover')).choices
+ const saved=!!draft.exe&&!!draft.network
+ if(!saved)for(const k in slots)draft[k] ||= choices[k][0]||''
+ render()
+ note.textContent=saved?'已读取上次配置。可回到棋桌，点击「连接助手」。':'请核对候选文件，或一键补齐缺少的组件。'
+}
+function save(action,human=false){
+ return run(async()=>{
+  for(const k of ['threads','visits'])draft[k]=Number(el(k).value)
+  note.textContent='正在准备 19 路试下…'
+  let current=true
+  const timer=setInterval(async()=>{try{const r=await (await fetch('/progress')).json();if(current&&r.note)note.textContent=r.note}catch{}},600)
+  try{
+   const r=await api(action,{config:draft,human})
+   draft=(await api('read')).config;render()
+   note.textContent=r.status.engine+(r.status.human?' · 人类棋风':' · 全力搜索')+' 已就绪。回到棋桌点击「连接助手」。'
+  }finally{current=false;clearInterval(timer)}
+ })
+}
+el('save').onclick=()=>save('save')
+el('basic').onclick=()=>save('install')
+el('addHuman').onclick=()=>save('install',true)
+el('find').onclick=()=>run(find)
+el('quit').onclick=()=>run(async()=>{await api('quit');closed=true;note.textContent='助手已退出，可以关闭此页。'})
+run(find)
+</script></html>

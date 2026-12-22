@@ -63,7 +63,7 @@ function plotScan(){
   $('#losses').innerHTML=top.map(({i,loss,who})=>'<button class="tile" data-act="selectLoss:'+(i-1)+'"><b>第 '+i+' 手</b><span>'+colorName(who)+' '+F.coord(scan.record.n,scan.record.moves[i-1])+'</span><small>约损 '+loss.toFixed(1)+' 目</small>'+icon('fwd')+'</button>').join('')||'<p>暂未发现超过半目的回落。</p>'
   $('#pauseRow').innerHTML=a.length===n+1?'':btn(scan.running?'暂停分析':'继续分析',scan.running?'pause':'play',scan.running?'stopScan':'turning','minor')
 }
-const cacheKey=()=>review.record.id+'.'+review.record.moves.map(i=>String.fromCharCode(65+i+1)).join('')
+const cacheKey=()=>(localEngine?'native.':'web.')+review.record.id+'.'+review.record.moves.map(i=>String.fromCharCode(65+i+1)).join('')
 function scanCache(){
   if(!review)return null
   return review.scan

@@ -120,3 +120,21 @@ body[data-screen=theatre] #talk{bottom:6%}
 .groupView #sheetBody{padding:0 16px 16px}
 .groupView .dialogHead{padding:10px 0;margin-bottom:12px}
 .groupPhoto{display:block;width:100%;object-fit:contain;max-height:70vh;border-radius:5px}
+
+@media(max-width:760px),(pointer:coarse) and (max-width:1024px){
+ :root{--buttons:clamp(44px,6.7dvh,54px)}
+ #actions{min-width:0;max-width:100%;gap:6px}
+ #actions .action,.moveTools .action{min-width:0;padding-inline:4px;letter-spacing:0;gap:4px}
+ #actions .moveConfirm{flex:2.6;white-space:nowrap;font-size:clamp(16px,4.6vw,20px)}
+ #actions .moveConfirm:disabled{opacity:1;color:#e0d8bf;background:#153846f5;border-color:#ceb88799}
+ #actions .moveConfirm:disabled svg{color:inherit;opacity:.75}
+ #actions .moveConfirm.accent{color:#142f39;background:linear-gradient(105deg,#ffe7af,#f1c47b);border:1px solid #ffe4ad;box-shadow:inset 0 1px 0 #fff1c3,0 2px 6px #07131b55}
+ #actions .moveConfirm.accent:active{background:#e6b368}
+ #actions .moveConfirm+.action{min-width:76px;font-size:15px}
+ .moveTools{display:flex;gap:6px;height:46px;margin:0 0 12px}
+ .moveTools .action{font-size:15px}
+}
+@media(max-width:389px),(max-height:520px) and (max-width:1024px){
+ #actions .action:not(.moveConfirm) svg,.moveTools .action svg{display:none}
+ #actions .action:not(.moveConfirm){font-size:14px;padding-inline:2px}
+}

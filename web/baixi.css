@@ -1,0 +1,39 @@
+#listen:disabled{opacity:.35;cursor:default}
+.tideList{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tideList button{font-size:14px;padding:7px 12px}
+.tideEntry{font-size:14px;color:var(--gold);margin:10px auto 0;display:flex;align-items:center;gap:8px}
+.tideEntry svg,.tideKeep svg{height:16px;width:16px}
+.tideCard .dialogHead{margin-bottom:0;border-bottom:none}
+.tideArt{position:relative;height:clamp(112px,24vh,210px);overflow:hidden;border-radius:6px;background-position:center;background-size:cover}
+.tideScene{width:100%;aspect-ratio:9/4;border-radius:8px;background-size:100% 302%;background-repeat:no-repeat}
+.tideArt img{position:absolute;height:188%;top:0;right:0;object-fit:contain}
+.tideText p{line-height:1.9;font-family:var(--serif);font-size:17px}
+.tideText .link{padding:4px}
+.tideText .tile{justify-content:flex-start}
+.tideChapters .tile svg:last-child{margin-left:auto;width:15px}
+.tideLocked{padding:9px 4px 10px;border-bottom:1px solid var(--line);font-family:var(--serif)}
+.tideLocked small{display:block;margin-top:2px}
+.tideChapters{margin:8px 0 12px}
+.cover .homeDiary{color:var(--gold)}
+.cover .homeDiary[hidden]{display:none}
+.cover nav:has(.homeDiary:not([hidden])) button{padding-inline:.78em;gap:.4em}
+.versionLink{position:absolute;z-index:3;left:var(--edge);bottom:calc(12px + env(safe-area-inset-bottom));font-size:12px;color:#e5eeee;text-shadow:0 1px 4px #062331;padding:7px 8px;gap:4px;border-radius:16px}
+.versionLink svg{width:11px}
+.versionLink:hover,.versionLink:focus-visible{background:#07263088;color:var(--gold)}
+.releaseNotes small{color:var(--gold)}
+.releaseNotes h3{font-size:18px;margin:14px 0 5px}
+.releaseNotes p{color:#d9e8e5;font-size:15px;line-height:1.75}
+@media(max-width:1000px){
+ .cover nav:has(.homeDiary:not([hidden])) button{padding-inline:.6em;letter-spacing:0}
+}
+@media(max-aspect-ratio:1/1){
+ .versionLink{left:50%;translate:-50% 0;bottom:env(safe-area-inset-bottom)}
+ .cover .menu{bottom:calc(max(36px,5%) + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px),(max-width:850px) and (min-aspect-ratio:1/1){
+ .cover nav:has(.homeDiary:not([hidden])) button{padding-inline:.6em;font-size:13px}
+ .cover nav:has(.homeDiary:not([hidden])) svg{display:none}
+}
+#tideName{display:block;width:100%;background:#052431;border:1px solid #c6ad78;color:var(--ivory);font-size:16px;padding:12px}
+.tideKeep{display:inline-flex;gap:5px;margin-left:6px}
+@media(max-width:580px){.tideCard #sheetBody{padding-inline:18px}.tideArt img{right:-8%}.tideText p{font-size:16px}}

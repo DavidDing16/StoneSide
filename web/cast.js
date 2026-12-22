@@ -11,8 +11,11 @@ const people={
 const lensKeys=['mian','run','ink','jazz']
 function voiceBook(){return voices[comp()]}
 const series={cel:'漫画',lens:'模拟镜头'}
+function seated(){return screen==='game'||screen==='review'||screen==='story'||screen==='coda'}
 function comp(){
   if(screen==='story'||screen==='coda'||(screen==='review'&&review?.record?.pid?.startsWith('s')))return 'mian'
+  const table=screen==='game'?game:screen==='review'?review?.record:null
+  if(table&&!table.imported&&Object.hasOwn(people,table.who))return table.who
   return Object.hasOwn(people,opt.who)?opt.who:'snow'
 }
 const pal=()=>people[comp()][0]
@@ -24,7 +27,8 @@ function refreshName(){
   $('#figure').title='和'+name+'说话'
   $('#companion').setAttribute('aria-label','棋伴'+name)
   if($('.seal'))$('.seal').innerHTML=name.split('').join('<br>')
-  if($('#startLabel')&&!slot)$('#startLabel').innerText='和'+name+'对弈'
+  if($('#homeDiary'))$('#homeDiary').hidden=comp()!=='snow'
+  if($('#startLabel')&&!slot?.moves?.length)$('#startLabel').innerText='和'+name+'对弈'
 }
 function edition(k=comp()){
   return lensKeys.includes(k)?'lens':'cel'
@@ -32,6 +36,7 @@ function edition(k=comp()){
 // Keep a stable, short URL for each embedded atlas. Only decode a sheet when it is first used.
 const facePool=new Map()
 function atlas(key){
+  if(online)return art[key]
   if(!facePool.has(key)){
     const data=atob(art[key].split(',')[1]),bytes=new Uint8Array(data.length)
     for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i)
@@ -47,6 +52,7 @@ function expressions(k,group){
 function frame(k,group,exp='lan'){
   if(group==='cel'&&exp==='hero')return ['key'+k,1,1,0]
   if(group==='lens')return [k,2,2,({think:1,pout:1,wow:3,grin:2,wink:2})[exp]||0]
+  if(k==='snow')exp=({soft:'grin',startled:'wow',ponder:'think'})[exp]||exp
   const i=expressions(k,group).indexOf(exp)
   return ['new'+k,3,2,i<0?0:i]
 }
@@ -98,7 +104,7 @@ function showFace(exp){
 }
 let browseSeries='cel',moodIndex=0
 function castMenu(group=edition()){
-  if(comp()==='mian'&&(screen==='story'||screen==='coda'||(screen==='review'&&review?.record?.pid?.startsWith('s'))))return toast('枕边六局由小眠讲述')
+  if(seated())return
   browseSeries=group;moodIndex=0
   const lens=group==='lens',list=Object.keys(people).filter(k=>lensKeys.includes(k)===lens)
   const selected=group===edition()
@@ -128,22 +134,22 @@ function previewMood(){
   const tag=seq[moodIndex]==='hero'?'立绘':['相见','读棋','惊讶','笑颜','不服','眨眼','喝茶','温柔','执子'][poses.indexOf(seq[moodIndex])]
   $('#quote').textContent=pal()+'　'+tag+'　'+(moodIndex+1)+' / '+seq.length
 }
-function opponentSelect(two=false){
+function opponentSelect(two=false,id='opponent'){
   const groups=Object.entries(series).map(([group,title])=>{
     const choices=Object.entries(people).filter(([k])=>edition(k)===group)
     return '<optgroup label="'+title+'">'+choices.map(([k,[name]])=>
       '<option value="'+k+'" '+(!two&&comp()===k?'selected':'')+'>'+name+'</option>').join('')+'</optgroup>'
   })
-  return '<select id="opponent" aria-label="选择对手" class="rankSelect">'+
+  return '<select id="'+id+'" aria-label="选择对手" class="rankSelect">'+
     (two?'<option disabled selected value="">选棋伴</option>':'')+groups.join('')+'</select>'
 }
 function setCompanion(k){
-  if(!Object.hasOwn(people,k))return
+  if(seated()||!Object.hasOwn(people,k))return
   opt.who=k;store('setting',opt)
-  if(screen==='game'&&game&&!game.finished){game.who=k;saveSlot();update()}
-  say('hello')
+  say(k==='snow'&&screen==='cover'?Baixi.greeting():'hello')
 }
 function switchTo(k){
+  if(seated())return
   setCompanion(k)
   if(screen==='theatre')showShelf()
   castMenu()

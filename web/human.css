@@ -1,0 +1,17 @@
+.rankLoad{width:min(460px,94vw);padding:clamp(20px,4vw,34px);text-align:center;background:radial-gradient(ellipse at 50% -15%,#246165,#0d3544 62%,#082736);font-variant-numeric:tabular-nums}
+.rankTop,.rankMeter{display:flex;align-items:center;justify-content:center;gap:14px}
+.rankTop{font:15px var(--serif);color:#eddbb6;letter-spacing:.06em}
+.rankTop .go{width:16px;height:16px;flex:none}
+.rankLoad h2{margin:17px 0 24px;color:var(--gold);font:bold clamp(19px,3vw,25px) var(--serif);letter-spacing:.05em}
+.rankMeter{justify-content:space-between;color:var(--ivory);font-size:15px}
+.rankMeter b{color:#ffdd98;font-size:19px}
+.rankLoad progress{width:100%;height:9px;display:block;margin:10px 0 12px;border:none;border-radius:16px;background:#031d2c;overflow:hidden;accent-color:#f4c77b}
+.rankLoad progress::-webkit-progress-bar{background:#031d2c}
+.rankLoad progress::-webkit-progress-value{background:linear-gradient(90deg,#62bbb0,#ffdf9a);border-radius:16px;transition:width .16s}
+#rankDetail{font-size:14px;color:#99ded3;min-height:22px}
+#rankTip{font:14px/1.65 var(--body);text-align:left;color:#caddd9;padding:15px 0 0;margin:18px 0 0;border-top:1px solid var(--line)}
+.rankLoad .row{gap:9px;flex-wrap:wrap}
+.rankLoad .row button{padding:9px 4px;min-width:96px;font-size:15px;letter-spacing:.025em}
+.rankLoad button[hidden]{display:none}
+#rankSkip{color:var(--gold)}
+.rankLoad:has(#rankRetry:not([hidden])) #rankDetail{color:#ffe5b0}

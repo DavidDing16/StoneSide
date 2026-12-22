@@ -2,7 +2,7 @@
 
 **和一位会读棋的棋伴，安静地下完一盘围棋。**
 
-[下载 Windows 版](https://github.com/DavidDing16/StoneSide/releases/latest) · [对弈与复盘](#对弈与复盘) · [八位棋伴](#今夜和谁下棋) · [从源码构建](#从源码构建)
+[在线试玩](https://stoneside.pages.dev/) · [备用入口](https://davidding16.github.io/StoneSide/) · [网页版与部署](docs/web-0.2.md) · [下载 Windows 版](https://github.com/DavidDing16/StoneSide/releases/latest) · [对弈与复盘](#对弈与复盘) · [八位棋伴](#今夜和谁下棋) · [从源码构建](#从源码构建)
 
 ![19 路实战，白汐执白。第 46 手，白 Q9。](docs/match.png)
 
@@ -10,7 +10,17 @@
 
 从开局到收官，棋盘旁的她会看着局势变化。你抓住她的失误，她会懊恼。你在激战中突然脱先，她也许会追问一句。点 **看解读**，可以回看刚才两手的落点，比较实战与 KataGo 的推荐。
 
-StoneSide is an offline Go companion for Windows. Play against KataGo with eight voiced characters, review SGF games and explore variations. The interface and dialogue are in Simplified Chinese.
+## 0.3.0 网页版 · 白汐的棋册
+
+首页选中白汐，点「我的棋谱」旁的「白汐的棋册」，就能读第一章。和她下完一盘围棋后，选一手存进棋册，第二天还有新的故事。进度和落款保存在当前浏览器，主站与备用站分别记录。
+
+本次新增三幅剧情插画、44 句白汐配音和古琴风格配乐《留白》。19 路人类棋风仍由 Human SL 选点。从第 31 手起，轻量 KataGo 在后台抽查落子，终局复盘可回看前三候选和值得再摆的棋。快棋或搜索不足的局面会跳过。首页底部可点版本号查看更新说明。
+
+打开网页即可与八位棋伴对弈，19 路默认使用浏览器 Human SL 人类棋风。需要本机深度搜索或区域归属分析时，可选装 Windows 本机助手连接自己的 KataGo。旧版助手请先退出，再下载安装 0.2-preview.4 或更新版本以连接主站。开局可直接点选对手段位。0.2.3 手机对局点选交叉点后，点棋盘下方的「确认落子」，悔棋和提示在「更多」中。首页与对局「更多」里可以提交反馈。对弈由静态站点提供，反馈通过 Cloudflare Pages Functions 写入专用 D1 数据库。[使用说明、构建命令和部署方案](docs/web-0.2.md)
+
+网页版版本号与 Windows 离线版独立。Windows 版下载链接指向已发布的离线版。
+
+StoneSide runs in a browser with an optional Windows companion for native KataGo. Play against KataGo with eight voiced characters, review SGF games and explore variations. The interface and dialogue are in Simplified Chinese.
 
 ## 0.11 动态立绘
 
@@ -20,7 +30,7 @@ StoneSide is an offline Go companion for Windows. Play against KataGo with eight
 
 在「换棋伴 → 漫画」点选角色，再点「试动作」。语音、口型和表情都在本机播放。可以关掉「动态立绘」看静态表情。项目采用自带的分层动画代码，[动作与口型说明](docs/reading.md#四位棋伴的动态立绘)介绍了具体做法。
 
-从下方 GitHub Release 下载 0.11。免安装版解压后运行 `run.cmd`。
+离线免安装版解压后运行 `run.cmd`。
 
 ## 开始一局
 
@@ -56,11 +66,11 @@ StoneSide is an offline Go companion for Windows. Play against KataGo with eight
 | ![双星执白](docs/gem.jpg) | ![小眠、阿遥、知秋、晚晴](docs/companions.jpg) |
 | 白汐重取势，克劳德先补强，双星爱脱先，沧沫先联络。 | 小眠爱缠斗，阿遥四处出击，知秋求厚势，晚晴抢大场。 |
 
-八位虚构棋伴共有 **870 条预制普通话配音**。她们的棋风只在相近候选间轻调，可以在偏好设置里关掉。全力档直接使用常规搜索的首选点。
+八位虚构棋伴共有 **914 条预制普通话配音**。她们的棋风只在相近候选间轻调，可以在偏好设置里关掉。全力档直接使用常规搜索的首选点。
 
 模拟镜头使用预制的写实表情图，不会访问摄像头。想听她们怎么评价同一手棋，打开「留声簿 → 听她说话 → 棋招」。
 
-除了慢棋，还有同屏双人、一吃棋、枕边六局、十八道短题，以及一张可以用黑白棋子弹奏的琴。八处背景和三首配乐可自由切换。
+还可以同屏双人对弈、玩一吃棋、在「我的棋谱」里复盘。默认配乐是古琴风格的《留白》。首页偏好设置中的「留声簿」可试听四首配乐，也可以用黑白棋子弹琴。
 
 ## 从源码构建
 

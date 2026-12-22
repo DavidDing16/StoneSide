@@ -21,9 +21,10 @@ async function prepareSpeech(role,cue){
   if(speechShapes.has(key)||!window.OfflineAudioContext)return
   speechShapes.set(key,[])
   try{
-    const bytes=Uint8Array.from(atob(voices[role][cue][2].split(',')[1]),s=>s.charCodeAt(0))
+    const url=voices[role][cue][2]
+    const buffer=online?await (await fetch(url,{cache:'force-cache'})).arrayBuffer():Uint8Array.from(atob(url.split(',')[1]),s=>s.charCodeAt(0)).buffer
     const ctx=new OfflineAudioContext(1,1,24000)
-    const a=(await ctx.decodeAudioData(bytes.buffer)).getChannelData(0)
+    const a=(await ctx.decodeAudioData(buffer)).getChannelData(0)
     const frames=[]
     for(let i=0;i<a.length;i+=480){
       let sum=0,high=0
@@ -74,18 +75,22 @@ function animatePortrait(ms){
   }
   const inGame=screen==='game',think=+(s.exp==='think'),smile=+(s.exp==='grin'),
     pout=+(s.exp==='pout'),wink=+(s.exp==='wink'),wow=+(s.exp==='wow')
+  // Bai Xi's journal smile, double take and glance from board to player.
+  const warm=+(s.exp==='soft'),surprised=+(s.exp==='startled'),read=+(s.exp==='ponder')
+  const glance=read*(.84*pulse(.68,.62)+.52*pulse(1.64,.44))
+  const turnBack=surprised*(pulse(.31,.25)-.43*pulse(.81,.37))
   const moving=activeVoice&&!voice.paused&&!voice.ended
   const [open,spread]=moving?(speechShapes.get(s.role+'/'+spoken)?.[Math.floor(voice.currentTime*50)]||[0,.5]):[0,.4]
   const breath=Math.sin(1.55*t)+.22*Math.sin(3.1*t-.6),wind=Math.sin(.91*t+.4)
   if(t>s.blink+.21)s.blink=t+2.55+Math.random()*3.5
   const blink=Math.max(0,Math.min(1,1.4-Math.abs(t-s.blink-.092)*14))
-  const down=joint('down',think+.46*pout+(inGame&&!moving&&Math.sin(t*.95)>.36?.48:0),6)
-  const tilt=joint('tilt',-.064+.026*wind-.106*think+.139*wink+.087*smile-.046*pout+.072*wow,6.3)
-  const nod=joint('nod',9*pulse(.17,.2)*(smile+wink+pout)-14*pulse(.09,.26)*wow+3*open,13)
+  const down=joint('down',glance+warm*.26+think+.46*pout+(inGame&&!moving&&Math.sin(t*.95)>.36?.48:0),6)
+  const tilt=joint('tilt',-.064+.081*warm-.09*glance+.135*turnBack+.026*wind-.106*think+.139*wink+.087*smile-.046*pout+.072*wow,6.3)
+  const nod=joint('nod',warm*7*pulse(.62,.36)-13*turnBack+9*pulse(.17,.2)*(smile+wink+pout)-14*pulse(.09,.26)*wow+3*open,13)
   const lean=joint('lean',-14*think+12*smile+6*wind-5*pout,4.9)
   const hair=joint('hair',tilt*.55+wind*.049+.02*Math.sin(t*1.47),3.1)
   const arm=joint('arm',-.128*think+.043*smile+.07*wink+.022*wind+.12*wow*pulse(.3,.4),5.8)
-  const turn=joint('turn',(inGame&&!moving?-2.8:0)-2*think+Math.sin(t*1.16)*1.1,10)
+  const turn=joint('turn',-3*glance+4*turnBack+(inGame&&!moving?-2.8:0)-2*think+Math.sin(t*1.16)*1.1,10)
   const mouth=joint('mouth',open,36),wide=joint('wide',spread,23)
   const n=inGame?game?.n:0,move=inGame?game?.moves?.at(-1):-1
   const looking=n&&move>=0&&!moving
@@ -97,8 +102,9 @@ function animatePortrait(ms){
     trail:joint('trail',-.6*tilt+wind*.064-.06*think,4.1),
     surprise:joint('surprise',wow*pulse(.28,.31)+.4*wink*pulse(.51,.38),10),
     focus:joint('focus',think+.25*pout,5),
-    wink:wink*Math.min(1,pulse(.43,.19)*1.5),smile:joint('smile',smile+.36*wink,9),
-    pout:joint('pout',pout+.65*think,9),wow:joint('wow',wow,11),mouth,wide}
+    wink:wink*Math.min(1,pulse(.43,.19)*1.5),smile:joint('smile',smile+.36*wink+
+      warm*(.4+.48*pulse(.76,.34))+surprised*.52*pulse(1.48,.56),9),
+    pout:joint('pout',pout+.65*think+.33*glance,9),wow:joint('wow',wow+surprised*pulse(.32,.39),11),mouth,wide}
   if(s.role==='snow')drawSnow(s.ctx,pose)
   else drawCompanion(s.ctx,s.role,s.atlas,pose)
 }

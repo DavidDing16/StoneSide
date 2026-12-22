@@ -31,7 +31,7 @@ def sources(out):
             if r.parts[0] not in ('LICENSE','README.md','RANKS.md','.gitattributes','.gitignore','docs','engine','legal','assets','rules','web','tools','tests'):continue
             if not p.is_file() or '__pycache__' in r.parts or '.proof' in r.parts or 'runtime' in r.parts:continue
             if p.suffix not in ('','.md','.txt','.py','.c','.js','.html','.css','.nsi','.mp3','.ico','.webp','.jpg','.png','.json','.wav','.cfg','.csv','.cpp','.cjs') and r.as_posix() not in SOURCE_PARTS:continue
-            if r.parts[0]=='engine' and p.suffix not in ('.py','.cfg'):continue
+            if r.parts[0]=='engine' and p.suffix not in ('.py','.cfg') and p.name!='helper.html':continue
             if p.suffix=='.json' and r.parts[0]!='assets' and r.as_posix() not in ('tools/mandarin/readings.json','tools/mandarin/sound.json','tools/mandarin/contours.json'):continue
             if p.suffix not in ('.mp3','.webp','.jpg','.png','.ico','.wav') and re.search(rb'sk-[A-Za-z0-9_-]{32,}',p.read_bytes()):
                 raise ValueError('Possible API credential in '+r.as_posix())
@@ -63,7 +63,7 @@ def package(out,cache,eng,with_msi=False):
             with zipfile.ZipFile(fetch(eng if key=='cpu.zip' else cache,key)) as z:z.extractall(folder)
         for key in ('g170b10.txt.gz','human.bin.gz'):shutil.copyfile(fetch(eng,key),game/'engine'/key)
         for f in (root/'engine').iterdir():
-            if f.suffix in ('.py','.cfg'):shutil.copyfile(f,game/'engine'/f.name)
+            if f.suffix in ('.py','.cfg') and f.name!='helper.py':shutil.copyfile(f,game/'engine'/f.name)
         for f in ['LICENSE','RANKS.md','README.md']:shutil.copyfile(root/f,game/f)
         shutil.copytree(root/'docs',game/'docs',ignore=shutil.ignore_patterns('*.sgf'))
         shutil.copytree(root/'legal',game/'legal')

@@ -48,7 +48,7 @@ function readSgf(raw){
   if(![9,13,19].includes(n))bad('目前支持 9、13、19 路棋盘。')
   if(Number(root.HA?.[0])>0)wrong()
   if(root.RU?.[0]==='First Capture')bad('一吃棋请从本地记录复盘。')
-  let g=newGame({n,mode:'go',two:false,imported:true,level:localEngine?'4d':'1',color:1,who:comp()})
+  let g=newGame({n,mode:'go',two:false,imported:true,level:localEngine?'4d':webLevel(n),color:1,who:comp()})
   for(const p of nodes){
     if(p.AB||p.AW||p.AE||p.PL&&p.PL[0]!==('BW'[g.moves.length%2]))wrong()
     if(!p.B&&!p.W)continue
@@ -90,16 +90,16 @@ function acceptFile(){
 function pickUp(){
   const g=review.g
   if(g.mode!=='go'||g.moves.slice(-2).filter(i=>i===-1).length===2)return modal('已到终局','<p>请退回双方停手之前，再接着下。</p>'+btn('明白了','mark','close','minor'))
-  const c=whoTurn(g),cfg={mode:'go'}
-  const rs=ranksFor(cfg),id=rs.some(r=>r.id===g.level)?g.level:(localEngine?srv?.default:'1')
+  const c=whoTurn(g),cfg={mode:'go',n:g.n}
+  const rs=ranksFor(cfg),id=rs.some(r=>r.id===g.level)?g.level:(localEngine?srv?.default:webLevel(g.n))
   if(!rs.length){toast('请先连接本机引擎。');return}
   modal('换你来下','<p>从第 '+(g.moves.length+1)+' 手接着下，轮到'+colorName(c)+'棋。原谱保留，变化另存一局。</p>'+
-    control('对手',opponentSelect())+control('棋力','<select id="nextLevel" class="rankSelect">'+rs.map(r=>'<option value="'+esc(r.id)+'" '+(id===r.id?'selected':'')+'>'+esc(r.label)+'</option>').join('')+'</select>')+
+    control('新局对手',opponentSelect(false,'branchOpponent'))+control('棋力','<select id="nextLevel" class="rankSelect">'+rs.map(r=>'<option value="'+esc(r.id)+'" '+(id===r.id?'selected':'')+'>'+esc(r.label)+'</option>').join('')+'</select>')+
     '<div class="row">'+btn('我执黑','','takeOver:1',c===1?'primary':'minor')+btn('我执白','','takeOver:2',c===2?'primary':'minor')+'</div>')
 }
 function takeOver(c){
   const src=review.g
-  let g=newGame({n:src.n,mode:'go',level:$('#nextLevel').value,color:c,two:false,who:comp()})
+  let g=newGame({n:src.n,mode:'go',level:$('#nextLevel').value,color:c,two:false,who:$('#branchOpponent').value})
   for(const i of src.moves)apply(g,i)
   if(slot?.moves.length)remember(slot)
   startCfg={n:g.n,mode:'go',level:g.level,color:c,two:false}
