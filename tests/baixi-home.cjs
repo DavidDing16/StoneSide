@@ -23,7 +23,7 @@ for(const who of ['snow','gem'])for(const saved of [null,'snow','gem']){
   ctx.cover()
   assert.equal(nodes['#homeDiary'].hidden,who!=='snow')
   assert.equal(view.innerHTML.includes('id="homeDiary" hidden'),who!=='snow')
-  assert(view.innerHTML.includes('data-act="releaseNotes"')&&view.innerHTML.includes('v0.3.1')&&!view.innerHTML.includes('试玩 04'))
+  assert(view.innerHTML.includes('data-act="releaseNotes"')&&view.innerHTML.includes('v0.3.2')&&!view.innerHTML.includes('试玩 04'))
   assert.equal(view.innerHTML.includes('data-act="continue"'),!!saved)
   ctx.dispatch('releaseNotes')
   assert.equal(ctx.title,'更新说明')

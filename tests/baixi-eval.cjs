@@ -65,6 +65,69 @@ async function check(){
   const pulse={moveNo:31,evidence:[{visits:64,candidates:[[60,41],[61,20]]}],top:true,before:1,now:2,after:1}
   ctx.tide.move(local,true,pulse)
   assert(local.shore.probes[0].top);assert(!local.pulse.evidence);assert(pulse.evidence)
+  // Verify the actual move path with a clip in progress, not just the classifier.
+  const words=[]
+  ctx.say=key=>{words.push(key);ctx.activeVoice=ctx.lastSpeak=Date.now()}
+  ctx.opt.quiet=false
+  ctx.activeVoice=ctx.lastSpeak=Date.now()
+  const blunder={...pulse,top:false,before:0,now:9,after:6}
+  for(const mode of ['ok','quiet','hidden','sheet','top','recovered','small','wrongSide','wrongPly','weak']){
+    const g=game();g.level='5d'
+    ctx.opt.quiet=mode==='quiet';ctx.document.hidden=mode==='hidden';ctx.sheet.open=mode==='sheet'
+    const p={...blunder,...({top:{top:true},recovered:{after:1},small:{now:5},wrongSide:{now:-11},
+      wrongPly:{moveNo:29},weak:{evidence:[{visits:20,candidates:[[60,12],[61,8]]}]}}[mode])}
+    ctx.tide.move(g,true,p)
+    assert.deepEqual(words,['bxHmm'],mode)
+    assert.equal(!!g.shore.spoken.length,mode==='ok')
+  }
+  const seq=position(1,120)
+  for(let j=31;j<=79;j+=2){
+    if(j>31){seq.moves.push(120,16);seq.shore.seen.push(j,j+1)}
+    assert(policy.assess(seq,j,analysis(),analysis(-9),analysis(-6)))
+    const a=policy.surprise(seq,false)
+    assert.equal(!!a,(j-31)%6===0)
+    if(a)seq.shore.spoken.push([a.ply,a.key,a.tag])
+    assert(!policy.surprise(seq,false))
+  }
+  assert.equal(new Set(seq.shore.spoken.slice(0,6).map(r=>r[1])).size,6)
+  assert.equal(seq.shore.spoken.length,9)
+  for(const [n,drop,expected] of [[7,15,false],[9,8,false],[9,11,true],[29,9,false],[31,8,true]]){
+    const g=position(1,120)
+    g.moves=Array(n-1).fill(15).concat(120,16);g.shore.seen=[n,n+1]
+    policy.assess(g,n,analysis(),analysis(-drop),analysis(-drop))
+    assert.equal(!!policy.surprise(g,false),expected)
+  }
+  const forced={...analysis(),choices:[{move:40,visits:58},{move:41,visits:2}]}
+  assert(policy.assess(position(1,120),31,forced,analysis(-13),analysis(-8)))
+  assert(!policy.assess(position(1,120),31,forced,analysis(-9),analysis(-7)))
+  // Begin in parallel with Human SL. A later move must cancel an obsolete comment.
+  for(const mode of ['normal','fast','undo','quiet','hidden','failed','timeout']){
+    const live=game();live.moves.pop();live.loss.pop();const end=live.h.pop()
+    live.shore.seen=[];words.length=0
+    const calls=[]
+    let resolve
+    ctx.work=async(action,d)=>{
+      calls.push(d.h.length)
+      if(mode==='failed')throw Error('optional search unavailable')
+      if(d.h.length===33)return new Promise(r=>resolve=r)
+      return analysis(d.h.length===31?0:-12)
+    }
+    ctx.tide.move(live,false)
+    if(mode!=='failed')assert.deepEqual(calls,[31])
+    live.moves.push(62);live.h.push(end);live.loss.push([])
+    ctx.tide.move(live,true);await flush()
+    assert(!words.length)
+    if(mode!=='failed')assert.deepEqual(calls,[31,32,33])
+    if(mode==='undo')ctx.serial++
+    if(mode==='fast')live.moves.push(64)
+    if(mode==='hidden')ctx.document.hidden=true
+    if(mode==='quiet')ctx.opt.quiet=true
+    if(mode==='timeout')ctx.Date={now:()=>Date.now()+5000}
+    resolve?.(analysis(-9));await flush()
+    assert.deepEqual(words,mode==='normal'?['bxHmm']:[],mode)
+    ctx.Date=Date;ctx.opt.quiet=ctx.document.hidden=false
+  }
+  ctx.opt.quiet=true
   ctx.screen='review';g.finished=true;ctx.review={record:g}
   ctx.tide.action('report');assert.match(ctx.content,/tide:study-31/)
   ctx.tide.action('study-31');assert(ctx.varied&&ctx.sought===30)
@@ -73,7 +136,7 @@ async function check(){
   if(process.argv[2]){
     const dir=process.argv[2],page=fs.readFileSync(path.join(dir,'index.html'),'utf8')
     const voices=JSON.parse(page.match(/const voices=(.+);/)[1])
-    assert.equal(Object.keys(lines).length,44)
+    assert.equal(Object.keys(lines).length,50)
     for(const [key,line] of Object.entries(lines)){
       const clip=voices.snow[key]
       assert.deepEqual(clip.slice(0,2),line)

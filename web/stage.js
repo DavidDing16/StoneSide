@@ -121,14 +121,15 @@ function screenTo(next,title){
 }
 function pair(){return '<span class="pair"><i></i><i></i></span>'}
 function resumeLabel(r){return !r.two&&Object.hasOwn(people,r.who)?'和'+people[r.who][0]+'续弈':'续上这盘棋'}
-const releaseVersion='v0.3.1'
+const releaseVersion='v0.3.2'
 function releaseNotes(){
   const snow=comp()==='snow'
   modal('更新说明','<div class="releaseNotes"><small>'+releaseVersion+'</small>'+
+    '<h3>白汐 · 嗯？</h3><p>这手棋让她有些意外。白汐多了六句短问话，复核到明显损失时，偶尔会打断自己。翻到偏好设置里的「留声簿 → 潮声」就能试听。</p>'+
     '<h3>白汐的应答</h3><p>开局问候后，挂角、守角和点三三都能更快得到回应。中盘遇到扳、长、提子或解围，她也会多说几句。喜欢安静的话，可以在偏好设置里打开「少说几句」。</p>'+
     '<h3>白汐的棋册</h3><p>选中白汐后，首页「我的棋谱」旁就能翻开棋册。有未下完的棋也能看第一章，不会影响续弈。</p>'+
-    '<h3>三段故事，四十四句新配音</h3><p>听一罐风，留一手棋，等她数到第二百零一朵浪花。新插画和千问灵心配音已加入，默认配乐换成了古琴风格的《留白》。</p>'+
-    '<h3>白汐复盘</h3><p>19 路人类棋风对弈中，浏览器从第 31 手起在后台复核。终局后可回看前三候选和值得再摆的棋。</p></div>'+
+    '<h3>三段故事，五十句新配音</h3><p>听一罐风，留一手棋，等她数到第二百零一朵浪花。新插画和千问灵心配音已加入，默认配乐换成了古琴风格的《留白》。</p>'+
+    '<h3>白汐复盘</h3><p>19 路人类棋风对弈中，浏览器从第 9 手起在后台复核。终局后可回看前三候选和值得再摆的棋。</p></div>'+
     '<div class="row">'+btn('关闭','','close','minor')+btn(snow?'打开白汐的棋册':'切换到白汐看棋册','book','openDiary','primary')+'</div>')
 }
 function cover(silent=false){

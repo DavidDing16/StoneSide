@@ -29,38 +29,56 @@ const Baixi=(()=>{
   }
   setInterval(tick,1000)
   document.addEventListener('visibilitychange',()=>{clock=null})
-  // Human SL decides every move. Use the separate regular KataGo worker after
-  // each reply. Reuse that position as the next root and drop a backlog in blitz.
-  let judging=false,pendingPair=null,cache=null,budget=1050
-  async function judge(g){
-    const j=g.moves.length-1
-    if(!rankURL||!humanMode(g)||j<=30||document.hidden||g.moves.slice(-2).some(m=>m<0))return
-    pendingPair={g,j,token:serial,level:g.level,end:g.h[j+1]}
+  // The live reaction is only meaningful until the player moves again.
+  // say() stops the old clip before starting another on the same audio element.
+  function surprise(g){
+    if(game!==g||screen!=='game'||g.finished||g.status!=='play'||!active(g)||
+       opt.quiet||document.hidden||sheet.open)return false
+    const action=policy.surprise(g,!!activeVoice)
+    if(!action)return false
+    g.shore.spoken.push([action.ply,action.key,action.tag])
+    say(action.key)
+    return true
+  }
+  // Human SL plays independently. Begin checking as soon as the player moves,
+  // reuse the previous root, then confirm the swing after Bai Xi's reply.
+  const samplesByBoard=new WeakMap()
+  let judging=false,pendingPair=null,budget=1050,lastReply=0
+  async function judge(g,replied){
+    const j=g.moves.length-Number(replied)
+    if(!rankURL||j<9||!humanMode(g)||document.hidden||g.moves.slice(j-1).some(m=>m<0))return
+    const at=Date.now(),target=replied||at-lastReply<3000?42:56
+    if(replied)lastReply=at
+    pendingPair={g,j,token:serial,level:g.level,end:g.h.at(-1),replied,at,target}
     if(judging)return
     judging=true
     try{
       while(pendingPair){
-        const pair=pendingPair
+        const {g,j,token,level,end,replied,at,target}=pendingPair
         pendingPair=null
-        const {g,j,token,level,end}=pair
+        const stop=j+Number(replied)
         const valid=()=>token===serial&&g===game&&screen==='game'&&!document.hidden&&
-          !g.finished&&g.status==='play'&&active(g)&&humanMode(g)&&level===g.level&&g.h[j+1]===end
-        if(!valid())continue
+          !g.finished&&g.status==='play'&&active(g)&&humanMode(g)&&level===g.level&&g.h[stop]===end
         const samples=[]
-        for(let pos=j-1;pos<=j+1;pos++){
-          if(!valid()||g.moves.length>j+3||busy&&whoTurn(g)===g.color)break
+        for(let pos=j-1;pos<=stop;pos++){
+          if(!valid()||g.moves.length>j+1)break
           const b=g.h[pos]
-          if(cache?.board===b){samples.push(cache.a);continue}
-          const a=await work('judge',{h:g.h.slice(0,pos+1),b,color:pos%2+1,budget})
-          if(!valid()||a?.backend!=='katago')break
-          budget=Math.round(Math.min(1800,Math.max(540,budget*56/Math.max(1,a.visits))))
-          cache={board:b,a};samples.push(a)
+          let a=samplesByBoard.get(b)
+          if(!a){
+            const ms=Math.round(Math.max(540,Math.min(1800,budget*target/56)))
+            try{a=await work('judge',{h:g.h.slice(0,pos+1),b,color:pos%2+1,budget:ms})}
+            catch{break} // Optional analysis must never delay a move.
+            if(!valid()||a?.backend!=='katago'||!(a.visits>0))break
+            budget=ms*56/a.visits
+            samplesByBoard.set(b,a)
+          }
+          samples.push(a)
         }
-        if(samples.length===3&&valid()&&policy.assess(g,j,...samples))saveSlot()
+        if(samples.length===3&&valid()&&policy.assess(g,j,...samples)){
+          if(Date.now()-at<=4000)surprise(g)
+          saveSlot()
+        }
       }
-    }catch{
-      // Analysis is optional. An unavailable regular model must not pause a match.
-      cache=pendingPair=null
     }finally{judging=false}
   }
   function move(g,mine=false,pulse){
@@ -71,7 +89,8 @@ const Baixi=(()=>{
     const greeting=greetingTime===lastSpeak
     const blocked=opt.quiet||document.hidden||sheet.open||!!activeVoice&&!greeting
     const action=policy.step(g,mine?g.pulse?.reading:null,{pulse,thought,blocked,greeting,round:g.shore?.round??journal.rounds??0,elapsed:(Date.now()-lastSpeak)/1000})
-    if(mine&&!pulse)void judge(g)
+    if(!pulse)void judge(g,mine)
+    if(mine&&pulse&&surprise(g))return
     if(!mine&&g.moves.at(-1)>=0&&(!journal.last||journal.lastId!==g.id||Date.now()-journal.last>300000)){
       journal.last=Date.now();journal.lastId=g.id;write()
     }
@@ -103,7 +122,8 @@ const Baixi=(()=>{
     journal.firstEnd??=day()
     journal.rounds=(journal.rounds||0)+1
     journal.last=Date.now();journal.lastId=g.id
-    const samples=g.shore.probes
+    // Match prior sessions, which excluded the first 30 moves.
+    const samples=g.shore.probes.filter(a=>a.ply>=31)
     const source=samples[0]?.source,setting=g.n+'-'+g.level+'-'+source
     if(source&&samples.length>=30&&samples.every(s=>s.source===source&&s.level===String(g.level))){
       const history=(journal.recent||[]).filter(h=>h.setting===setting&&h.day!==day())
@@ -140,7 +160,7 @@ const Baixi=(()=>{
     const sources=[...new Set(samples.map(a=>a.source==='browser'?'浏览器轻量 KataGo':'本机 KataGo'))]
     const list=(arr,study)=>arr.map(a=>button('第 '+a.ply+' 手 · '+F.coord(r.n,r.moves[a.ply-1]),(study?'study-':'view-')+a.ply)).join('')
     modal('白汐复盘','<p>'+sources.join('、')+' 复核了你下的 '+samples.length+' 手，其中 '+top.length+' 手进入前三候选。</p>'+
-      '<small>从第 31 手起，跳过停着、搜索不足和选择过少的局面。浅搜索仅供参考，快棋可能漏评。</small>'+
+      '<small>从第 9 手起，跳过停着和搜索不足的局面。浅搜索仅供参考，快棋可能漏评。</small>'+
       (loss.length?'<h3>值得再摆</h3><p>落子后形势下滑，白汐应手后差距仍在。点一下，从落子前试下。</p><div class="tideList">'+list(loss,true)+'</div>':'')+
       (top.length?'<h3>前三候选</h3><div class="tideList">'+list(top,false)+'</div>':'')+
       '<div class="row">'+btn('回棋谱','','close','primary')+'</div>')

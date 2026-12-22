@@ -50,7 +50,8 @@ for(let j=1;j<=40;j++){
   const a=experimental.step(h,null,{pulse:{moveNo:j-1,top:true,before:2,now:2,after:2,evidence:[{visits:64,candidates:[[1,41],[2,20]]}]}})
   if(j===40)assert.equal(a.key,'bxTop')
 }
-assert.equal(h.shore.probes.length,5)
+assert.equal(h.shore.probes.length,16)
+assert.equal(h.shore.probes[0].ply,9)
 const ctx={voices:{snow:policy.lines},screen:'game',opt:{who:'claude'},game:g,review:null,performance,document:{addEventListener(){}},
   F,read:()=>({}),store:()=>true,setInterval(){},slot:null,say(){},btn:label=>label}
 vm.createContext(ctx)

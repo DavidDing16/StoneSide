@@ -16,16 +16,21 @@ function whiteTide(F,observe){
   // Only analyse completed player decisions with a usable pre-move search.
   function probe(g,p){
     const s=g.shore,j=p?.moveNo,root=p?.evidence?.[0],browser=p?.source==='browser'
-    if(!s||!Number.isInteger(j)||j<=30||j>=g.moves.length||j%2!==g.color%2||
+    if(!s||!Number.isInteger(j)||j<9||j>=g.moves.length||j%2!==g.color%2||
        !s.seen.includes(j)||!s.seen.includes(j+1)||j<=(s.probes.at(-1)?.ply||0)||
        g.moves[j-1]<0||g.moves[j]<0||typeof p.top!=='boolean'||
        !Number.isFinite(root?.visits)||root.visits<(browser?32:48))return
     const cs=root.candidates||[]
-    if(cs.filter(a=>a[0]>=0&&a[1]>=3).length<2||cs[0][1]>.90*root.visits)return
     if(![p.now,p.after,p.before].every(Number.isFinite))return
     const drop=p.now-p.before,kept=p.after-p.before
-    const loss=!p.top&&drop>=(browser?7:5)&&kept>=(browser?5:4)
-    s.probes.push({ply:j,top:p.top,loss,source:browser?'browser':'local',
+    const clear=!p.top&&drop>=10&&kept>=7
+    // When search strongly favours one move, overlooking it can be the very
+    // mistake we're looking for. Require a larger, sustained swing in that case.
+    const forced=cs[0]?.[0]>=0&&cs[0][1]>.90*root.visits
+    if(forced?!(clear&&cs[0][0]!==g.moves[j-1]):cs.filter(a=>a[0]>=0&&a[1]>=3).length<2)return
+    const major=clear||j>=31&&!p.top&&drop>=7&&kept>=5
+    const loss=major||j>=31&&!browser&&!p.top&&drop>=5&&kept>=4
+    s.probes.push({ply:j,top:p.top,loss,major,source:browser?'browser':'local',
       level:String(g.level),visits:root.visits})
     return true
   }
@@ -40,6 +45,19 @@ function whiteTide(F,observe){
     const top=rank>=0&&rank<3&&cs[rank].visits>=3&&cs[rank].visits>(cs[3]?.visits||0)
     return probe(g,{source:'browser',moveNo:j,top,before:sign*before.blackLead,now:sign*now.blackLead,
       after:sign*after.blackLead,evidence:[{visits:before.visits,candidates:cs.map(c=>[c.move,c.visits])}]})
+  }
+  function surprise(g,interrupt){
+    const s=g.shore,i=g.moves.length,last=s.probes.at(-1)
+    if(!last?.major||last.ply!==i-1||last.level!==String(g.level))return
+    const previous=s.spoken.filter(r=>r[2]==='surprise')
+    if(i-(previous.at(-1)?.[0]??-100)<6)return
+    // Prefer a brief interjection over a longer question when cutting in.
+    const short=['bxHmm','bxSure','bxReally'],other=['bxPlan','bxHere','bxMisread']
+    const keys=interrupt?short:short.concat(other)
+    const recent=previous.slice(-(keys.length-1))
+    const offset=((s.round||0)+previous.length)%keys.length
+    const key=keys.slice(offset).concat(keys.slice(0,offset)).find(k=>!recent.some(r=>r[1]===k))
+    return {key,tag:'surprise',ply:i}
   }
   function step(g,reading,options={}){
     const i=g.moves.length,s=g.shore??={seen:[],spoken:[],invasions:[],probes:[]}
@@ -125,6 +143,6 @@ function whiteTide(F,observe){
     if(i>4&&prior>=0&&g.moves.at(-4)>=0&&near(g.moves.at(-4),prior)<=2&&near(prior,player)>=10)
       return pick('shift','bxTurn','bxTurn2')
   }
-  return {lines,eligible,trim,step,assess}
+  return {lines,eligible,trim,step,assess,surprise}
 }
 if(typeof module!=='undefined')module.exports=whiteTide
