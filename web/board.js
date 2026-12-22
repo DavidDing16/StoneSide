@@ -15,10 +15,8 @@ function grad(g,stops){
   for(const [a,b] of stops)g.addColorStop(a,b)
   return g
 }
-const wood=document.createElement('canvas')
-function makeWood(){
-  if(wood.width===1600)return wood
-  const l=wood.width=wood.height=1600,c=wood.getContext('2d'),map=c.createImageData(l,l),d=map.data
+function woodPixels(c,l){
+  const map=c.createImageData(l,l),d=map.data
   let s=71817
   const rand=()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296)
   const strand=Array.from({length:l+70},()=>rand()*8)
@@ -31,7 +29,15 @@ function makeWood(){
       d[k++]=210+b;d[k++]=139+b*1.38;d[k++]=66+b*1.6;d[k++]=255
     }
   }
-  c.putImageData(map,0,0)
+  return map
+}
+let wood,touchWood
+function makeWood(){
+  if(wood)return wood
+  wood=document.createElement('canvas')
+  wood.width=wood.height=1600
+  const c=wood.getContext('2d')
+  c.putImageData(woodPixels(c,1600),0,0)
   return wood
 }
 const slabs=new Map
@@ -42,6 +48,11 @@ function surface(n,coords){
   image.width=image.height=1600
   const c=image.getContext('2d')
   c.scale(1.6,1.6);c.drawImage(makeWood(),0,0,1000,1000)
+  paintGrid(c,n,coords)
+  if(slabs.size>3)slabs.delete(slabs.keys().next().value)
+  slabs.set(key,image);return image
+}
+function paintGrid(c,n,coords){
   const p=edge(n),u=unit(n),ink='#462710'
   c.strokeStyle=ink;c.fillStyle=ink
   c.textAlign='center';c.textBaseline='middle'
@@ -63,18 +74,24 @@ function surface(n,coords){
   for(let [a,b] of stars)circle(c,p+a*u,p+b*u,Math.min(8,u*.105),ink)
   c.lineWidth=2;c.strokeStyle='#814c2599';c.strokeRect(4,4,992,992)
   c.strokeStyle='#fff0afaa';c.strokeRect(6,6,988,988)
-  if(slabs.size>3)slabs.delete(slabs.keys().next().value)
-  slabs.set(key,image);return image
 }
 const pieces={}
 function pearl(k){
   if(pieces[k])return pieces[k]
   const img=document.createElement('canvas');img.width=img.height=300
   const c=img.getContext('2d');c.translate(150,150)
+  paintPearl(c,k,false)
+  return pieces[k]=img
+}
+function paintPearl(c,k,direct){
   const white=k===2
-  c.shadowColor='#421d08a9';c.shadowBlur=16;c.shadowOffsetX=6;c.shadowOffsetY=12
-  circle(c,0,1,99,white?'#b1a598':'#050504')
-  c.shadowColor='transparent'
+  if(direct){
+    if(c.globalAlpha===1)circle(c,6,12,101,'#421d084a')
+  }else{
+    c.shadowColor='#421d08a9';c.shadowBlur=16;c.shadowOffsetX=6;c.shadowOffsetY=12
+    circle(c,0,1,99,white?'#b1a598':'#050504')
+    c.shadowColor='transparent'
+  }
   const body=grad(c.createRadialGradient(-29,-37,6,-4,-6,105),white?[[0,'#fffffc'],[.44,'#fffdf4'],[.77,'#f2e9d9'],[.925,'#d5c9b6'],[1,'#908379']]:[[0,'#535968'],[.28,'#30333b'],[.68,'#13151b'],[.91,'#05080c'],[1,'#1f242c']])
   circle(c,0,-1,99,body,white?'#9d8362':'#0f0b09',1.4)
   c.save();c.scale(1,.94);c.rotate(-.53)
@@ -84,23 +101,50 @@ function pearl(k){
   }
   c.beginPath();c.arc(0,0,90,.68,2.39);c.strokeStyle=white?'#ffffff55':'#c5e0ff1f';c.lineWidth=4;c.stroke()
   c.restore()
-  return pieces[k]=img
 }
-function put(c,x,y,r,k,alpha=1){
+function put(c,x,y,r,k,alpha,direct){
+  if(direct){
+    c.save();c.globalAlpha=alpha;c.translate(x,y);c.scale(r/100,r/100)
+    paintPearl(c,k,true);c.restore()
+    return
+  }
   c.globalAlpha=alpha;c.drawImage(pearl(k),x-r*1.5,y-r*1.5,3*r,3*r);c.globalAlpha=1
 }
 const opposite=k=>k===1?'#fff8d9':'#182433'
+// Keep the latest position even if it changed while the context was lost.
+const boardFrames=new WeakMap()
+function restoreBoard(canvas){
+  const frame=boardFrames.get(canvas)
+  if(frame&&canvas.isConnected)boardDraw(canvas,frame.b,frame.d)
+}
+function restoreVisibleBoards(){
+  if(!document.hidden)document.querySelectorAll('.slab canvas').forEach(restoreBoard)
+}
+document.addEventListener('visibilitychange',restoreVisibleBoards)
+window.addEventListener('pageshow',restoreVisibleBoards)
 function boardDraw(canvas,b,d={}){
   if(!canvas)return
-  const n=Math.sqrt(b.length),r=unit(n)*.474,c=canvas.getContext('2d')
-  let w=Math.max(500,Math.min(2000,Math.ceil(canvas.clientWidth*Math.max(devicePixelRatio,1.6))))
-  if(canvas.width!==w)canvas.width=canvas.height=w
-  c.setTransform(w/1000,0,0,w/1000,0,0);c.drawImage(surface(n,d.coords??opt.coords),0,0,1000,1000)
+  if(!boardFrames.has(canvas))canvas.addEventListener('contextrestored',()=>restoreBoard(canvas))
+  boardFrames.set(canvas,{b,d})
+  const n=Math.sqrt(b.length),r=unit(n)*.474,coords=d.coords??opt.coords
+  const direct=compactBoard.matches||navigator.maxTouchPoints>0
+  const c=canvas.getContext('2d',direct?{willReadFrequently:true}:undefined)
+  if(!c||c.isContextLost?.())return
+  const w=direct?1000:Math.max(500,Math.min(2000,Math.ceil(canvas.clientWidth*Math.max(devicePixelRatio,1.6))))
+  if(canvas.width!==w||canvas.height!==w)canvas.width=canvas.height=w
+  c.setTransform(w/1000,0,0,w/1000,0,0)
+  if(direct){
+    // Mobile WebViews can discard the pixels of offscreen canvases without
+    // changing their dimensions. Rebuild every frame from opaque CPU pixels.
+    touchWood??=woodPixels(c,w)
+    c.putImageData(touchWood,0,0)
+    paintGrid(c,n,coords)
+  }else c.drawImage(surface(n,coords),0,0,1000,1000)
   c.textAlign='center';c.textBaseline='middle'
   for(let i=0;i<b.length;i++){
     let [x,y]=at(n,i),k=b[i],dead=d.dead?.includes(i)
     if(k){
-      put(c,x,y,r,k,dead?.42:1)
+      put(c,x,y,r,k,dead?.42:1,direct)
       if(d.nums?.[i]){
         let num=d.nums[i]
         c.fillStyle=opposite(k)
@@ -123,7 +167,7 @@ function boardDraw(canvas,b,d={}){
       circle(c,x,y,r*.68,'#723c29e6','#fff2c9',r*.075)
       c.font='bold '+r*.85+'px Arial';c.fillStyle='#fff';c.fillText('ABC'[rank],x,y+1)
     }
-    if(!k&&(i===d.ghost||i===d.pending))put(c,x,y,r,d.color||1,i===d.pending?.68:.37)
+    if(!k&&(i===d.ghost||i===d.pending))put(c,x,y,r,d.color||1,i===d.pending?.68:.37,direct)
     if(i===d.hint||i===d.pending){
       circle(c,x,y,r*.76,i===d.pending?'#ffd3494d':'#065865da','#fff8d7',r*.1)
       if(i===d.hint){c.font='bold '+r+'px Georgia';c.fillStyle='#fff';c.fillText('✦',x,y+r*.035)}

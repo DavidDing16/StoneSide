@@ -34,6 +34,7 @@ const Baixi=(()=>{
   function surprise(g){
     if(game!==g||screen!=='game'||g.finished||g.status!=='play'||!active(g)||
        opt.quiet||document.hidden||sheet.open)return false
+    if(!g.shore.probes.at(-1)?.major&&Date.now()-lastSpeak<3800)return false
     const action=policy.surprise(g,!!activeVoice)
     if(!action)return false
     g.shore.spoken.push([action.ply,action.key,action.tag])
@@ -42,7 +43,57 @@ const Baixi=(()=>{
   }
   // Human SL plays independently. Begin checking as soon as the player moves,
   // reuse the previous root, then confirm the swing after Bai Xi's reply.
-  const samplesByBoard=new WeakMap()
+  const samplesByBoard=new WeakMap(),profiles=new WeakMap()
+  function prepare(g,r,remaining){
+    const j=g.moves.length,point=g.moves.at(-1)
+    if(j<=20||point<0||r.move<0||document.hidden||opt.quiet||sheet.open||!g.shore?.seen.includes(j))return
+    const root=samplesByBoard.get(g.h[j-1]),board=g.h[j],token=serial,level=g.level
+    if(root&&!root.choices?.slice(0,3).some(c=>c.move===point&&c.visits>=3))return
+    studyHuman(g,r,remaining,profile=>{
+      if(token===serial&&game===g&&g.level===level&&g.h[j]===board&&g.moves.length<=j+1)
+        profiles.set(board,profile)
+    })
+  }
+  function celebrate(g){
+    if(game!==g||screen!=='game'||g.finished||g.status!=='play'||!active(g)||
+       opt.quiet||document.hidden||sheet.open)return false
+    const a=policy.compliment(g)
+    if(!a)return false
+    const prev=g.shore.spoken.at(-1)
+    if(a.tag!=='caught'&&(activeVoice||Date.now()-lastSpeak<3200||prev&&a.ply-prev[0]<3))return false
+    g.shore.spoken.push([a.ply,a.key,a.tag])
+    say(a.key)
+    return true
+  }
+  // Recheck only unusual moves while the player is still thinking. Neither
+  // the Human SL move nor the board UI depends on the result of this search.
+  async function praise(g,j,samples,valid,at){
+    const probe=g.shore.probes.at(-1),p=profiles.get(g.h[j])
+    const live=()=>valid()&&g.moves.length===j+1&&g.shore.probes.at(-1)===probe&&
+      !sheet.open&&!opt.quiet&&!busy&&Date.now()-at<6500
+    if(!probe.top||!live())return
+    if(probe.caught)return celebrate(g)
+    if(p)probe.easy=p.low>=.3
+    const [before,now]=samples
+    let grade=policy.grade(g,j,p,before,now)
+    if(grade==='check'){
+      const ms=Math.max(800,Math.min(2450,Math.round(budget*1.55)))
+      const analyze=(h,b,color,budget)=>work('judge',{h,b,color,budget}).catch(()=>null)
+      const deep=await analyze(g.h.slice(0,j),g.h[j-1],g.color,ms)
+      if(!live())return
+      grade=policy.grade(g,j,p,before,now,deep||{})
+      if(grade&&p.alt>=0&&p.alt!==g.moves[j-1]){
+        const h=g.h.slice(0,j),alt=F.play(h.at(-1),p.alt,g.color,h)
+        if(alt.ok){
+          const other=await analyze([...h,alt.board],alt.board,3-g.color,Math.min(1600,Math.max(540,Math.round(budget*now.visits/56))))
+          if(!live())return
+          grade=policy.grade(g,j,p,before,now,deep,other)
+        }
+      }
+    }
+    if(grade)probe.grade=grade
+    if(celebrate(g)||grade)saveSlot()
+  }
   let judging=false,pendingPair=null,budget=1050,lastReply=0
   async function judge(g,replied){
     const j=g.moves.length-Number(replied)
@@ -74,8 +125,8 @@ const Baixi=(()=>{
           }
           samples.push(a)
         }
-        if(samples.length===3&&valid()&&policy.assess(g,j,...samples)){
-          if(Date.now()-at<=4000)surprise(g)
+        if(samples.length===3&&valid()&&policy.assess(g,j,...samples,samplesByBoard.get(g.h[j-2]))){
+          if(Date.now()-at<=4000&&!surprise(g))void praise(g,j,samples,valid,at)
           saveSlot()
         }
       }
@@ -90,7 +141,7 @@ const Baixi=(()=>{
     const blocked=opt.quiet||document.hidden||sheet.open||!!activeVoice&&!greeting
     const action=policy.step(g,mine?g.pulse?.reading:null,{pulse,thought,blocked,greeting,round:g.shore?.round??journal.rounds??0,elapsed:(Date.now()-lastSpeak)/1000})
     if(!pulse)void judge(g,mine)
-    if(mine&&pulse&&surprise(g))return
+    if(mine&&pulse&&(surprise(g)||celebrate(g)))return
     if(!mine&&g.moves.at(-1)>=0&&(!journal.last||journal.lastId!==g.id||Date.now()-journal.last>300000)){
       journal.last=Date.now();journal.lastId=g.id;write()
     }
@@ -150,7 +201,7 @@ const Baixi=(()=>{
     const current=probes.find(a=>a.ply===i)
     area.innerHTML=picked?btn('留下第 '+i+' 手 · '+F.coord(r.n,r.moves[i-1]),'book','tide:save','link'):'拖到你想留下的那一手。'
     if(probes.length){
-      const label='白汐复盘'+(current?.loss?' · 值得再摆':current?.top?' · 前三候选':'')
+      const label='白汐复盘'+(current?.loss?' · 值得再摆':current?.grade==='fine'?' · 妙手':current?.grade==='good'?' · 好棋':current?.top?' · 前三候选':'')
       area.innerHTML+=btn(label,'eye','tide:report','link')
     }
   }
@@ -161,6 +212,10 @@ const Baixi=(()=>{
     const list=(arr,study)=>arr.map(a=>button('第 '+a.ply+' 手 · '+F.coord(r.n,r.moves[a.ply-1]),(study?'study-':'view-')+a.ply)).join('')
     modal('白汐复盘','<p>'+sources.join('、')+' 复核了你下的 '+samples.length+' 手，其中 '+top.length+' 手进入前三候选。</p>'+
       '<small>从第 9 手起，跳过停着和搜索不足的局面。浅搜索仅供参考，快棋可能漏评。</small>'+
+      ['fine','good'].map(k=>{
+        const picks=samples.filter(a=>a.grade===k)
+        return picks.length?'<h3>'+(k==='fine'?'妙手':'好棋')+'</h3><div class="tideList">'+list(picks,false)+'</div>':''
+      }).join('')+
       (loss.length?'<h3>值得再摆</h3><p>落子后形势下滑，白汐应手后差距仍在。点一下，从落子前试下。</p><div class="tideList">'+list(loss,true)+'</div>':'')+
       (top.length?'<h3>前三候选</h3><div class="tideList">'+list(top,false)+'</div>':'')+
       '<div class="row">'+btn('回棋谱','','close','primary')+'</div>')
@@ -254,5 +309,5 @@ const Baixi=(()=>{
     if(k==='forget')return modal('清空白汐的棋册？','<p>将清除落款、留的一手、相遇记录和对局摘要。我的棋谱与当前存档会保留。</p><div class="row">'+button('取消','diary')+button('确认清空','clear',true)+'</div>')
     if(k==='clear'&&store('baixi03',{})){journal={};diary()}
   }
-  return {...policy,active,enter,move,link,action,reviewTools,after,finish,greeting}
+  return {...policy,active,enter,prepare,move,link,action,reviewTools,after,finish,greeting}
 })()

@@ -24,7 +24,7 @@ class WebTests(unittest.TestCase):
         with zipfile.ZipFile(out/'StoneSide-Web-0.2.zip') as z:
             self.assertIsNone(z.testzip())
             self.assertEqual(set(z.namelist()),{p.relative_to(site).as_posix() for p in site.rglob('*') if p.is_file()})
-            self.assertEqual(sum(x.startswith('assets/voice/') for x in z.namelist()),920)
+            self.assertEqual(sum(x.startswith('assets/voice/') for x in z.namelist()),935)
             self.assertFalse(any(x.endswith(('.py','.dll','.log','.sgf','.part')) for x in z.namelist()))
             self.assertEqual(hashlib.sha256(z.read('g170b10.dat')).hexdigest(),helper.BUNDLE['g170b10.txt.gz'][1])
             self.assertLess(len(z.read('index.html')),500000)

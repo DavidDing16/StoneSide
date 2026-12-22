@@ -28,7 +28,7 @@ async function init(force,calibrate){
   logits=view('logits',362)
   return {mode,downloadMs:downloaded-start,setupMs:now()-downloaded,memory:wasm.memory.buffer.byteLength}
 }
-function predict({rank,moves,sym=0,calibrate=false,style="plain"}){
+function predict({rank,moves,sym=0,calibrate=false,style="plain",inspect=-1}){
   const t=now(),h=[empty(19)]
   for(let j=0;j<moves.length;j++){
     const v=play(h.at(-1),moves[j],1+j%2,h)
@@ -47,6 +47,14 @@ function predict({rank,moves,sym=0,calibrate=false,style="plain"}){
   if(!Number.isFinite(total)||total<=0)throw Error('无效的预测结果')
   for(const i of valid)prob[i]/=total
   const raw=now()-t
+  // Look at a player's decision without sampling a reply or applying style.
+  if(inspect>=0){
+    if(rank===9)return {high:prob[inspect]}
+    let alt=-1
+    for(const i of valid)if(i<361&&i!==inspect&&(alt<0||prob[i]>prob[alt]))alt=i
+    const base=FullGo.baseline(h.at(-1),1+moves.length%2,h,sym,moves.at(-1))
+    return {low:prob[inspect],ai:base.prob[inspect],alt}
+  }
   const weights=new Float64Array(prob)
   weights[361]=0
   const board=h.at(-1),c=1+moves.length%2,prev=moves.at(-1)??-1

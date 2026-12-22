@@ -62,7 +62,19 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.hidden)scheduleWarmup()
 })
 window.addEventListener('pagehide',stopWarmup)
+let rankStudy=null
+function studyHuman(g,reply,remaining,done){
+  const estimate=Math.max(100,Math.ceil(reply.total*1.2))
+  if(!readyRank||!rankWorker||rankTask||rankStudy||!(remaining>estimate+45))return
+  const id=++moveNumber
+  rankStudy={id,done}
+  try{
+    rankWorker.postMessage({id,inspect:g.moves.at(-1),moves:g.moves.slice(0,-1),sym:0,
+      estimate,deadline:Date.now()+remaining-45})
+  }catch{rankStudy=null}
+}
 function dropRank(){
+  rankStudy=null
   rankWorker?.terminate();rankWorker=null;readyRank=false
 }
 function humanMove(g){
@@ -141,6 +153,11 @@ function prepareRank(g){
     w.onmessage=({data:d})=>{
       if(rankWorker!==w)return
       if(d.id){
+        if(rankStudy?.id===d.id){
+          const task=rankStudy;rankStudy=null
+          if(d.profile)task.done(d.profile)
+          return
+        }
         if(rankTask?.id!==d.id)return
         const task=rankTask;rankTask=null
         return d.error?task.reject(Error(d.error)):task.resolve(d)

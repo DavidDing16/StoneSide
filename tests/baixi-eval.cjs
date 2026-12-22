@@ -74,7 +74,7 @@ async function check(){
   for(const mode of ['ok','quiet','hidden','sheet','top','recovered','small','wrongSide','wrongPly','weak']){
     const g=game();g.level='5d'
     ctx.opt.quiet=mode==='quiet';ctx.document.hidden=mode==='hidden';ctx.sheet.open=mode==='sheet'
-    const p={...blunder,...({top:{top:true},recovered:{after:1},small:{now:5},wrongSide:{now:-11},
+    const p={...blunder,...({top:{top:true},recovered:{after:1},small:{now:5,after:4},wrongSide:{now:-11},
       wrongPly:{moveNo:29},weak:{evidence:[{visits:20,candidates:[[60,12],[61,8]]}]}}[mode])}
     ctx.tide.move(g,true,p)
     assert.deepEqual(words,['bxHmm'],mode)
@@ -91,7 +91,7 @@ async function check(){
   }
   assert.equal(new Set(seq.shore.spoken.slice(0,6).map(r=>r[1])).size,6)
   assert.equal(seq.shore.spoken.length,9)
-  for(const [n,drop,expected] of [[7,15,false],[9,8,false],[9,11,true],[29,9,false],[31,8,true]]){
+  for(const [n,drop,expected] of [[7,15,false],[9,8,true],[9,11,true],[29,1,false],[31,8,true]]){
     const g=position(1,120)
     g.moves=Array(n-1).fill(15).concat(120,16);g.shore.seen=[n,n+1]
     policy.assess(g,n,analysis(),analysis(-drop),analysis(-drop))
@@ -99,7 +99,7 @@ async function check(){
   }
   const forced={...analysis(),choices:[{move:40,visits:58},{move:41,visits:2}]}
   assert(policy.assess(position(1,120),31,forced,analysis(-13),analysis(-8)))
-  assert(!policy.assess(position(1,120),31,forced,analysis(-9),analysis(-7)))
+  assert(!policy.assess(position(1,120),31,forced,analysis(-9),analysis(-1)))
   // Begin in parallel with Human SL. A later move must cancel an obsolete comment.
   for(const mode of ['normal','fast','undo','quiet','hidden','failed','timeout']){
     const live=game();live.moves.pop();live.loss.pop();const end=live.h.pop()
@@ -128,6 +128,74 @@ async function check(){
     ctx.Date=Date;ctx.opt.quiet=ctx.document.hidden=false
   }
   ctx.opt.quiet=true
+  // Scores and winrates use different scales. Verify both sides with the
+  // same damage and ensure a recovered move is not called a mistake.
+  for(const color of [1,2]){
+    const j=color===1?31:32,sg=color===1?-1:1
+    for(const [rank,drop,kept,major,loss] of [[1,.18,.18,false,true],[9,.18,.18,true,true],
+      [1,.28,.26,true,true],[9,.28,.01,false,false],[9,.02,.31,false,false],[9,-.2,-.2,false,false]]){
+      const g=position(color,120);g.level='human'+rank
+      const at=x=>({...analysis(),blackWin:.5+sg*x})
+      assert(policy.assess(g,j,at(0),at(drop),at(kept)))
+      assert.equal(g.shore.probes[0].major,major);assert.equal(g.shore.probes[0].loss,loss)
+    }
+    // After move 100 a close endgame can turn on a small score change.
+    for(const [ply,points,win,expected] of [[j,0,.09,false],[j+70,0,.09,true],
+      [j,2.4,0,true],[j+70,2.4,0,false],[j+70,1.7,.49,true],[j,1.4,.055,true]]){
+      const g=position(color,120)
+      g.moves=Array(ply-1).fill(15).concat(120,16)
+      g.shore.seen=[ply,ply+1]
+      const at=x=>({...analysis(sg*points*x),blackWin:.5+sg*win*x})
+      assert(policy.assess(g,ply,at(0),at(1),at(1)))
+      assert.equal(g.shore.probes[0].loss,expected)
+    }
+    const q=position(color,40);q.shore.seen.unshift(j-1)
+    const a=(v,w)=>({...analysis(v*sg),blackWin:.5+w*sg})
+    assert(policy.assess(q,j,a(-9,-.25),a(-8,-.23),a(-8,-.22),a(0,0)))
+    assert.equal(policy.compliment(q).tag,'caught')
+    const back=position(color,40);back.shore.seen.unshift(j-1)
+    policy.assess(back,j,a(-9,-.25),a(-1,-.03),a(-1,-.01),a(0,0))
+    assert(!policy.compliment(back))
+  }
+  assert.equal(policy.lossAt('human5',98,0,0,9,9),0)
+  assert.equal(policy.lossAt('human5',110,0,0,9,9),1)
+  assert.equal(policy.lossAt('human5',205,2,2,78,91),2)
+  assert.equal(policy.lossAt('human1',30,0,0,3,26),0)
+  const evalMove=(lead=0,visits=55)=>({...analysis(lead,visits),
+    choices:[{move:60,blackLead:lead,visits:visits-20},{move:161,blackLead:lead-2,visits:15},{move:99,blackLead:lead-4,visits:5}]})
+  const good={low:.08,ai:.21,alt:161},rare={low:.03,ai:.18,alt:161}
+  for(const [profile,grade] of [[good,'good'],[rare,'check'],[{low:.1,ai:.7},undefined],
+    [{low:.07,ai:.08,high:.11},undefined],[{low:.08,ai:.01,high:.23},'good']]){
+    const g=game()
+    assert.equal(policy.grade(g,31,profile,evalMove(),evalMove()),grade)
+    assert(!policy.grade(g,19,profile,evalMove(),evalMove()))
+    assert(!policy.grade(g,31,profile,evalMove(),evalMove(-4)))
+  }
+  for(const [test,expected] of [['fine','fine'],['ordinary','good'],['stale',null],['unstable',null],['early',null],['quiet',null]]){
+    words.length=0;ctx.activeVoice=ctx.lastSpeak=0;ctx.opt.quiet=test==='quiet'
+    const g=game();g.shore.seen=[];const end=g.h.pop();g.moves.pop();g.loss.pop()
+    if(test==='early'){g.moves.length=19;g.h.length=20;g.loss.length=19}
+    ctx.studyHuman=(_g,_r,_ms,done)=>done(test==='ordinary'?good:rare)
+    let n=0
+    ctx.work=async()=>{n++
+      if(n===4&&test==='stale')ctx.serial++
+      if(n===4&&test==='unstable')return evalMove(0,15)
+      return n===5?evalMove(-4):evalMove(0,n===4?96:55)}
+    ctx.tide.move(g,false);ctx.tide.prepare(g,{move:62},600)
+    g.moves.push(62);g.loss.push([]);g.h.push(end);ctx.tide.move(g,true);await flush()
+    assert.equal(g.shore.probes[0]?.grade??null,expected,test)
+    assert.equal(words.length,expected?1:0,test)
+    if(expected)assert.equal(words[0],expected==='good'?'bxGood1':'bxFine1')
+    if(test==='fine')assert.equal(n,5)
+    if(test==='ordinary')assert.equal(n,3)
+  }
+  ctx.opt.quiet=false;words.length=0;ctx.activeVoice=ctx.lastSpeak=Date.now()
+  const caught=game();caught.shore.seen.unshift(30);caught.level='5d'
+  ctx.tide.move(caught,true,{...pulse,prior:11})
+  assert.deepEqual(words,['caught1'])
+  const localGood=game();localGood.level='5d';ctx.activeVoice=ctx.lastSpeak=0
+  ctx.tide.move(localGood,true,{...pulse,study:rare,evidence:[{visits:64,candidates:[[60,38,0],[161,19,-5]]}]})
+  assert.equal(words.at(-1),'bxFine1')
   ctx.screen='review';g.finished=true;ctx.review={record:g}
   ctx.tide.action('report');assert.match(ctx.content,/tide:study-31/)
   ctx.tide.action('study-31');assert(ctx.varied&&ctx.sought===30)
@@ -136,7 +204,7 @@ async function check(){
   if(process.argv[2]){
     const dir=process.argv[2],page=fs.readFileSync(path.join(dir,'index.html'),'utf8')
     const voices=JSON.parse(page.match(/const voices=(.+);/)[1])
-    assert.equal(Object.keys(lines).length,50)
+    assert.equal(Object.keys(lines).length,65)
     for(const [key,line] of Object.entries(lines)){
       const clip=voices.snow[key]
       assert.deepEqual(clip.slice(0,2),line)

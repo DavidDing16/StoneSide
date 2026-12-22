@@ -133,6 +133,16 @@ self.onmessage=async({data})=>{
   try{
     if(data.activate){activate();return}
     if(data.boot){await boot(data);return}
+    if(data.inspect>=0){
+      // Optional work only after the actual move has already been returned.
+      const {id,deadline}=data,start=Date.now()
+      if(start+data.estimate>=deadline)return postMessage({id})
+      const profile=predict({...data,rank:5})
+      if(profile.low<.10&&profile.ai<Math.max(.10,profile.low*3)&&
+         Date.now()+Math.max(data.estimate,(Date.now()-start)*1.2)<deadline)
+        Object.assign(profile,predict({...data,rank:9}))
+      return postMessage({id,profile})
+    }
     const {move,total}=predict(data)
     postMessage({id:data.id,move,total})
   }catch(e){

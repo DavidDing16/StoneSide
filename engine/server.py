@@ -231,13 +231,14 @@ class Kata:
                     self.opt=old
                     self.memo.clear()
 
-    def trace(self,n,moves,result=None):
+    def trace(self,n,moves,result=None,profile=False):
         key=(n,tuple(moves))
         if result is None:
             if key in self.memo:return self.memo[key][0]
             result=self.request(dict(boardXSize=n,boardYSize=n,komi=7.5,rules=RULES,
                 moves=[['BW'[t%2],gtp(n,i)] for t,i in enumerate(moves)],
-                maxVisits=48,includeOwnership=True,overrideSettings={'ignorePreRootHistory':False}))
+                maxVisits=48,includeOwnership=True,includePolicy=profile,
+                overrideSettings={'ignorePreRootHistory':False,**({'humanSLProfile':'rank_5d'} if profile else {})}))
         root=result['rootInfo']
         ranked=sorted(result.get('moveInfos',[]),key=lambda x:x['order'])[:3]
         if len(self.memo)>=256:self.memo.pop(next(iter(self.memo)))
@@ -248,22 +249,33 @@ class Kata:
             points=[round(v*100) for v in result.get('ownership',[])],
             candidates=[[index(n,x['move']),x['visits'],round(x['scoreLead'],2)]
                         for x in sorted(result.get('moveInfos',[]),key=lambda x:x['order'])[:10]])
+        if 'winrate' in root:evidence['blackWin']=root['winrate']
+        if profile and result.get('humanPolicy') and result.get('policy'):
+            # Retain only in the private engine cache. The next move selects a single point.
+            evidence['_profile']=(result['humanPolicy'],result['policy'])
         self.memo[key]=(out,evidence)
         return out
 
-    def pulse(self,n,moves,best,result):
+    def pulse(self,n,moves,best,result,study=False):
         # Orient every snapshot to the same player, the computer.
         now,_=self.trace(n,moves,result)
         if best<0 or len(moves)<3 or min(moves[-2:])<0:return None
-        before,choices=self.trace(n,moves[:-1])
+        before,choices=self.trace(n,moves[:-1],profile=study)
         prior,_=self.trace(n,moves[:-2])
-        after,_=self.trace(n,moves+[best])
+        after,_=self.trace(n,moves+[best],profile=study)
         sign=1 if len(moves)%2==0 else -1
         data=dict(zip(('prior','before','now','after'),[round(v*sign,2) for v in (prior,before,now,after)]),
                     top=moves[-1] in choices,moveNo=len(moves))
         keys=[(n,tuple(seq)) for seq in (moves[:-1],moves,moves+[best])]
         if all(k in self.memo for k in keys):
-            data['evidence']=[self.memo[k][1] for k in keys]
+            data['evidence']=[{a:v for a,v in self.memo[k][1].items() if a!='_profile'} for k in keys]
+            profile=self.memo[keys[0]][1].get('_profile')
+            if study and profile and data['top']:
+                h,q=profile
+                alt=max((i for i in range(n*n) if i!=moves[-1]),key=h.__getitem__)
+                data['study']=dict(low=h[moves[-1]],ai=q[moves[-1]],alt=alt)
+            prior_key=(n,tuple(moves[:-2]))
+            if prior_key in self.memo:data['priorBlackWin']=self.memo[prior_key][1].get('blackWin')
         return data
 
     def go(self,data):
@@ -313,7 +325,8 @@ class Kata:
                           allowed,adj(n),result['policy'],policy)
                 best=random.choices(allowed,weights=w,k=1)[0]
         if play(b,best,c,previous,adj(n)) is None:raise EngineError('引擎候选与当前棋局不匹配，请重试')
-        return dict(ok=True,move=best,pulse=self.pulse(n,moves,best,result))
+        study=n==19 and len(moves)>=19 and style_for(data)=='snow' and bool(self.opt['human'])
+        return dict(ok=True,move=best,pulse=self.pulse(n,moves,best,result,study))
 
 engine=Kata()
 atexit.register(engine.close)

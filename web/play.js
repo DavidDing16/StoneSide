@@ -46,8 +46,8 @@ function engineThread(){
       if(action==='move')result={move:FullGo.ai(b,color,h,+level,900,last)}
       if(action==='analyze'||action==='scan')result=FullGo.analyze(b,color,h,action==='scan'?60:610)
       if(action==='judge'){
-        const {backend,visits,blackLead,choices}=FullGo.analyze(b,color,h,d.budget)
-        result={backend,visits,blackLead,choices}
+        const {backend,visits,blackLead,blackWin,choices}=FullGo.analyze(b,color,h,d.budget)
+        result={backend,visits,blackLead,blackWin,choices}
       }
       if(action==='dead')result={dead:FullGo.estimate(b)}
       if(action==='quick')result={move:BayGo.ai(b,color,+level,450)}
@@ -370,7 +370,10 @@ async function nextAI(){
   const thinking=setTimeout(()=>{if(id===serial&&!activeVoice&&exp===portrait.dataset.face&&Date.now()-lastSpeak>1300)showFace('think')},260)
   try{
     const r=await engine('move',g)
-    await new Promise(end=>setTimeout(end,Math.max(0,890-performance.now()+since)))
+    const remaining=Math.max(0,890-performance.now()+since)
+    const display=new Promise(end=>setTimeout(end,remaining))
+    if(id===serial&&rankURL&&humanMode(g)&&Baixi.active(g))Baixi.prepare(g,r,remaining)
+    await display
     if(id!==serial)return
     busy=''
     if(!Number.isInteger(r.move)||r.move< -1||r.move>=g.n*g.n)throw Error('返回落点无效')
