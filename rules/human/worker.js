@@ -58,10 +58,11 @@ function predict({rank,moves,sym=0,calibrate=false,style="plain",inspect=-1}){
   const weights=new Float64Array(prob)
   weights[361]=0
   const board=h.at(-1),c=1+moves.length%2,prev=moves.at(-1)??-1
-  let pass=false
+  let pass=false,policy
   if(calibrate){
     const base=FullGo.baseline(board,c,h,sym,moves.at(-1))
     pass=base.pass
+    policy=base.prob
     for(const i of valid)if(i<361){
       if(rank<=7)weights[i]*=Math.max(1e-6,base.prob[i])**(-.08)
       if(style!=='plain')weights[i]*=styleBias(i,board,c,prev,style)
@@ -73,7 +74,14 @@ function predict({rank,moves,sym=0,calibrate=false,style="plain",inspect=-1}){
     weights[i]/=sum
     if((u-=weights[i])<=0&&move===-1&&weights[i]>0)move=i
   }
-  return {prob,weights,move,raw,prep:t1-t,eval:t2-t1,total:now()-t}
+  // Timing only. Reuse the unstyled KataGo policy after sampling the Human SL reply.
+  let confidence
+  if(policy&&move>=0){
+    let other=0
+    for(let i=0;i<361;i++)if(i!==move)other=Math.max(other,policy[i])
+    confidence={chosen:policy[move],other}
+  }
+  return {prob,weights,move,confidence,raw,prep:t1-t,eval:t2-t1,total:now()-t}
 }
 if(browserWorker)self.onmessage=async({data})=>{
   try{

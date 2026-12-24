@@ -366,15 +366,31 @@ async function nextAI(){
   if(!g||g.pid||g.finished||g.two||whoTurn(g)===g.color||g.status!=='play'||busy)return
   let id=serial,t=whoTurn(g),since=performance.now();g.failed=false
   busy=pal()+'读棋中';update()
-  let exp=portrait.dataset.face
-  const thinking=setTimeout(()=>{if(id===serial&&!activeVoice&&exp===portrait.dataset.face&&Date.now()-lastSpeak>1300)showFace('think')},260)
+  const unhurried=Baixi.active(g)&&g.n===19&&(localEngine||rankURL&&humanMode(g))&&!opt.quickBaixi
+  const face=portrait.dataset.face
+  const thinkingPoses=['trace','reflect','ponder']
+  let pose=unhurried?'trace':'think'
+  const present=()=>id===serial&&game===g&&!document.hidden&&!sheet.open&&!activeVoice
+  const thinking=setTimeout(()=>{
+    if(present()&&face===portrait.dataset.face&&Date.now()-lastSpeak>1300)showFace(pose)
+  },unhurried?550:260)
+  let ready
   try{
     const r=await engine('move',g)
-    const remaining=Math.max(0,890-performance.now()+since)
+    if(id!==serial||game!==g)return
+    const pace=unhurried?Baixi.replyTime(g,r):890
+    if(unhurried&&pace>=3000&&performance.now()-since<550)
+      pose=thinkingPoses[Math.floor(Math.random()*thinkingPoses.length)]
+    const remaining=Math.max(0,pace-performance.now()+since)
+    if(unhurried&&pace>=2200&&remaining>900&&r.move>=0)ready=setTimeout(()=>{
+      if(present()&&Date.now()-lastSpeak>1300&&motionEnabled())showFace('poise')
+    },remaining-760)
     const display=new Promise(end=>setTimeout(end,remaining))
-    if(id===serial&&rankURL&&humanMode(g)&&Baixi.active(g))Baixi.prepare(g,r,remaining)
+    if(rankURL&&humanMode(g)&&Baixi.active(g)){
+      try{Baixi.prepare(g,r,remaining)}catch{} // Optional commentary cannot cancel a chosen move.
+    }
     await display
-    if(id!==serial)return
+    if(id!==serial||game!==g)return
     busy=''
     if(!Number.isInteger(r.move)||r.move< -1||r.move>=g.n*g.n)throw Error('返回落点无效')
     if(g.mode==='quick'&&r.move<0){finish(0,'没有合法落点。');return}
@@ -382,13 +398,13 @@ async function nextAI(){
     if(!res.ok)throw Error('返回落点不合法，请重试')
     msg='';postMove(r.move,res,g)
     if(checkFinish(g,res))return
-    if(!activeVoice&&portrait.dataset.exp==='think')showFace('lan')
+    if(!activeVoice&&[pose,'poise'].includes(portrait.dataset.exp))showFace('lan')
     if(Baixi.active(g))Baixi.move(g,true,r.pulse)
     else if(!reactToPosition(g,r.pulse))reaction(g,t,r.move,res,false)
     saveSlot();update()
   }catch(e){
     if(id===serial){busy='';g.failed=true;msg='引擎暂停 · '+esc(e.message);update()}
-  }finally{clearTimeout(thinking)}
+  }finally{clearTimeout(thinking);clearTimeout(ready)}
 }
 function undo(){
   const g=game

@@ -68,6 +68,9 @@ async function check(mode){
   const t2=performance.now()
   const reply=await invoke('humanMove(game)')
   assert(reply.move>=0&&reply.move!==180)
+  const {chosen,other}=reply.confidence
+  assert(chosen>=0&&other>=0&&chosen+other<=1.000001)
+  assert(!reply.prob&&!reply.weights)
   const expected=mode==='cache'?0:mode==='slow'?16:15
   assert.equal(requests.length,expected)
   assert.equal(events.filter(x=>x==='ready').length,1)

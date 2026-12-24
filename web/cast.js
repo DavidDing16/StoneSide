@@ -52,7 +52,7 @@ function expressions(k,group){
 function frame(k,group,exp='lan'){
   if(group==='cel'&&exp==='hero')return ['key'+k,1,1,0]
   if(group==='lens')return [k,2,2,({think:1,pout:1,wow:3,grin:2,wink:2})[exp]||0]
-  if(k==='snow')exp=({soft:'grin',startled:'wow',ponder:'think'})[exp]||exp
+  if(k==='snow')exp=({soft:'grin',startled:'wow',ponder:'think',trace:'think',reflect:'think',poise:'lan'})[exp]||exp
   const i=expressions(k,group).indexOf(exp)
   return ['new'+k,3,2,i<0?0:i]
 }

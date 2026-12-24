@@ -42,6 +42,32 @@ function game(){
   }
   return g
 }
+// Confidence refers to the move actually played, even when the top candidate is obvious.
+{
+  const corner={n:19,moves:[],h:[F.empty(19)]}
+  const mid={n:19,moves:Array(70).fill(90)}
+  const time=(g,move,chosen,other,roll=.5)=>ctx.tide.replyTime(g,{move,confidence:{chosen,other}},roll)
+  assert.equal(time(corner,60,.05,.2),1100)
+  assert.equal(time(corner,180,.05,.2),4000)
+  assert.equal(time(corner,79,.02,.48),1200)
+  const star={n:19,moves:[60],h:[null,F.empty(19)]}
+  star.h[1][60]=1
+  assert.equal(time(star,43,.02,.48),1900)
+  const line={n:19,moves:[60,40],h:[null,null,F.empty(19)]}
+  line.h[2][60]=1;line.h[2][40]=2
+  assert.equal(time(line,41,.5,.16),1825)
+  assert.equal(time(line,41,.43,.42),4000)
+  assert.equal(time(mid,91,.84,.12),1675)
+  assert.equal(time(mid,91,.12,.84),4000)
+  assert.equal(time(mid,91,.32,.16),2550)
+  assert.equal(time(mid,-1,0,0),1450)
+  assert.equal(time(mid,91,.15,.16,0),3000)
+  assert.equal(time(mid,91,.15,.16,.999999),5000)
+  const pulse={evidence:[null,{visits:100,candidates:[[90,9],[91,83]]},null]}
+  assert.equal(ctx.tide.replyTime(mid,{move:91,pulse},.5),1675)
+  assert.equal(ctx.tide.replyTime(mid,{move:90,pulse},.5),4000)
+  assert.equal(ctx.tide.replyTime(mid,{move:91},.5),4000)
+}
 const flush=()=>new Promise(resolve=>setImmediate(resolve))
 async function check(){
   for(const invalidate of [()=>ctx.serial++,g=>g.level='human4',g=>g.h.pop(),()=>game(),()=>ctx.document.hidden=true]){
@@ -161,15 +187,15 @@ async function check(){
   assert.equal(policy.lossAt('human5',110,0,0,9,9),1)
   assert.equal(policy.lossAt('human5',205,2,2,78,91),2)
   assert.equal(policy.lossAt('human1',30,0,0,3,26),0)
-  const evalMove=(lead=0,visits=55)=>({...analysis(lead,visits),
+  const evalMove=(lead=0,visits=55)=>({...analysis(lead,visits),blackWin:.5,
     choices:[{move:60,blackLead:lead,visits:visits-20},{move:161,blackLead:lead-2,visits:15},{move:99,blackLead:lead-4,visits:5}]})
   const good={low:.08,ai:.21,alt:161},rare={low:.03,ai:.18,alt:161}
-  for(const [profile,grade] of [[good,'good'],[rare,'check'],[{low:.1,ai:.7},undefined],
-    [{low:.07,ai:.08,high:.11},undefined],[{low:.08,ai:.01,high:.23},'good']]){
+  for(const [profile,grade] of [[good,'good'],[rare,'fine'],[{low:.1,ai:.7},undefined],
+    [{low:.07,ai:.08,high:.11},'good'],[{low:.07,ai:.07},undefined],[{low:.08,ai:.01,high:.23},'good']]){
     const g=game()
-    assert.equal(policy.grade(g,31,profile,evalMove(),evalMove()),grade)
-    assert(!policy.grade(g,19,profile,evalMove(),evalMove()))
-    assert(!policy.grade(g,31,profile,evalMove(),evalMove(-4)))
+    assert.equal(policy.grade(g,31,profile,evalMove(),evalMove(),evalMove()),grade)
+    assert(!policy.grade(g,19,profile,evalMove(),evalMove(),evalMove()))
+    assert(!policy.grade(g,31,profile,evalMove(),evalMove(-4),evalMove()))
   }
   for(const [test,expected] of [['fine','fine'],['ordinary','good'],['stale',null],['unstable',null],['early',null],['quiet',null]]){
     words.length=0;ctx.activeVoice=ctx.lastSpeak=0;ctx.opt.quiet=test==='quiet'
@@ -178,23 +204,56 @@ async function check(){
     ctx.studyHuman=(_g,_r,_ms,done)=>done(test==='ordinary'?good:rare)
     let n=0
     ctx.work=async()=>{n++
-      if(n===4&&test==='stale')ctx.serial++
-      if(n===4&&test==='unstable')return evalMove(0,15)
-      return n===5?evalMove(-4):evalMove(0,n===4?96:55)}
+      if(n===3&&test==='stale')ctx.serial++
+      if(n===3&&test==='unstable')return evalMove(0,15)
+      return evalMove()}
     ctx.tide.move(g,false);ctx.tide.prepare(g,{move:62},600)
     g.moves.push(62);g.loss.push([]);g.h.push(end);ctx.tide.move(g,true);await flush()
     assert.equal(g.shore.probes[0]?.grade??null,expected,test)
     assert.equal(words.length,expected?1:0,test)
     if(expected)assert.equal(words[0],expected==='good'?'bxGood1':'bxFine1')
-    if(test==='fine')assert.equal(n,5)
+    if(test==='fine')assert.equal(n,3)
     if(test==='ordinary')assert.equal(n,3)
+  }
+  // A completed forecast cannot speak or modify history until the chosen reply lands.
+  // An invalidated or different reply must be evaluated on its own board.
+  for(const mode of ['match','different','invalidated','failed']){
+    const live=game();live.h.pop();live.moves.pop();live.loss.pop();live.shore.seen=[]
+    ctx.opt.quiet=false;words.length=0;ctx.activeVoice=ctx.lastSpeak=0
+    let afterCalls=0
+    ctx.studyHuman=(_g,_r,_ms,done)=>done(rare)
+    ctx.work=async(action,d)=>{
+      if(d.h.length===33){
+        afterCalls++
+        if(mode==='failed')throw Error('forecast unavailable')
+        if(d.b[62]===0)return evalMove(-5)
+      }
+      return evalMove()
+    }
+    ctx.tide.move(live,false);await flush()
+    ctx.tide.prepare(live,{move:62},3400);await flush()
+    assert.equal(afterCalls,1);assert.equal(live.moves.length,31)
+    assert.equal(live.h.at(-1)[62],0);assert.equal(words.length,0)
+    assert.equal(live.shore.probes.length,0)
+    if(mode==='invalidated')ctx.serial++
+    const reply=mode==='different'?63:62
+    const played=F.play(live.h.at(-1),reply,2,live.h)
+    assert(played.ok)
+    live.moves.push(reply);live.h.push(played.board);live.loss.push(played.captured)
+    ctx.tide.move(live,true);await flush()
+    assert.equal(afterCalls,mode==='different'||mode==='invalidated'?2:1)
+    assert.deepEqual(words,mode==='match'||mode==='invalidated'?['bxFine1']:[],mode)
+  }
+  for(const lead of [-23,21]){
+    const g=game()
+    assert.equal(policy.grade(g,31,rare,evalMove(lead),evalMove(lead),evalMove(lead)),'good')
   }
   ctx.opt.quiet=false;words.length=0;ctx.activeVoice=ctx.lastSpeak=Date.now()
   const caught=game();caught.shore.seen.unshift(30);caught.level='5d'
   ctx.tide.move(caught,true,{...pulse,prior:11})
   assert.deepEqual(words,['caught1'])
   const localGood=game();localGood.level='5d';ctx.activeVoice=ctx.lastSpeak=0
-  ctx.tide.move(localGood,true,{...pulse,study:rare,evidence:[{visits:64,candidates:[[60,38,0],[161,19,-5]]}]})
+  ctx.tide.move(localGood,true,{...pulse,now:.5,study:rare,evidence:[{visits:64,blackWin:.5,candidates:[[60,38,0],[161,19,-5]]}]})
   assert.equal(words.at(-1),'bxFine1')
   ctx.screen='review';g.finished=true;ctx.review={record:g}
   ctx.tide.action('report');assert.match(ctx.content,/tide:study-31/)

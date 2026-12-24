@@ -44,8 +44,52 @@ const Baixi=(()=>{
   // Human SL plays independently. Begin checking as soon as the player moves,
   // reuse the previous root, then confirm the swing after Bai Xi's reply.
   const samplesByBoard=new WeakMap(),profiles=new WeakMap()
+  // The human model has already chosen a move. Evaluate its board in the
+  // normal worker, without exposing the move or changing the live position.
+  const forecasts=new WeakMap()
+  // Use the actual reply, never a tempting alternative. Local KataGo provides
+  // visit counts for the current board in the middle of the three snapshots.
+  function replyTime(g,r,roll=Math.random()){
+    const {moves,h,n}=g,m=r.move,j=moves.length
+    const range=(lo,hi)=>lo+Math.floor((hi-lo)*roll)
+    if(m<0)return range(1150,1750)
+    const corner=j<24&&readCorner(h[j],m,1+j%2)
+    if(['star','komoku','open33'].includes(corner?.key))return range(850,1350)
+    const x=m%n,y=Math.floor(m/n),u=Math.min(x,n-1-x),v=Math.min(y,n-1-y)
+    const local=p=>p>=0&&Math.abs(p%n-x)<=4&&Math.abs(Math.floor(p/n)-y)<=4
+    // High and outside corner openings, including 4-5 and 3-5.
+    if(j<8&&u>=2&&v>=2&&Math.max(u,v)===4&&Math.min(u,v)<4&&!moves.some(local))
+      return range(950,1450)
+    if(corner)return range(1600,2200)
+    let {chosen,other}=r.confidence||{}
+    const root=r.pulse?.evidence?.[1]
+    if(!r.confidence&&root?.visits>=16&&root.candidates?.length){
+      chosen=other=0
+      for(const [point,visits] of root.candidates){
+        if(point===m)chosen=visits/root.visits
+        else other=Math.max(other,visits/root.visits)
+      }
+    }
+    if(chosen>=.72&&other<=.18)return range(1450,1900)
+    // Approximate a familiar corner sequence only when the selected move
+    // stands out. A difficult branch or a tenuki should still get time.
+    const sequence=j>=2&&j<60&&u<7&&v<7&&local(moves[j-1])&&local(moves[j-2])
+    if(sequence&&chosen>=.30&&chosen>=other*1.5)return range(1550,2100)
+    const quietOpening=j<20&&Math.min(u,v)<5&&moves.filter(local).length<=1
+    if(quietOpening||(j<8&&chosen==null)||(chosen>=.22&&chosen>=other*1.4))return range(2200,2900)
+    return range(3000,5001)
+  }
   function prepare(g,r,remaining){
     const j=g.moves.length,point=g.moves.at(-1)
+    if(j>=9&&remaining>=1000&&Number.isInteger(r.move)&&r.move>=0&&r.move<g.n*g.n&&point>=0&&
+       !document.hidden&&g.shore?.seen.includes(j)){
+      const b=g.h[j],next=F.play(b,r.move,3-g.color,g.h)
+      if(next.ok){
+        const ms=Math.round(Math.max(540,Math.min(1800,budget*42/56)))
+        const result=work('judge',{h:[...g.h,next.board],b:next.board,color:g.color,budget:ms}).catch(()=>null)
+        forecasts.set(b,{token:serial,level:g.level,move:r.move,ms,result})
+      }
+    }
     if(j<=20||point<0||r.move<0||document.hidden||opt.quiet||sheet.open||!g.shore?.seen.includes(j))return
     const root=samplesByBoard.get(g.h[j-1]),board=g.h[j],token=serial,level=g.level
     if(root&&!root.choices?.slice(0,3).some(c=>c.move===point&&c.visits>=3))return
@@ -65,32 +109,14 @@ const Baixi=(()=>{
     say(a.key)
     return true
   }
-  // Recheck only unusual moves while the player is still thinking. Neither
-  // the Human SL move nor the board UI depends on the result of this search.
-  async function praise(g,j,samples,valid,at){
+  function praise(g,j,samples,valid,at){
     const probe=g.shore.probes.at(-1),p=profiles.get(g.h[j])
-    const live=()=>valid()&&g.moves.length===j+1&&g.shore.probes.at(-1)===probe&&
+    const live=valid()&&g.moves.length===j+1&&
       !sheet.open&&!opt.quiet&&!busy&&Date.now()-at<6500
-    if(!probe.top||!live())return
+    if(!probe.top||!live)return
     if(probe.caught)return celebrate(g)
     if(p)probe.easy=p.low>=.3
-    const [before,now]=samples
-    let grade=policy.grade(g,j,p,before,now)
-    if(grade==='check'){
-      const ms=Math.max(800,Math.min(2450,Math.round(budget*1.55)))
-      const analyze=(h,b,color,budget)=>work('judge',{h,b,color,budget}).catch(()=>null)
-      const deep=await analyze(g.h.slice(0,j),g.h[j-1],g.color,ms)
-      if(!live())return
-      grade=policy.grade(g,j,p,before,now,deep||{})
-      if(grade&&p.alt>=0&&p.alt!==g.moves[j-1]){
-        const h=g.h.slice(0,j),alt=F.play(h.at(-1),p.alt,g.color,h)
-        if(alt.ok){
-          const other=await analyze([...h,alt.board],alt.board,3-g.color,Math.min(1600,Math.max(540,Math.round(budget*now.visits/56))))
-          if(!live())return
-          grade=policy.grade(g,j,p,before,now,deep,other)
-        }
-      }
-    }
+    const grade=policy.grade(g,j,p,...samples)
     if(grade)probe.grade=grade
     if(celebrate(g)||grade)saveSlot()
   }
@@ -116,8 +142,10 @@ const Baixi=(()=>{
           const b=g.h[pos]
           let a=samplesByBoard.get(b)
           if(!a){
-            const ms=Math.round(Math.max(540,Math.min(1800,budget*target/56)))
-            try{a=await work('judge',{h:g.h.slice(0,pos+1),b,color:pos%2+1,budget:ms})}
+            const plan=pos===j+1&&forecasts.get(g.h[j])
+            const reuse=plan&&plan.token===serial&&plan.level===level&&plan.move===g.moves[j]
+            const ms=reuse?plan.ms:Math.round(Math.max(540,Math.min(1800,budget*target/56)))
+            try{a=reuse?await plan.result:await work('judge',{h:g.h.slice(0,pos+1),b,color:pos%2+1,budget:ms})}
             catch{break} // Optional analysis must never delay a move.
             if(!valid()||a?.backend!=='katago'||!(a.visits>0))break
             budget=ms*56/a.visits
@@ -126,7 +154,7 @@ const Baixi=(()=>{
           samples.push(a)
         }
         if(samples.length===3&&valid()&&policy.assess(g,j,...samples,samplesByBoard.get(g.h[j-2]))){
-          if(Date.now()-at<=4000&&!surprise(g))void praise(g,j,samples,valid,at)
+          if(Date.now()-at<=4000&&!surprise(g))praise(g,j,samples,valid,at)
           saveSlot()
         }
       }
@@ -309,5 +337,5 @@ const Baixi=(()=>{
     if(k==='forget')return modal('清空白汐的棋册？','<p>将清除落款、留的一手、相遇记录和对局摘要。我的棋谱与当前存档会保留。</p><div class="row">'+button('取消','diary')+button('确认清空','clear',true)+'</div>')
     if(k==='clear'&&store('baixi03',{})){journal={};diary()}
   }
-  return {...policy,active,enter,prepare,move,link,action,reviewTools,after,finish,greeting}
+  return {...policy,active,enter,replyTime,prepare,move,link,action,reviewTools,after,finish,greeting}
 })()

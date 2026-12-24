@@ -4,7 +4,7 @@ Name "留一手 · 本机助手"
 OutFile "StoneSide-Helper-x64.exe"
 InstallDir "$LOCALAPPDATA\Programs\StoneSideHelper"
 SetCompressor /SOLID lzma
-BrandingText "StoneSide Web  0.3.3"
+BrandingText "StoneSide Web  0.3.4"
 !define MUI_ICON "..\helper\StoneSide.ico"
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
@@ -33,7 +33,7 @@ Section
     WriteRegStr HKCU "Software\Classes\stoneside" "URL Protocol" ""
     WriteRegStr HKCU "Software\Classes\stoneside\shell\open\command" "" '"$INSTDIR\py\pythonw.exe" -B "$INSTDIR\engine\helper.py"'
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\StoneSideHelper" "DisplayName" "留一手 · 本机助手"
-    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\StoneSideHelper" "DisplayVersion" "0.3.3"
+    WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\StoneSideHelper" "DisplayVersion" "0.3.4"
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\StoneSideHelper" "UninstallString" '"$INSTDIR\Uninstall.exe"'
     WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\StoneSideHelper" "InstallLocation" "$INSTDIR"
   ${EndIf}

@@ -143,8 +143,8 @@ self.onmessage=async({data})=>{
         Object.assign(profile,predict({...data,rank:9}))
       return postMessage({id,profile})
     }
-    const {move,total}=predict(data)
-    postMessage({id:data.id,move,total})
+    const {move,total,confidence}=predict(data)
+    postMessage({id:data.id,move,total,confidence})
   }catch(e){
     postMessage({id:data.id,error:e.name==='AbortError'?'网络响应超时':e.message})
   }

@@ -57,12 +57,9 @@ function whiteTide(F,observe){
     if(!browser&&p.top&&p.study){
       const choices=cs.map(([move,visits,blackLead])=>({move,visits,blackLead}))
       const sign=g.color===1?-1:1
-      const before={backend:'katago',visits:root.visits,choices,blackLead:sign*p.before}
-      const gradeTag=grade(g,j,p.study,before,{blackLead:sign*p.now})
-      if(gradeTag==='check'){
-        const alt=choices.find(c=>c.move===p.study.alt),actual=choices.find(c=>c.move===g.moves[j-1])
-        sample.grade=alt?.visits>=5&&actual?.visits>=12&&sign*(alt.blackLead-actual.blackLead)>=2?'fine':'good'
-      }else if(gradeTag)sample.grade=gradeTag
+      const before={backend:'katago',visits:root.visits,choices,blackLead:sign*p.before,blackWin:root.blackWin}
+      const tag=grade(g,j,p.study,before,{blackLead:sign*p.now},{blackLead:sign*p.after})
+      if(tag)sample.grade=tag
       sample.easy=p.study.low>=.3
     }
     s.probes.push(sample)
@@ -89,18 +86,22 @@ function whiteTide(F,observe){
       cs[i].visits>(cs[3]?.visits||0)&&Number.isFinite(cs[i].blackLead)&&
       (color===1?1:-1)*(cs[0].blackLead-cs[i].blackLead)<=1
   }
-  function grade(g,j,profile,before,now,deep,alternative){
+  // Compare the searched position both before and after the actual reply.
+  // No extra searches on the player's clock. A decided game can still earn 'good'.
+  function grade(g,j,profile,before,now,after){
     if(j<=20||!profile||!closeChoice(before,g.moves[j-1],g.color))return
     const {low,ai,high=0}=profile
     if(![low,ai,high].every(x=>Number.isFinite(x)&&x>=0&&x<=1))return
     const support=Math.max(ai,high),sign=g.color===1?1:-1
-    if(low>=.10||support<Math.max(.10,low*2)||!Number.isFinite(now?.blackLead)||
-       sign*(before.blackLead-now.blackLead)>1.5)return
-    if(low>=.05||support<low*3)return 'good'
-    if(!deep)return 'check'
-    if(deep.visits<Math.max(48,before.visits+1)||!closeChoice(deep,g.moves[j-1],g.color))return
-    if(alternative?.backend==='katago'&&alternative.visits>=32&&
-       sign*(now.blackLead-alternative.blackLead)>=2)return 'fine'
+    if(low>=.10||support<Math.max(.05,low*1.4)||!Number.isFinite(now?.blackLead)||
+       !Number.isFinite(after?.blackLead))return
+    const loss=sign*(before.blackLead-now.blackLead)
+    const kept=sign*(before.blackLead-after.blackLead)
+    if(loss>1.5||kept>1.5)return
+    const close=Math.abs(before.blackLead)<=12&&before.blackWin>=.04&&before.blackWin<=.96
+    const choice=before.choices.find(c=>c.move===g.moves[j-1])
+    if(close&&low<.05&&support>=Math.max(.065,low*2.2)&&choice.visits>=4&&
+       Math.max(loss,kept)<=.9)return 'fine'
     return 'good'
   }
   const pools={
@@ -127,7 +128,7 @@ function whiteTide(F,observe){
     const s=g.shore,i=g.moves.length,last=s.probes.at(-1)
     if(!last?.loss||last.ply!==i-1||last.level!==String(g.level)||interrupt&&!last.major)return
     const previous=s.spoken.filter(r=>r[2]==='surprise')
-    if(i-(previous.at(-1)?.[0]??-100)<6)return
+    if(i-(previous.at(-1)?.[0]??-100)<(last.major?6:12))return
     // Prefer a brief interjection over a longer question when cutting in.
     const short=['bxHmm','bxSure','bxReally'],other=['bxPlan','bxHere','bxMisread']
     const keys=interrupt?short:last.major?short.concat(other):['bxHmm','bxHere','bxMisread']
