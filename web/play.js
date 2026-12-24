@@ -245,7 +245,7 @@ function update(){
   const p=puzzleById(g.pid),black=g.loss.reduce((s,l,i)=>s+(i%2?0:l.length),0),white=g.loss.reduce((s,l,i)=>s+(i%2?l.length:0),0)
   const t=whoTurn(g),turn=g.failed?'暂停':g.finished?g.result:g.status==='count'?'校对死子':busy|| (g.status==='miss'?'试试别处':g.two?colorName(t)+'棋落子':t===g.color?'轮到你':pal()+'思考中')
   const player=c=>g.two?colorName(c)+'棋':c===g.color?'你':pal()
-  const bar=(c,amount)=>'<span class="bar'+(t===c?' active':'')+'"><i class="go '+(c===1?'':'white')+'"></i>'+player(c)+'<small>提 '+amount+'</small></span>'
+  const bar=(c,amount)=>'<span class="bar'+(t===c?' active':'')+'"><i class="go '+(c===1?'':'white')+'" role="img" aria-label="'+colorName(c)+'棋"></i>'+player(c)+'<small>提 '+amount+'</small></span>'
   $('#status').innerHTML=bar(1,black)+'<b>'+esc(turn)+'<small>'+(p?('黑 '+Math.ceil(g.moves.length/2)+' / '+((p.plies+1)/2)):(g.moves.length?'第 '+g.moves.length+' 手':'黑先'))+'</small></b>'+bar(2,white)
   let a='',info='',gocount=g.status==='count',q=g.mode==='quick'
   if(g.failed){

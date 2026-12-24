@@ -47,7 +47,9 @@ class WebTests(unittest.TestCase):
             try:
                 def request(method,path,origin,host=helper.ADDRESS):
                     conn=http.client.HTTPConnection(*app.server_address,timeout=5)
-                    conn.request(method,path,b'{}',headers={'Origin':origin,'Host':host,'Content-Type':'application/json'})
+                    # Match browser requests. Unread GET/preflight bodies can reset the socket on Windows.
+                    body=b'{}' if method=='POST' else None
+                    conn.request(method,path,body,headers={'Origin':origin,'Host':host,'Content-Type':'application/json'})
                     response=conn.getresponse()
                     response.read()
                     conn.close()

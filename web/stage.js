@@ -121,10 +121,11 @@ function screenTo(next,title){
 }
 function pair(){return '<span class="pair"><i></i><i></i></span>'}
 function resumeLabel(r){return !r.two&&Object.hasOwn(people,r.who)?'和'+people[r.who][0]+'续弈':'续上这盘棋'}
-const releaseVersion='v0.3.4'
+const releaseVersion='v0.3.5'
 function releaseNotes(){
   const snow=comp()==='snow'
   modal('更新说明','<div class="releaseNotes"><small>'+releaseVersion+'</small>'+
+    '<h3>手机棋色</h3><p>修复部分手机在夜间模式或高对比度下把白棋标记显示成黑色的问题。对局和存档不受影响。</p>'+
     '<h3>白汐在读棋</h3><p>白汐占角时落子很快，遇到复杂变化会低头看棋、闭目推演，想好后再抬手。19 路人类棋风对局中，她会趁思考时复核局面，更及时地回应好棋和妙手。想下快棋，可在偏好设置里打开「白汐快速应手」。</p>'+
     '<h3>好棋，白汐看见了</h3><p>第 21 手起，白汐会留意难想到的好棋、妙手和连续好棋。抓住她的失误时，她也会认栽。到「偏好设置 → 留声簿 → 潮声」可试听 15 句新配音。</p>'+
     '<h3>手机棋盘</h3><p>修复部分手机中途只剩选点和红圈的问题。切回前台时，会按当前棋局重新画出棋盘和棋子。</p>'+
