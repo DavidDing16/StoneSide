@@ -1,0 +1,50 @@
+name: Preview diagnostics
+on:
+  push:
+    branches: [dev/preview-diagnostic]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    env:
+      URL: https://16c47081.stoneside.pages.dev
+      STONESIDE_BROWSER: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python3 - <<'PY'
+          import os,urllib.request,hashlib
+          for path in ['/','/index.html','/g170b10.dat','/StoneSide-Helper-x64.exe']:
+              try:
+                  with urllib.request.urlopen(os.environ['URL']+path) as r:
+                      b=r.read()
+                      print('::notice::',path,r.status,len(b),hashlib.sha256(b).hexdigest(),r.headers.get('Content-Security-Policy'))
+              except Exception as e:print('::warning::',path,repr(e))
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51957883769
+          name: web
+          path: out/cloud/site
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51957883769
+          name: helper
+          path: out/cloud/site
+      - run: |
+          python3 ops/verify.py out/cloud/site "$URL" preview 2>&1 | sed 's/^/::notice::/'
+        shell: bash
+      - if: always()
+        run: |
+          python3 -m venv venv
+          source venv/bin/activate
+          pip install playwright==1.56.0
+          mkdir -p out/cloud
+          python ops/play.py out/cloud/site "$URL" 2>&1 | sed 's/^/::notice::/'
+        shell: bash
