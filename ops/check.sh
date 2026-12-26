@@ -11,6 +11,8 @@ for f in tests/*.cjs tests/*.mjs; do
     *) node "$f";;
   esac
 done
+node studio/baixi/test.cjs
+node studio/joseki/test.cjs
 for f in discovery engine_test gpt_voice_test pronunciation mobile-board; do
   python -B "tests/$f.py"
 done

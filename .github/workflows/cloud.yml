@@ -65,9 +65,9 @@ jobs:
           path: out/windows/site/StoneSide-Helper-x64.exe
           if-no-files-found: error
           retention-days: 7
-      - if: github.event_name == 'workflow_dispatch'
+      - if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/dev/cloud-migration')
         run: python -B tools/package.py
-      - if: github.event_name == 'workflow_dispatch'
+      - if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/dev/cloud-migration')
         run: python -B tests/engine_test.py out/StoneSide
 
   deploy:
