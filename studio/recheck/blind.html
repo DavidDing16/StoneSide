@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>换作你，会开口吗？ · 留一手</title>
+<style>/* CSS */</style>
+<header><span class="stamp">留<br>一手</span><h1>换作你，会开口吗？</h1><a href="#sources">怎样评</a></header>
+<main>
+<noscript>请用支持脚本的浏览器打开，逐手看实战。页面无须联网。</noscript>
+<div id="reader" hidden>
+<div class="toolbar"><label for="batch">盲看</label><select id="batch"></select><span id="progress" role="status"></span></div>
+<section class="study">
+<div class="page">
+ <canvas width="1000" height="1000" role="img" aria-label="实战棋盘"></canvas>
+ <div id="positions" class="controls" role="group" aria-label="时点">
+  <button data-stage="0">落子前</button><button data-stage="1"></button><button data-stage="2"></button>
+  <button id="zoom" aria-pressed="false">放大</button>
+ </div>
+ <small id="crop" role="status" hidden>实战应手离得远，切回全盘可看到红圈。</small>
+</div>
+<article>
+ <div class="topline"><h2 id="subject" aria-live="polite"></h2><button id="clear">重选本题</button></div>
+ <fieldset><legend>对方应过以后，这一手怎样？</legend><div id="value"></div></fieldset>
+ <fieldset><legend>棋伴什么时候说合适？</legend><div id="time"></div></fieldset>
+ <div class="controls">
+  <button id="prev">上一题</button><button id="empty">找未评</button><button id="next">下一题</button>
+ </div>
+ <div class="files"><button id="save">保存记录</button><button id="load">读入记录</button>
+ <input type="file" hidden accept=".json,application/json" id="file"></div>
+ <p role="status" id="notice">只在此页暂存。休息前请保存记录。</p>
+</article>
+</section></div>
+<section id="sources">
+<h2>先看棋，再谈什么时候说</h2>
+<p>这些是十九路实战。每组八题，可以只选一组。把自己放在红圈一方，点棋盘下的三个按钮，看落子前、本手和实战应手。三角是新落子，虚线是刚被提掉的子。统一按黑贴 7.5 目考虑。页面没有棋手身份、段位、胜负、后续手顺或引擎结论。</p>
+<p>「有损失」表示你能想到具体的更好选择，且实战应手后损失仍在。「可接受」包含你认为合理的弃子或转换。需要更多手顺、劫争历史或时间才能判断，就选「看不准」。第二问单独选。即使下得好，也可以当场肯定。也可以让棋伴安静。</p>
+<p>一题两问都选完才计入已评。可以跳过，稍后用「找未评」回来。两位读者请各自独立作答，完成前别先翻棋评对照页。如果已看过引擎答案，请把这次当作练习。</p>
+<p>记录文件只含局面编号和选项，保存在你的设备上。只读入自己此前的进度，遇到不同选择会保留当前页并提示。请在对照页打开另一位读者的记录。关闭或刷新本页会清除未下载的选择。评完后，在「这一手，值得提醒吗？」的统计区读入一份或两份记录，即可逐手比较。不必发送给任何人。</p>
+<a href="#reader">回到棋盘 ↑</a>
+</section>
+</main><script>'use strict'
+/* CODE */
+</script></html>

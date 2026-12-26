@@ -13,6 +13,7 @@ for f in tests/*.cjs tests/*.mjs; do
 done
 node studio/baixi/test.cjs
 node studio/joseki/test.cjs
+python -B studio/recheck/counts.py
 for f in discovery engine_test gpt_voice_test pronunciation mobile-board; do
   python -B "tests/$f.py"
 done

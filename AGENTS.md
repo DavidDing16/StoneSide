@@ -17,5 +17,6 @@
 - reading.js、events.js、corner.js、joseki.js 识别棋形与局部手顺。命中只说明形状或顺序。baixi-core.js 与 baixi.js 综合搜索证据、段位概率、实际回应和语音时机。证据不足就跳过。回归见 docs/reading.md、docs/joseki.md 与 studio/baixi/README.md。
 - 同行录见 docs/memory.md。archive.js 管理本站 IndexedDB，旧 games 数组只读，取消按盘数淘汰。keepsake.js 只从能追溯到实战手数的证据生成摘要。album.js 展示，transfer.js 与 suitcase.js 校验并迁移，souvenir.js 负责可离线翻阅的 HTML。勿自动上传玩家数据，勿用导入或假想变例填充成长记录。清空棋册必须保留原谱且不可在下次启动时复活旧记忆。覆盖旧版迁移、跨角色、配额、未完续局和备份恢复。
 - 复盘棋形见 docs/reading-06.md 与 studio/chase、studio/tesuji、studio/life。chase.js 读连续打吃和短手筋，tesuji.js 检查边上连续落点和气数，variations.js 单独重放，life.js 保护可证活棋并支持手动核对。保留全局同形和历史，区分实战、推演和拿掉引征子的对照，局部结果不能替代全局评价。原谱缓存仅放 .proof，日常测试无需下载研究语料。网页版 index.html 必须小于 500000 字节。
+- 调整棋评前读 studio/recheck/README.md。96 盘四轮搜索只说明结果的重复性。用 python3 -B studio/recheck/counts.py 复核逐手表，保持盲看题独立。玩家点名复核不计入自动抽查。实际得失、是否应开口、命名与变化是否合法须分开验证。
 - 改台词先核对 docs/voice.md、docs/recordings.csv、assets/voice、tools/mandarin/readings.json。白汐补充对白在 baixi.json。保持事件编号、字幕、音频、情绪和校验值同步。先试听棋语和多音字，未经授权不调用付费合成。motion.js、portraits.js 驱动 Canvas 分层动作及口型，保留静态与减少动态选项。造型参考 docs/trio-art.md 和 legal/NOTICE.md。
 - D1 仅接收反馈和匿名汇总。日常测试使用内存 SQLite。不得在预览开放正式数据写入，不执行生产 schema.sql，不把 D1 内容发到聊天。恢复正式版本按 docs/cloud.md。
