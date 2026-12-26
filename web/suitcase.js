@@ -30,7 +30,7 @@ const Suitcase=(()=>{
   async function download(){
     const el=busy('正在核对每一盘棋…')
     try{
-      const games=(await Shelf.all(true)).filter(g=>g.id!==slot?.id)
+      const games=withoutSlot(await Shelf.all(true))
       const books=Object.fromEntries(Travel.roles.map(k=>[k,Baixi.book(k)]))
       const data=await Travel.validate(F,B,{format:Travel.format,games,active:slot,books},progress(el))
       if(!el.isConnected||!sheet.open)return
@@ -49,20 +49,49 @@ const Suitcase=(()=>{
     try{
       if(file.size>64*1024*1024)throw Error('请选择不超过 64 MB 的备份文件。')
       const data=await Travel.validate(F,B,JSON.parse(await file.text()),progress(el))
-      const current=await Shelf.all()
+      const current=withoutSlot(await Shelf.all())
       if(!el.isConnected||!sheet.open)return
       const ids=new Set(current.map(r=>r.id))
       if(slot)ids.add(slot.id)
       const fresh=data.games.filter(g=>!ids.has(g.id))
       const active=data.active&&!ids.has(data.active.id)?data.active:null
-      const restore=Travel.roles.filter(k=>!Object.keys(Baixi.book(k)).length&&Object.keys(data.books[k]).length)
+      const added=active?[...fresh,active]:fresh
+      const local=slot?[...current,slot]:current
+      const restore=[],omit=[]
+      for(const k of Travel.roles){
+        const b=data.books[k]
+        if(!Object.keys(b).length)continue
+        let skip=Object.keys(Baixi.book(k)).length
+        if(!skip)for(const m of b.kept||[]){
+          if(!ids.has(m.id))continue
+          const r=m.id===slot?.id?null:await Shelf.get(m.id)
+          if(!r?.finished||!Travel.matches(r,m,k)){skip=true;break}
+        }
+        if(skip){omit.push(people[k][0]);continue}
+        restore.push(k)
+        // A cleared v0.5 journal and an unrelated old backup both lack an era.
+        if(!b.era&&local.some(r=>r.who===k&&!r.era&&!r.two&&!r.imported)){
+          b.era='restore-'+gameId()
+          for(const r of added)if(r.who===k&&!r.era){
+            r.era=b.era
+            const day=Keepsake.playedOn(r)
+            if(day&&day<=Keepsake.dateKey()&&!r.branch&&Keepsake.personal(r)[0]===r.color&&(!b.since||day<b.since))b.since=day
+          }
+        }
+      }
+      if(!el.isConnected||!sheet.open)return
       const skipped=data.games.length-fresh.length+(data.active&&!active?1:0)
+      const separate='archive-'+gameId()
+      for(const r of added)if(!restore.includes(r.who)){
+        r.era=separate;delete r.josekiRows
+      }
       if(active&&slot)fresh.push({...active,archived:Date.now()})
       incoming={fresh,active:slot?null:active,books:data.books,restore,slot}
       const names=restore.map(k=>people[k][0]).join('、')
       const label=active?(slot?'备份中的当前棋局会作为未完棋谱保存。':'同时恢复未完棋局。'):''
       modal('确认恢复','<p>新增 '+fresh.length+' 盘棋谱。'+label+(skipped?'跳过 '+skipped+' 个同编号记录。':'')+'</p>'+
         '<p>'+(names?'带回'+names+'的棋册。':'没有需要恢复的空白棋册。')+'</p>'+
+        (omit.length?'<p class="gold">已有记忆或收藏与本机棋谱冲突，跳过'+omit.join('、')+'的棋册。</p>':'')+
         '<small>不会覆盖已有棋谱、当前棋局或已有记忆的棋册。要完整迁移，请在空白浏览器中恢复。</small>'+
         '<div class="row">'+button('取消','menu')+button('确认恢复','apply','primary')+'</div>')
     }catch(e){
@@ -75,6 +104,7 @@ const Suitcase=(()=>{
     const el=busy('正在写入本机，完成前请勿关闭…')
     let ok=true
     try{
+      if(plan.slot!==slot||plan.restore.some(k=>Object.keys(Baixi.book(k)).length))throw Error()
       await Shelf.insert(plan.fresh)
       for(const k of plan.restore){
         if(Object.keys(Baixi.book(k)).length||!Baixi.replace(k,plan.books[k]))ok=false

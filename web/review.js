@@ -1,5 +1,34 @@
 // Focused reading: compare recommendations or scan a completed game's trajectory.
 let traceId=0, scan=null
+// A player-selected comparison is independent of the live sample and diary.
+async function checkMove(r,i){
+  const title='第 '+i+' 手 · '+F.coord(r.n,r.moves[i-1]),id=serial
+  modal(title,'<p role="status" id="checking"></p><small>浏览器轻量 KataGo 正在读棋，关闭后停止后续搜索。</small>'+btn('取消','','close','minor'))
+  const el=$('#checking'),valid=()=>serial===id&&el.isConnected&&sheet.open
+  const h=inflate(r,i+1).h,samples=[],names=['落子前','你下 '+F.coord(r.n,r.moves[i-1]),pal()+' '+F.coord(r.n,r.moves[i])]
+  try{
+    for(let j=0;j<3;j++){
+      const k=i-1+j
+      el.textContent='正在复核 '+(j+1)+' / 3　'+names[j]
+      const run=budget=>work('judge',{b:h[k],h:h.slice(0,k+1),color:k%2+1,budget})
+      let a=await run(3800)
+      if(!valid())return
+      if(a.backend==='katago'&&a.visits<32&&!document.hidden)a=await run(6000)
+      if(!valid())return
+      if(document.hidden||a.backend!=='katago'||!(a.visits>=32)||!Number.isFinite(a.blackLead))throw Error()
+      samples.push(a)
+    }
+    const lead=samples.map(a=>a.blackLead*(r.color===1?1:-1))
+    const points=lead.map((v,j)=>'<div><small>'+names[j]+'</small><strong>'+v.toFixed(1)+'</strong><small>'+samples[j].visits+' 次</small></div>')
+    const picks=samples[0].choices.filter(c=>c.visits>=3&&c.move>=0).slice(0,3)
+    modal(title,'<p>估计目差，正数表示你领先。</p><div class="metrics">'+points.join('')+'</div>'+
+      (picks.length?'<p>落子前搜索较多的点　'+picks.map(c=>F.coord(r.n,c.move)).join('、')+'</p>':'')+
+      '<small>三次轻量搜索都有误差。局部弃子、转换和对手的选择都会影响目差。</small><div class="row">'+
+      btn('回棋谱','','close','minor')+btn('换一手试试','','tide:before','primary')+'</div>')
+  }catch{
+    if(valid())el.textContent='这次搜索不足，暂不判断。可以回到棋谱后重试。'
+  }
+}
 const pts=x=>x==null?'—':(x>0?'黑':'白')+' +'+Math.abs(x).toFixed(1)
 function details(){
   if(!analysis)return
@@ -37,7 +66,8 @@ function scanStats(r){
   for(let i=1;i<r.length;i++){
     const who=i%2===1?1:2
     if(scan.record.moves[i-1]<0)continue
-    if(!scan.record.two&&!scan.record.imported&&who!==scan.record.color)continue
+    const g=scan.record
+    if(!g.two&&!g.imported&&(who!==g.color||(g.shore?.seen?!g.shore.seen.includes(i):i<=g.branch)))continue
     const loss=(r[i-1].blackLead-r[i].blackLead)*(who===1?1:-1)
     losses.push({i,loss,who})
   }

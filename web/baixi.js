@@ -24,9 +24,13 @@ const Baixi=(()=>{
   function markOf(p){return {id:p.id,ply:p.moves.length,point:p.moves.at(-1),date:p.date,n:p.n}}
   const marks=b=>b.kept||(b.page?[markOf(b.page)]:[])
   function newEra(g,b,from){
-    if(b.era&&g.era!==b.era){
+    // v0.5 could clear the journal while leaving an old active game behind.
+    const blank=!b.era&&!b.since&&!b.firstEnd&&!b.last&&!b.rounds
+    if((g.era||'')!==(b.era||'')||blank&&g.shore){
+      if(blank||g.era?.startsWith('archive-'))delete g.shore
       g.memoryFrom=from
       g.era=b.era
+      delete g.day
       delete g.josekiRows
     }
   }
@@ -246,6 +250,7 @@ const Baixi=(()=>{
         write()
       }
       newEra(g,b,g.moves.length)
+      if(!g.day&&!g.shore?.seen.some(j=>j>=(g.memoryFrom||1)&&j%2===g.color%2&&g.moves[j-1]>=0))g.day=day()
       if(Joseki.record(b,g,local))write()
     }
     const action=policy.step(g,mine?g.pulse?.reading:null,{local,book:book(),pulse,thought,blocked,greeting,round:g.shore?.round??book().rounds??0,elapsed:(Date.now()-lastSpeak)/1000})
@@ -301,6 +306,7 @@ const Baixi=(()=>{
     if(!active(g)||!personal(g).length)return ''
     return btn('留一手','book','tide:choose','link tideKeep')
   }
+  const pair=(r,i)=>keepable(r,i)&&i>=(r.memoryFrom||1)&&r.moves[i]>=0&&r.shore.seen.includes(i+1)
   function reviewTools(r,i,trying){
     if(trying||!active(r)||!r.finished||!r.shore)return
     const area=$('#asideInfo .analysis')
@@ -308,9 +314,11 @@ const Baixi=(()=>{
     if(busy||msg||!personal(r).length)return
     const probes=r.shore.probes
     const current=probes.find(a=>a.ply===i)
-    area.innerHTML=picked?btn('留下第 '+i+' 手 · '+F.coord(r.n,r.moves[i-1]),'book','tide:save','link'):'拖到你想留下的那一手。'
-    if(probes.length){
-      const label=pal()+'复盘'+(current?.loss?' · 值得再摆':current?.grade==='fine'?' · 妙手':current?.grade==='good'?' · 好棋':current?.top?' · 前三候选':'')
+    area.classList.add('personalReview')
+    area.innerHTML=picked?btn('留第 '+i+' 手<span> · '+F.coord(r.n,r.moves[i-1])+'</span>','book','tide:save','link'):probes.length?'':'拖到你想留下的那一手。'
+    if(probes.length||pair(r,i)){
+      const tag=current?.loss?'值得再摆':current?.grade==='fine'?'妙手':current?.grade==='good'?'好棋':current?.top?'前三候选':''
+      const label=pal()+'复盘'+(tag?'<span> · '+tag+'</span>':'')
       area.innerHTML+=btn(label,'eye','tide:report','link')
     }
   }
@@ -319,7 +327,10 @@ const Baixi=(()=>{
     const top=samples.filter(a=>a.top),loss=samples.filter(a=>a.loss)
     const sources=[...new Set(samples.map(a=>a.source==='browser'?'浏览器轻量 KataGo':'本机 KataGo'))]
     const list=(arr,study)=>arr.map(a=>button('第 '+a.ply+' 手 · '+F.coord(r.n,r.moves[a.ply-1]),(study?'study-':'view-')+a.ply)).join('')
-    modal(pal()+'复盘','<p>'+sources.join('、')+' 复核了你下的 '+samples.length+' 手，其中 '+top.length+' 手进入前三候选。</p>'+
+    const i=review.idx
+    modal(pal()+'复盘',(pair(r,i)?button('复核第 '+i+' 手 · '+F.coord(r.n,r.moves[i-1]),'check',true)+
+      '<p>比较你落子前后和我应手后的局面。这次复核只供参考，不计入棋册统计。</p>':'')+
+      (samples.length?'<p>'+sources.join('、')+' 复核了你下的 '+samples.length+' 手，其中 '+top.length+' 手进入前三候选。</p>':'<p>这盘还没有足够的自动复核记录。</p>')+
       '<small>通常从第 9 手起，定式疑点可提前复核。跳过停着和搜索不足的局面。浅搜索仅供参考，快棋可能漏评。</small>'+
       ['fine','good'].map(k=>{
         const picks=samples.filter(a=>a.grade===k)
@@ -327,7 +338,7 @@ const Baixi=(()=>{
       }).join('')+
       (loss.length?'<h3>值得再摆</h3><p>落子后形势下滑，'+pal()+'应手后差距仍在。点一下，从落子前试下。</p><div class="tideList">'+list(loss,true)+'</div>':'')+
       (top.length?'<h3>前三候选</h3><div class="tideList">'+list(top,false)+'</div>':'')+
-      '<div class="row">'+btn('回棋谱','','close','primary')+'</div>')
+      '<div class="row">'+btn('回棋谱','','close','minor')+'</div>')
   }
   function card(title,body,actions,scene='book'){
     const panel={wind:0,book:50,waves:100}[scene]
@@ -341,7 +352,9 @@ const Baixi=(()=>{
   const seat=label=>canResume()?btn('和'+pal()+'续弈','play','continue','primary'):btn(label,'play','setup','primary')
   function trim(g){
     policy.trim(g)
-    if(active(g)&&Joseki.trim(book(),g))write()
+    if(!active(g))return
+    newEra(g,book(),g.moves.length+1)
+    if(Joseki.trim(book(),g))write()
   }
   function diary(){
     const locked=(name,hint)=>'<div class="tideLocked"><span>'+name+'</span><small>'+hint+'</small></div>'
@@ -357,7 +370,7 @@ const Baixi=(()=>{
       '<div class="tideChapters">'+btn('一　'+story().title+icon('next'),'wave','tide:wind','tile')+
       (page?btn('二　这一手，先别收'+icon('next'),'book','tide:open','tile'):locked('二　这一手，先别收','和'+pal()+'下完一盘围棋，点「留一手」保存后开启。'))+
       (waiting()||book().waves?btn('三　'+story().last+icon('next'),'wave','tide:waves','tile'):locked('三　'+story().last,book().firstEnd?'明天再来翻翻棋册。':'和'+pal()+'下完一盘围棋，次日开启。'))+'</div>'+
-      '<small>只保存在本浏览器。换设备前，请在「我的棋谱」里备份。'+(book().last||book().wind||kept||count||book().since?btn('清空棋册','','tide:forget','link'):'')+'</small>',
+      '<small>只保存在本浏览器。换设备前，请在「我的棋谱」里备份。'+(book().last||book().wind||kept||count||book().since||book().name?btn('清空棋册','','tide:forget','link'):'')+'</small>',
       seat('开局设置'),story().place)
   }
   function action(k){
@@ -370,6 +383,10 @@ const Baixi=(()=>{
     }
     if(screen==='review'&&active(review.record)&&review.record.finished&&review.record.shore){
       if(k==='report')return report(review.record)
+      if(!review.try&&pair(review.record,review.idx)){
+        if(k==='check')return checkMove(review.record,review.idx)
+        if(k==='before'){closeModal();seek(review.idx-1);return vary()}
+      }
       const [op,num]=k.split('-')
       const sample=review.record.shore.probes.find(a=>a.ply===Number(num))
       if(op==='study'&&sample?.loss){

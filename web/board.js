@@ -52,14 +52,14 @@ function surface(n,coords){
   if(slabs.size>3)slabs.delete(slabs.keys().next().value)
   slabs.set(key,image);return image
 }
-function paintGrid(c,n,coords){
+function paintGrid(c,n,coords,hairline=0){
   const p=edge(n),u=unit(n),ink='#462710'
   c.strokeStyle=ink;c.fillStyle=ink
   c.textAlign='center';c.textBaseline='middle'
   c.font='600 '+Math.min(p*.406,27)+'px Arial,sans-serif'
   for(let a=0;a<n;a++){
     const v=p+a*u
-    c.lineWidth=a===0||a===n-1?3.3:n<10?2.4:1.75
+    c.lineWidth=Math.max(hairline,a===0||a===n-1?3.3:n<10?2.4:1.75)
     c.beginPath();c.moveTo(v,p);c.lineTo(v,1000-p);c.moveTo(p,v);c.lineTo(1000-p,v);c.stroke()
     if(coords){
       c.fillStyle='#734421'
@@ -118,7 +118,7 @@ function restoreBoard(canvas){
   if(frame&&canvas.isConnected)boardDraw(canvas,frame.b,frame.d)
 }
 function restoreVisibleBoards(){
-  if(!document.hidden)document.querySelectorAll('.slab canvas').forEach(restoreBoard)
+  if(!document.hidden)document.querySelectorAll('.slab canvas,#memoryBoard').forEach(restoreBoard)
 }
 document.addEventListener('visibilitychange',restoreVisibleBoards)
 window.addEventListener('pageshow',restoreVisibleBoards)
@@ -127,13 +127,19 @@ function boardDraw(canvas,b,d={}){
   if(!boardFrames.has(canvas))canvas.addEventListener('contextrestored',()=>restoreBoard(canvas))
   boardFrames.set(canvas,{b,d})
   const n=Math.sqrt(b.length),r=unit(n)*.474,coords=d.coords??opt.coords
-  const direct=compactBoard.matches||navigator.maxTouchPoints>0
+  const direct=d.sketch||compactBoard.matches||navigator.maxTouchPoints>0
   const c=canvas.getContext('2d',direct?{willReadFrequently:true}:undefined)
   if(!c||c.isContextLost?.())return
-  const w=direct?1000:Math.max(500,Math.min(2000,Math.ceil(canvas.clientWidth*Math.max(devicePixelRatio,1.6))))
+  const w=d.sketch?Math.max(90,Math.round(canvas.clientWidth*devicePixelRatio)):
+    direct?1000:Math.max(500,Math.min(2000,Math.ceil(canvas.clientWidth*Math.max(devicePixelRatio,1.6))))
   if(canvas.width!==w||canvas.height!==w)canvas.width=canvas.height=w
   c.setTransform(w/1000,0,0,w/1000,0,0)
-  if(direct){
+  if(d.sketch){
+    // Render the small bookmark at its displayed resolution. Reducing a
+    // 1000 px board to 100 px can make entire rows of the grid disappear.
+    c.putImageData(woodPixels(c,w),0,0)
+    paintGrid(c,n,false,Math.max(850,610*devicePixelRatio)/w)
+  }else if(direct){
     // Mobile WebViews can discard the pixels of offscreen canvases without
     // changing their dimensions. Rebuild every frame from opaque CPU pixels.
     touchWood??=woodPixels(c,w)
@@ -149,7 +155,8 @@ function boardDraw(canvas,b,d={}){
         let num=d.nums[i]
         c.fillStyle=opposite(k)
         c.font='bold '+r*(num>99?.78:1.05)+'px Arial';c.fillText(num,x,y+1)
-      }else if(i===d.last)circle(c,x,y,r*.41,null,k===1?'#ffcd72':'#d34422',Math.max(3,r*.103))
+      }else if(i===d.last&&d.sketch)circle(c,x,y,r*.57,k===1?'#ffcf68':'#b23013')
+      else if(i===d.last)circle(c,x,y,r*.41,null,k===1?'#ffcd72':'#d34422',Math.max(3,r*.103))
       if(dead){
         c.beginPath();c.moveTo(x-r*.5,y-r*.5);c.lineTo(x+r*.5,y+r*.5);c.moveTo(x-r*.5,y+r*.5);c.lineTo(x+r*.5,y-r*.5);c.strokeStyle='#af2818';c.lineWidth=r*.15;c.stroke()
       }

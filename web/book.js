@@ -74,7 +74,10 @@ function seek(k){
   invalidate();msg='';review.try=false
   review.idx=Math.max(0,Math.min(review.record.moves.length,k))
   review.g=inflate(review.record,review.idx)
-  if(review.idx<review.record.moves.length){review.g.scoreDone=false;review.g.dead=[]}
+  if(review.idx<review.record.moves.length){
+    review.g.scoreDone=false;review.g.dead=[]
+    if(review.g.status==='count')review.g.status='play'
+  }
   showReplay()
 }
 function showReplay(){

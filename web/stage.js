@@ -31,7 +31,25 @@ const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('onemove.v1.'+k))?
 let saved=true
 function store(k,v){try{localStorage.setItem('onemove.v1.'+k,JSON.stringify(v));return true}catch{if(saved)toast('浏览器限制存储。请导出棋谱留存。');saved=false;return false}}
 let opt={voice:96,bgm:30,fx:70,mute:false,quiet:false,quickBaixi:false,coords:true,num:false,confirm:false,drift:true,scene:'park',who:'snow',natural:true,style:true,...read('setting',{})}
-let progress=read('progress',{}),slot=read('active',null)
+let progress=read('progress',{}),slot=read('active',null),slotDirty=false
+function clearSlot(id){
+  if(read('active')?.id===id)store('active',null)
+}
+function withoutSlot(rows){
+  if(slot&&rows.some(r=>r.id===slot.id&&r.finished)){
+    clearSlot(slot.id);slot=null;slotDirty=false
+  }
+  return rows.filter(c=>c.id!==slot?.id)
+}
+window.addEventListener('storage',e=>{
+  if(e.key!=='onemove.v1.active'||slotDirty)return
+  const current=read('active',null)
+  if((screen==='game'||screen==='review'&&review?.from==='current')&&game&&!game.finished&&!game.pid)
+    return forkIfStale(current)
+  const before=slot
+  slot=current
+  if(screen==='cover'&&!sheet.open&&(before?.id!==slot?.id||!before?.moves.length!==!slot?.moves.length))cover(true)
+})
 let screen='cover',msgTimer,activeVoice=0,spoken='hello',lastSpeak=0,roamTimer,lastTap=Date.now()
 const music=new Audio,voice=new Audio
 let musicKey='',awakened=false,shot=0,utterances={},talk=$('#talk'),portrait=$('#portrait')
@@ -128,6 +146,7 @@ function releaseNotes(){
     '<h3>一起下过的棋</h3><p>翻开棋伴的棋册，在「同行录」重看初遇、半目之差和你留下的每一手。棋伴也会记住有据可查的开局习惯。你可以在收藏旁写下当时的想法。</p>'+
     '<p>「我的棋谱」不再只留 64 盘。新旧对局按站点保存在本机。换设备前请先备份，早已被旧版清掉的棋谱无法找回。</p>'+
     '<h3>摆给你看</h3><p>复盘点「棋形」，逐手看征子、引征、倒扑和接不归。黄莺扑蝶、两扳长一气只认部分手顺。想先试试？去「我的棋谱」打开棋形小课。终局时可以逐串核对死活，再确认结果。</p>'+
+    '<p>单人围棋结束后，拖到你下过、棋伴也应过的一手。和白汐下棋时，点「白汐复盘」里的「复核」，再换一手试试。双星和大肥鱼也可以一起看。</p>'+
     '<h3>听听白汐</h3><p>重新录制了 106 句基础对白。现在白汐的 205 句普通话配音都使用千问龙安灵心。</p>'+
     '<h3>角上见</h3><p>三位棋伴学会了 40 条局部变化，补录了 99 句定式对白。19 路对弈时，她们偶尔会聊聊你爱下的定式，或者发现你换了招。各自的棋册里可以看看她们记住了什么。</p>'+
     '<p>人类棋风下，只有所选段位很少这样走、没对上已知变化，且常规引擎复核后仍明显吃亏，才会对定式提出疑问。</p>'+
@@ -147,7 +166,6 @@ function releaseNotes(){
 }
 function cover(silent=false){
   invalidate();stopCoda();screenTo('cover');landscape(opt.scene)
-  slot=read('active',slot)
   if(rankURL)scheduleWarmup()
   const res=slot?.moves?.length
   view.innerHTML='<section class="cover"><div class="tit"><img src="'+art.logo+'" alt="留一手"><span class="seal">白<br>汐</span></div>'+

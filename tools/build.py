@@ -86,11 +86,18 @@ def build(dst,online=False,human_model=None,*,human_assets=None):
     else:
         core=read(root/'rules/fullgo.js')
         mode='const online=false, rankURL=null;'
+    def source(name):
+        code=read(web/(name+'.js'))
+        # Keep line numbers, comments and multiline strings intact. Avoid a
+        # separate JS toolchain in the Windows installer and the cloud build.
+        if online and '`' not in code and '\\\n' not in code:
+            code=re.sub(r'^ +','',code,flags=re.M)
+        return code
     page=read(web/'stage.html').replace('/*STYLE*/','\n'.join(read(web/(n+'.css')) for n in css))
     page=page.replace('<!--BUNDLE-->',script(read(root/'rules/baygo.js'),'short')+
         script(core,'full')+
         script(mode+'const art='+js(assets)+';\nconst voices='+js(voices)+';','local')+
-        script('\n'.join(read(web/(n+'.js')) for n in scripts),'game'))
+        script('\n'.join(map(source,scripts)),'game'))
     # Keep the browser artifact identical on Windows and Linux.
     dst.write_text(page,encoding='utf8',newline='\n')
     print(dst.name,len(page),'characters,',len(voices),'companions,',sum(map(len,voices.values())),'clips')

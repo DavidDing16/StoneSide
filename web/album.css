@@ -18,7 +18,7 @@ dialog.folio{width:min(545px,94vw)}
 .folio .tile{line-height:1.55}
 .folioRow{margin:0;padding:13px 3px;background:none;border:solid var(--line);border-width:0 0 1px;border-radius:0}
 .folioRow:hover,.folioRow:focus-visible{background:#317d7c33}
-.folioRow span,.folioSketch>div{min-width:0;overflow-wrap:anywhere}
+.folioRow span,.folioSketch>span{min-width:0;overflow-wrap:anywhere}
 .folioRow b{font-size:16px}
 .folioRow small{letter-spacing:0}
 .folioRow svg{width:16px}
@@ -34,15 +34,15 @@ dialog.folio{width:min(545px,94vw)}
 .paperMark{border-bottom:1px solid var(--line)}
 .paperMark .folioRow{border:0;flex:1;min-width:0}
 .paperMark .link{flex-shrink:0;min-height:44px}
-.folioSketch{display:flex;align-items:center;gap:18px;background:#f7e3bd;color:#493018;border-radius:7px;padding:13px;cursor:pointer}
+.folioSketch{display:flex;align-items:center;gap:18px;background:#f7e3bd;color:#493018;border-radius:7px;padding:13px;cursor:pointer;text-align:left;width:100%}
 .folioSketch small{color:#765132}
-.folioSketch p{font:600 17px/1.6 var(--serif);white-space:pre-wrap;margin:3px 0}
-.folioSketch canvas{width:40%;height:auto;aspect-ratio:1;border-radius:3px;box-shadow:0 2px 5px #45270066}
+.folioSketch strong{display:block;font:600 17px/1.6 var(--serif);white-space:pre-wrap;margin:3px 0}
+.folioSketch canvas{flex:none;width:40%;height:auto;aspect-ratio:1;border-radius:3px;box-shadow:0 2px 5px #45270066}
 @media(max-width:460px){
  .folio .folioBar .minor,.tideCard .row:has([data-act^="album:note"]) button{font-size:14px;padding-inline:4px;letter-spacing:0}
  .folioRow b{font-size:15px}
  .folioSketch{gap:12px}
- .folioSketch p{font-size:15px}
+ .folioSketch strong{font-size:15px}
  .folioTabs{gap:2px}
  .folioTabs button{font-size:16px}
 }
@@ -76,12 +76,46 @@ dialog.folio{width:min(545px,94vw)}
  .lineBar{min-height:30px}
 }
 /* Keep the row of actions in reach on narrow portrait screens. */
+.replayNote .personalReview{display:flex;justify-content:space-evenly;align-items:center;gap:4px}
+.personalReview .link{white-space:nowrap;padding:4px 2px;gap:4px}
+body[data-screen=review] .playArea{grid-template-columns:minmax(0,1fr)}
+@media(min-aspect-ratio:1.0001){
+ body[data-screen=review]{--person:22.5vw}
+ .replayNote{container-type:inline-size}
+ .replayNote .analysis{min-height:27px}
+}
+@container (max-width:450px){
+ .replayNote .rTools .link{padding:3px 2px}
+ .replayNote .rTools .link svg{display:none}
+}
+@container (max-width:315px){
+ .replayNote .rTools .tool{display:none}
+}
+@media(max-width:1140px),(max-height:580px){
+ .personalReview .link{font-size:14px;min-height:27px;padding:2px}
+ .personalReview .link span{display:none}
+}
+@media(max-width:475px),(max-height:510px){
+ .personalReview .link svg{display:none}
+ .personalReview .link{font-size:13px}
+}
 .lineBar .link{flex:none;white-space:nowrap}
 .lineBar{gap:4px}
 @media(max-width:475px) and (orientation:portrait){
  .replayNote .rTools{display:grid;grid-template-columns:repeat(3,1fr);gap:1px 4px;margin:0}
  .replayNote .rTools .link{min-height:28px}
  .replayNote .rTools .tool{display:none}
+}
+@media(max-width:475px) and (max-height:750px),(max-height:400px) and (max-width:745px){
+ .replayNote{padding:2px 6px;gap:1px}
+ .replayNote .rTools .link{min-height:24px;padding:1px}
+ .replayNote .rTools .tool{display:none}
+ .replayNote .personalReview{min-height:27px}
+}
+@media(max-height:380px) and (orientation:landscape){
+ body[data-screen=review] #actions .action{min-height:34px}
+ body[data-screen=review] #status{font-size:13px}
+ body[data-screen=review] #seek{margin-inline:5px}
 }
 @media(max-width:375px) and (orientation:portrait){
  .readPanel #sheetBody{padding:0 12px 10px}

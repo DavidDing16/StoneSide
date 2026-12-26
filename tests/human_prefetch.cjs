@@ -85,7 +85,9 @@ async function check(mode){
   assert.equal(events.filter(x=>x==='ready').length,1)
   console.log(mode,{files:requests.length,preload:Math.round(t1-t),wait:Math.round(t2-t1),reply:reply.move})
 }
-const deadline=setTimeout(()=>{throw Error('Timeout')},45000)
+// Five cold workers in sequence, including a deliberately slow response.
+// This is a hang guard, not a performance target on shared cloud runners.
+const deadline=setTimeout(()=>{throw Error('Timeout')},120000)
 ;(async()=>{
   for(const mode of ['early','staged','cache','save','slow'])await check(mode)
 })().finally(()=>clearTimeout(deadline))

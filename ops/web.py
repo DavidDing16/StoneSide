@@ -47,6 +47,7 @@ if __name__ == "__main__":
         # Temporary kernel include paths make the two 423 MiB objects unique per build.
         os.environ["ZIG_GLOBAL_CACHE_DIR"] = str(Path(tmp) / "zig")
         build(site / "index.html", online=True, human_model=model)
+        assert (site / "index.html").stat().st_size < 500000, "Web entry point exceeds release budget"
         shutil.copyfile(base, site / "g170b10.dat")
         shutil.copyfile(exe, site / helper)
         shutil.copyfile(root / "LICENSE", site / "LICENSE.txt")

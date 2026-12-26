@@ -94,7 +94,12 @@ const Keepsake=(()=>{
     // An empty v0.5 journal can be the result of an explicit erasure.
     const remembered=book.rounds||book.firstEnd||book.since||book.last||book.era
     const list=remembered?cards.filter(c=>c.who===who&&c.memory&&(c.era||'')===(book.era||'')):[]
-    const dates=[book.since,book.firstEnd,...list.filter(c=>!c.branch&&c.memory.first===c.color).map(c=>c.day)]
+    // Completion order can differ from the day of the first move after a
+    // long pause. On the same day, prefer the first game finished.
+    const first=list.reduceRight((a,c)=>!a||c.day&&(!a.day||c.day<a.day)?c:a,null)
+    // A resumed board may predate a fresh journal. Only legacy books need
+    // to infer an earlier meeting from the creation date of the board.
+    const dates=[book.since,book.firstEnd,...(book.era?[]:list.filter(c=>!c.branch&&c.memory.first===c.color).map(c=>c.day))]
       .filter(d=>validDay(d)&&d<=today).sort()
     const since=dates[0],days=since?Math.round((Date.parse(today)-Date.parse(since))/86400000)+1:0
     const rounds=Math.max(list.length,Number(book.rounds)||0)
@@ -110,13 +115,13 @@ const Keepsake=(()=>{
     const samples=list.filter(c=>c.memory.sampled).slice(0,10)
     const loss=samples.filter(c=>c.memory.loss),cuts=samples.filter(c=>c.memory.cut)
     const count=key=>samples.reduce((sum,c)=>sum+c.memory[key],0)
-    return {list,since,days,rounds,games,favorite,fights,contacts,loss,cuts,samples,
+    return {list,first,since,days,rounds,games,favorite,fights,contacts,loss,cuts,samples,
       checked:count('sampled'),losses:count('losses'),half:list.filter(c=>c.memory.margin===.5)}
   }
   // Written notes are separate from the 205 recorded lines. Refer only to
   // an actual move or a self-selected keepsake. Never infer the player's mood.
   function letter(F,role,s,b){
-    const first=s.list.at(-1),last=s.list[0],p=b.page
+    const first=s.first,last=s.list[0],p=b.page
     const choose=(snow,gem,deep)=>({snow,gem,deep})[role]
     if(p){
       const move='第 '+p.moves.length+' 手，'+F.coord(p.n,p.moves.at(-1))

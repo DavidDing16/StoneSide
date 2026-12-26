@@ -15,7 +15,7 @@ const code=script.slice(script.indexOf('let opt={'),script.indexOf('function fx(
   script.slice(script.indexOf('function album()'),script.indexOf('function keyboard()'))
 for(const settings of [{},{bgm:0},{bgm:40},{mute:true}]){
   const ctx={art,read:(k,d)=>k==='setting'?settings:d,$:()=>null,btn:()=>'',icon:()=>'',modal:(title,body)=>ctx.body=body,
-    Audio:class{paused=true;play(){this.paused=false;return Promise.resolve()}}}
+    window:{addEventListener(){}},Audio:class{paused=true;play(){this.paused=false;return Promise.resolve()}}}
   const session=vm.runInNewContext(code+"\nawakened=true;tune('qin');({music,voice,opt,tune,album})",ctx)
   const {music,voice,opt,tune,album}=session
   assert.equal(music.volume,settings.mute?0:(settings.bgm??30)/100)

@@ -62,7 +62,7 @@ const Album=(()=>{
     return recordLink(c,i,title,[c.day||c.date,point||'第 '+i+' 手',c.result].filter(Boolean).join('　'))
   }
   function journey(s,b){
-    const name=people[role][0],first=s.list.at(-1)
+    const name=people[role][0],first=s.first
     const dates=s.since?'从 '+s.since+' 算起':'等你亲手落下第一颗子'
     const info=s.days?'相识第 <strong>'+s.days+'</strong> 天':'相识的日子'
     const count='一起下完 <strong>'+s.rounds+'</strong> 盘'
@@ -123,7 +123,7 @@ const Album=(()=>{
       return '<div class="paperMark">'+recordLink(m,m.ply,j&&m.note?m.note:title,[m.date,j&&m.note?title:m.n+' 路'].join('　'),m)+
         button('留言','book','note:'+k,'link','aria-label="编辑第 '+m.ply+' 手的留言"')+'</div>'
     })
-    return '<div class="folioSketch"><canvas id="memoryBoard" aria-label="这一页的棋盘"></canvas><div><small>夹在这一页</small><p id="memoryCaption"></p></div></div>'+rows.join('')+pager(marks.length,6)
+    return button('<canvas id="memoryBoard" aria-label="打开这手棋"></canvas><span><small>夹在这一页</small><strong id="memoryCaption"></strong></span>','','visit:0','folioSketch')+rows.join('')+pager(marks.length,6)
   }
   async function loadMark(m,b){
     const r=await Shelf.get(m.id)
@@ -137,9 +137,8 @@ const Album=(()=>{
     if(!canvas.isConnected)return
     if(!r){canvas.parentElement.remove();return}
     const g=inflate(r,m.ply)
-    boardDraw(canvas,boardNow(g),{last:m.point,coords:false})
+    boardDraw(canvas,boardNow(g),{last:m.point,sketch:true})
     $('#memoryCaption').textContent=m.note?'「'+m.note+'」':place(r,m.ply)
-    canvas.parentElement.onclick=()=>visit(0)
   }
   function draw(){
     if(tab==='records')return records()
@@ -160,7 +159,7 @@ const Album=(()=>{
     modal('翻开棋谱','<p id="shelfLoading">正在整理这台设备上的记录…</p>')
     const rows=await Shelf.all()
     if(seq!==ticket||!sheet.open||!$('#shelfLoading'))return
-    cards=rows.filter(c=>c.id!==slot?.id)
+    cards=withoutSlot(rows)
     draw()
   }
   async function visit(j){
@@ -193,7 +192,9 @@ const Album=(()=>{
     if(!m||$('#folioNote')?.dataset.key!==m.id+':'+m.ply)return toast('收藏已变化，请重新打开。')
     if(op==='write'){
       kept[j]={...m,note:$('#folioNote').value.trim().slice(0,120)}
-      if(Baixi.replace(who,{...b,kept}))afterEdit()
+      // A v0.5 bookmark may be the last surviving copy of its game.
+      const legacy=b.kept?b.legacy:b.page
+      if(Baixi.replace(who,{...b,kept,legacy}))afterEdit()
     }else if(op==='remove'){
       const warning='<p>只移除这一手和留言，原棋谱仍保留。若它是旧版仅存的片段，该片段也会移除。</p>'
       modal('移出这手棋？',warning+'<span hidden id="folioNote"></span><div class="row">'+button('取消','','note:'+j)+button('确认移出','','drop:'+j,'primary')+'</div>')

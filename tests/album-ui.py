@@ -190,6 +190,11 @@ def source(browser,url,errors):
     click(p,'close')
     click(p,'tide:diary');click(p,'album:story')
     p.wait_for_selector('.folioCover')
+    # This single move is the only remaining v0.5 copy. Editing its note
+    # before keeping a newer game must preserve the fragment.
+    click(p,'album:kept');click(p,'album:note:0')
+    p.fill('#folioNote','老棋谱的第一手');click(p,'album:write:0')
+    click(p,'album:story')
     body=p.locator('#sheetBody').inner_text()
     for text in ('241 盘','半目','追到了底','10 盘你先下了小目','旧棋册'):
         assert text in body,(text,body)
@@ -235,6 +240,9 @@ def source(browser,url,errors):
     backup=json.loads(data)
     assert len(backup['games'])==244 and backup['active']['id']=='active'
     assert backup['books']['snow']['kept'][1]['note']==note
+    assert backup['books']['snow']['kept'][2]['note']=='老棋谱的第一手'
+    assert backup['books']['snow']['legacy']['id']=='evicted'
+    assert backup['books']['snow']['legacy']['moves']==[60]
     assert 'setting' not in backup and 'h' not in backup['games'][0]
     click(p,'tide:diary');click(p,'album:story');p.wait_for_selector('.folioCover');click(p,'album:kept')
     click(p,'album:note:0');click(p,'album:remove:0');click(p,'album:drop:0')
@@ -273,6 +281,8 @@ def restore(browser,url,errors,backup):
     click(p,'leaveReview');p.wait_for_selector('.paperMark');click(p,'close')
     p.evaluate("Baixi.book().name='新落款';Baixi.replace('snow',Baixi.book())")
     load(backup)
+    p.get_by_role('heading',name='确认恢复').wait_for()
+    assert '跳过白汐' in p.inner_text('#sheetBody')
     click(p,'luggage:apply');p.get_by_text('恢复完成',exact=True).wait_for()
     assert p.evaluate("Shelf.all().then(c=>c.length===244&&slot.id==='active'&&Baixi.book().name==='新落款')")
     click(p,'close');click(p,'records')
@@ -287,6 +297,167 @@ def restore(browser,url,errors,backup):
     click(p,'album:visit:0');click(p,'resumeRecord')
     assert p.evaluate("game.id==='active'&&game.moves.length===2&&comp()==='gem'")
     p.close()
+
+
+def merge(browser,url,errors,backup):
+    p=page_of(browser,url,1366,900,errors)
+    data=json.loads(backup)
+    one=next(r for r in data['games'] if r['id']=='ladder')
+    # A local unfinished copy is shorter than both incoming bookmarks.
+    # A different companion already has an unrelated journal with no era.
+    p.evaluate("""async r=>{
+      await remember({...r,moves:r.moves.slice(0,2),finished:false,status:'play',shore:undefined})
+      Baixi.replace('gem',{rounds:4,firstEnd:'2026-01-01',name:'本机'})
+    }""",one)
+    data['active']=None
+    data['games']=[one,dict(one,id='other-gem',who='gem',josekiRows=[dict(ply=1,group='response')])]
+    click(p,'records');click(p,'album:travel')
+    p.set_input_files('#albumFile',dict(name='mix.json',mimeType='application/json',buffer=json.dumps(data).encode()))
+    p.get_by_role('heading',name='确认恢复').wait_for()
+    assert '跳过白汐、双星' in p.inner_text('#sheetBody')
+    click(p,'luggage:apply');p.get_by_text('恢复完成',exact=True).wait_for()
+    assert p.evaluate("""async()=>{
+      const b=Baixi.book('gem'),s=Keepsake.story(await Shelf.all(),'gem',b)
+      const r=await Shelf.get('other-gem')
+      return !Baixi.marks(Baixi.book('snow')).length&&b.name==='本机'&&s.rounds===4&&
+        !s.list.length&&r.era.startsWith('archive-')&&!r.josekiRows
+    }""")
+    p.locator('#sheet [data-act="records"]').click()
+    again=json.loads(download(p))
+    assert len(again['games'])==2 and again['books']['gem']['name']=='本机'
+    # A legacy empty book may be an explicit reset. Do not reclaim its
+    # 64 existing records when an unrelated old book has no era either.
+    p.evaluate(OLD);p.evaluate("store('baixi03',{})");reload(p)
+    data['books']=dict(snow=dict(name='迁移人',firstEnd='2025-07-15',rounds=1),gem={},deep={})
+    data['games']=[dict(one,id='only',date='2025/07/15 10:00')]
+    click(p,'records');click(p,'album:travel')
+    p.set_input_files('#albumFile',dict(name='old.json',mimeType='application/json',buffer=json.dumps(data).encode()))
+    click(p,'luggage:apply');p.get_by_text('恢复完成',exact=True).wait_for()
+    reload(p)
+    assert p.evaluate("""async()=>{
+      const b=Baixi.book(),s=Keepsake.story(await Shelf.all(),'snow',b)
+      return b.era.startsWith('restore-')&&s.since==='2025-07-15'&&s.rounds===1&&
+        s.list.length===1&&s.list[0].id==='only'&&read('games').length===64
+    }""")
+    # Undoing the entire imported opening makes the next move truly the first.
+    assert p.evaluate("""async()=>{
+      goReplay(readSgf('(;SZ[19];B[dd];W[pp])'),'album',true);pickUp()
+      $('#branchOpponent').value='gem';$('#nextLevel').value='1';takeOver(1)
+      if(game.branch!==2)return false
+      undo()
+      if(game.moves.length||game.branch)return false
+      apply(game,60);Baixi.move(game);dispatch('resign')
+      return (await Shelf.all()).find(c=>c.id===game.id).memory.opening==='星位'
+    }""")
+    p.close()
+
+
+def quota(browser,url,errors):
+    # The normal storage limit is reached while playing, with IndexedDB available.
+    p=page_of(browser,url,1366,900,errors)
+    start="""()=>{
+      const g=newGame({id:'space',n:9,mode:'go',color:1,two:true,level:'1'})
+      for(const m of [20,60])apply(g,m)
+      enter(g,'start2')
+    }"""
+    p.evaluate(start)
+    assert p.evaluate("""async()=>{
+      let size=0
+      for(let n=8*1024*1024;n>=1;n=Math.floor(n/2))try{
+        localStorage.setItem('test-cap','x'.repeat(size+n));size+=n
+      }catch{}
+      tryPoint(21);tryPoint(61);home()
+      await Shelf.ready()
+      return !saved&&slot.moves.length===4&&(await Shelf.get('space')).moves.length===4
+    }""")
+    click(p,'records')
+    assert json.loads(download(p))['active']['moves']==[20,60,21,61]
+    reload(p)
+    assert p.evaluate("async()=> (await Shelf.get('space')).moves.length===4 && (!slot||slot.moves.length===4)")
+    p.close()
+    # If both writes fail during the finish, keep the last durable position.
+    p=page_of(browser,url,1366,900,errors)
+    p.evaluate(start)
+    assert p.evaluate("""async()=>{
+      const set=Storage.prototype.setItem,tx=IDBDatabase.prototype.transaction
+      Storage.prototype.setItem=function(k,v){
+        if(k.includes('archive.pending.'))throw new DOMException('full','QuotaExceededError')
+        return set.call(this,k,v)
+      }
+      IDBDatabase.prototype.transaction=function(...a){
+        if(a.includes('readwrite'))throw new DOMException('full','QuotaExceededError')
+        return tx.apply(this,a)
+      }
+      dispatch('resign');await Shelf.ready()
+      return Shelf.warn().includes('暂存')&&read('active').moves.length===2
+    }""")
+    click(p,'home');click(p,'records')
+    assert json.loads(download(p))['games'][0]['finished']
+    reload(p)
+    assert p.evaluate("slot?.moves.join()==='20,60'")
+    p.close()
+
+
+def shared(browser,url,errors):
+    ctx=browser.new_context(accept_downloads=True)
+    def tab():
+        p=ctx.new_page()
+        p.on('pageerror',lambda e:errors.append(str(e)))
+        p.goto(url)
+        p.evaluate("stopWarmup();opt.mute=true;opt.motion=false;opt.quiet=true;Shelf.ready()")
+        return p
+    a=tab()
+    a.evaluate("""()=>{
+      const g=newGame({id:'shared',n:9,mode:'go',who:'snow',color:1,level:'1',two:false})
+      enter(g,'startB')
+      apply(g,40);Baixi.move(g);apply(g,10);Baixi.move(g,true);saveSlot()
+    }""")
+    second=tab()
+    second.evaluate("resume(slot)")
+    waiting=tab()
+    a.evaluate("dispatch('resign');Shelf.ready()")
+    waiting.wait_for_function('!slot')
+    click(waiting,'records')
+    snap=json.loads(download(waiting))
+    assert not snap['active'] and snap['games'][0]['moves']==[40,10] and snap['games'][0]['finished']
+    second.wait_for_function("Baixi.book().rounds===1 && game.id!=='shared'")
+    assert second.evaluate("""async()=>{
+      apply(game,33);Baixi.move(game);dispatch('resign');await Shelf.ready()
+      const all=await Shelf.all(),old=await Shelf.get('shared'),branch=await Shelf.get(game.id)
+      return all.length===2&&old.finished&&old.moves.length===2&&branch.finished&&branch.moves.length===3&&
+        branch.memoryFrom===3&&Baixi.book().rounds===2&&all.find(c=>c.id===game.id).memory.first===3
+    }""")
+    # Ending one game must not hide a different tab's active game from export.
+    a.evaluate("""()=>{
+      enter(newGame({id:'third',n:9,mode:'go',color:1,two:true,level:'1'}),'start2')
+      tryPoint(40)
+    }""")
+    waiting.wait_for_function("slot?.id==='third'&&slot.moves.length===1")
+    waiting.evaluate("startCfg={n:9,mode:'go',color:1,two:true,level:'1'};begin();tryPoint(30)")
+    assert a.evaluate("""async()=>{
+      dispatch('resign');await Shelf.ready();home()
+      return slot?.moves.join()==='30'&&read('active').id===slot.id&&(await Shelf.get('third')).finished
+    }""")
+    # A late undo in the old tab must not subtract joseki from a reset journal.
+    start="""choice=>{
+      startCfg={mode:'go',n:19,color:1,level:'1',two:false};begin()
+      for(const i of [288,309,choice,72]){
+        if(!apply(game,i).ok)throw Error('illegal')
+        Baixi.move(game,game.moves.length%2===0)
+        saveSlot()
+      }
+    }"""
+    a.evaluate(start,311)
+    b=tab()
+    b.evaluate("Baixi.action('clear');closeModal()")
+    b.evaluate(start,312)
+    a.wait_for_function("Baixi.book('snow').joseki?.totals?.TwoLow===1")
+    assert a.evaluate("""()=>{
+      dispatch('undo')
+      const totals=Baixi.book().joseki.totals
+      return totals.TwoLow===1&&!totals.OneLow
+    }""")
+    ctx.close()
 
 
 def fallback(browser,url,errors):
@@ -307,6 +478,55 @@ def fallback(browser,url,errors):
     click(p,'records')
     assert '暂存' in p.locator('[role="alert"]').inner_text()
     assert len(json.loads(download(p))['games'])==71
+    p.close()
+
+
+def recheck(browser,url,errors):
+    p=page_of(browser,url,320,568,errors)
+    p.evaluate(OLD)
+    p.evaluate("""()=>{
+      const g=read('games')[0]
+      store('active',{...g,id:'evictedActive',finished:false,status:'play'})
+      store('baixi03',{})
+    }""")
+    reload(p)
+    assert p.evaluate("""async()=>{
+      resume(slot);dispatch('resign');await Shelf.ready()
+      const s=Keepsake.story(await Shelf.all(),'snow',Baixi.book())
+      return !s.rounds&&!s.list.length&&!s.days
+    }""")
+    p.evaluate("""async()=>{
+      goReplay(await Shelf.get('old0'),'album',true);seek(9)
+      window.jobs=[]
+      work=async(k,d)=>{
+        jobs.push(d.h.length-1)
+        return {backend:'katago',visits:55,blackLead:d.h.length-10,choices:[{move:3,visits:27}]}
+      }
+    }""")
+    for w,h in [(320,568),(568,320),(390,844),(1024,740),(1366,900)]:
+        p.set_viewport_size(dict(width=w,height=h))
+        p.wait_for_function("""()=>{
+          const bounds=$('.personalReview').getBoundingClientRect()
+          return ['tide:save','tide:report'].every(k=>{
+            const box=$('[data-act="'+k+'"]').getBoundingClientRect()
+            return box.height>=24&&box.y>=bounds.y-1&&box.bottom<=bounds.bottom+1
+          })&&$('#actions').getBoundingClientRect().bottom<=innerHeight
+        }""",timeout=3500)
+    click(p,'tide:report');click(p,'tide:check')
+    assert p.locator('.metrics strong').all_text_contents()==['-1.0','0.0','1.0']
+    assert p.evaluate("jobs.join()==='8,9,10'&&!review.record.shore.probes.length&&!Baixi.book().rounds")
+    click(p,'tide:before')
+    assert p.evaluate('review.try&&review.idx===8&&review.g.moves.length===8')
+    click(p,'original')
+    assert not p.locator('[data-act="tide:report"]').count()
+    p.evaluate("""()=>{
+      const r=review.record
+      goReplay({...r,status:'count',finished:false},'album',true)
+      seek(1)
+    }""")
+    assert p.evaluate("review.g.status==='play'&&!review.g.dead.length")
+    click(p,'end')
+    assert p.evaluate("review.g.status==='count'")
     p.close()
 
 
@@ -348,7 +568,11 @@ if __name__=='__main__':
         b=pw.chromium.launch(executable_path=os.environ.get('STONESIDE_BROWSER'))
         data=source(b,url,errors)
         restore(b,url,errors,data)
+        merge(b,url,errors,data)
+        quota(b,url,errors)
+        shared(b,url,errors)
         fallback(b,url,errors)
+        recheck(b,url,errors)
         lessons(b,url,errors)
         b.close();server.shutdown()
         assert not errors,errors

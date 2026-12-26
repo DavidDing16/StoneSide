@@ -61,6 +61,26 @@ def check(browser, source, mobile):
         assert page.evaluate("sample(231)[3]") == 0
         page.evaluate("board.dispatchEvent(new Event('contextrestored'))")
         assert page.evaluate("sample(231)[0]") < 70 and page.evaluate("sample(231)[3]") == 255
+    # A bookmark is only about 120 CSS pixels wide. A scaled copy of the full
+    # board can lose all the horizontal grid lines, depending on the viewport.
+    assert page.evaluate("""()=>{
+      const c=create('canvas')
+      c.id='memoryBoard';c.style.width='121px';document.body.append(c)
+      boardDraw(c,Array(361).fill(0),{sketch:true})
+      const w=c.width,ctx=c.getContext('2d')
+      const test=(x,y)=>ctx.getImageData(x,y,1,1).data[0]<195
+      function grid(){
+        const mid=Math.floor((edge(19)+unit(19)*.5)*w/1000)
+        for(let i=0;i<19;i++){
+          const l=Math.floor(at(19,i)[0]*w/1000)
+          if(![l-1,l,l+1].some(v=>test(v,mid))||![l-1,l,l+1].some(v=>test(mid,v)))return false
+        }
+        return ctx.getImageData(0,0,1,1).data[3]===255
+      }
+      if(w!==Math.round(121*devicePixelRatio)||!grid())return false
+      c.width=w;window.dispatchEvent(new Event('pageshow'))
+      return grid()
+    }""")
     assert not errors, errors
     page.close()
 

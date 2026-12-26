@@ -125,6 +125,10 @@ const Travel=(()=>{
     }
     return out
   }
+  function matches(r,m,role){
+    return r&&r.who===role&&r.mode==='go'&&!r.imported&&!r.two&&r.n===m.n&&
+      m.ply%2===r.color%2&&r.moves[m.ply-1]===m.point
+  }
   async function validate(F,B,data,tick){
     check(obj(data).format===format,'请选择「留一手」导出的棋册备份文件。')
     const games=[],ids=new Map()
@@ -144,12 +148,11 @@ const Travel=(()=>{
       const b=books[role]=journal(F,B,obj(data.books)[role],role)
       for(const m of b.kept||[]){
         const r=ids.get(m.id)||[b.page,b.legacy].find(p=>p?.id===m.id&&p.moves.length===m.ply)
-        check(r&&r.who===role&&r.mode==='go'&&!r.imported&&!r.two&&r.n===m.n&&
-          m.ply%2===r.color%2&&r.moves[m.ply-1]===m.point,'有收藏无法对应到棋谱，已取消导入。')
+        check(matches(r,m,role),'有收藏无法对应到棋谱，已取消导入。')
       }
     }
     return {format,games,active,books}
   }
-  return {format,roles,validate}
+  return {format,roles,validate,matches}
 })()
 if(typeof module!=='undefined')module.exports=Travel

@@ -134,9 +134,10 @@ const whoTurn=g=>g.moves.length%2?2:1
 const colorName=c=>c===1?'黑':'白'
 const boardNow=g=>g.h.at(-1)
 const puzzleById=id=>B.story.concat(B.daily).find(p=>p.id===id)
+const gameId=()=>Date.now().toString(36)+'-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(36)
 function newGame(cfg){
   const p=puzzleById(cfg.pid),n=p?.n||(cfg.mode==='quick'?9:+cfg.n)
-  const g={id:Date.now().toString(36)+'-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(36),date:new Date().toLocaleString('zh-CN',{hour12:false}),who:comp(),...cfg,n,
+  const g={id:gameId(),date:new Date().toLocaleString('zh-CN',{hour12:false}),who:comp(),...cfg,n,
     moves:[],h:[p?p.board.slice():F.empty(n)],loss:[],status:'play',finished:false,dead:[]}
   return g
 }
@@ -157,12 +158,29 @@ function inflate(obj,count=obj.moves.length){
   for(let i of obj.moves.slice(0,count))if(!apply(g,i).ok)throw Error('棋谱中有不合法的落子')
   return Object.assign(g,{finished:obj.finished,status:obj.status,dead:obj.dead||[]})
 }
+// Another tab has advanced or ended this very game. Keep both continuations,
+// but never count the shared opening twice in the companion's journal.
+function forkIfStale(current){
+  if(slotDirty||slot?.id!==game.id||current&&(current.id!==game.id||
+    current.moves.join()===slot.moves.join()&&current.status===slot.status))return
+  game.id=gameId()
+  game.branch=slot.moves.length
+  game.memoryFrom=game.branch+1
+  delete game.josekiRows
+  slot=pack(game);slotDirty=true
+  toast('另一窗口已更改这盘棋，接下来的变化将另存。')
+}
 function saveSlot(){
   if(!game||game.pid||game.finished||screen!=='game')return
-  slot=pack(game);store('active',slot)
+  const current=read('active',null)
+  forkIfStale(current)
+  if(current?.moves.length&&current.id!==game.id&&current.id!==slot?.id)remember(current)
+  const r=slot=pack(game)
+  slotDirty=!store('active',r)
+  if(slotDirty)remember(r,()=>{if(slot===r)clearSlot(r.id)})
 }
-function remember(obj){
-  if(!obj.pid)return Shelf.put(obj)
+function remember(obj,durable){
+  if(!obj.pid)return Shelf.put(obj,durable)
 }
 function begin(again=false){
   if(slot?.moves.length)remember(slot)
@@ -414,6 +432,7 @@ function undo(){
   take()
   if(!g.two&&whoTurn(g)!==g.color&&g.moves.length)take()
   if(g.countFrom)g.countFrom=Math.min(g.countFrom,g.moves.length)
+  if(g.branch)g.branch=Math.min(g.branch,g.moves.length)
   if(g.memoryFrom)g.memoryFrom=Math.min(g.memoryFrom,g.moves.length+1)
   Baixi.trim(g)
   g.status='play';delete g.pulse;delete g.lastCue;delete g.warnedGroups
@@ -454,15 +473,17 @@ async function startCount(){
 }
 function finish(winner,desc,suffix='胜',voiceKey='',margin=null){
   const g=game;invalidate()
+  const current=read('active',null)
+  if(!g.pid)forkIfStale(current)
   if(online)countPlayTime()
   g.failed=false;g.finished=true;g.status='done';g.winner=winner;g.desc=desc
   g.result=winner?colorName(winner)+suffix:'和棋'
   if(g.pid){
     g.result='解开了'
     progress[g.pid]=Date.now();store('progress',progress)
-  }else{slot=null;store('active',null)}
+  }else{slot=current?.id===g.id?null:current;slotDirty=false}
   if(Baixi.active(g))Baixi.finish(g)
-  remember(pack(g))
+  remember(pack(g),()=>clearSlot(g.id))
   if(voiceKey)say(voiceKey)
   else if(!g.two)say(resultLine(g,winner,margin))
   update()

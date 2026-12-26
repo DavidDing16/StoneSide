@@ -65,7 +65,7 @@ function openShelf(legacy,index,alert){
           const read=catalog.get(r.id)
           read.onsuccess=()=>{
             const prior=read.result
-            if(prior&&(prior.finished&&!r.finished||prior.finished===r.finished&&prior.archived>r.archived))return
+            if(prior&&(prior.finished||!r.finished&&prior.archived>r.archived))return
             games.put(r);catalog.put(c)
           }
         }
@@ -112,15 +112,21 @@ function openShelf(legacy,index,alert){
     }catch{if(db)bad++;else blocked=true}
   }
   let tail=initial()
-  function put(obj){
+  function put(obj,durable){
     if(!item(obj))return
+    if(pending.get(obj.id)?.finished)return tail
     serial=Math.max(Date.now(),serial+1)
     // Snapshot before control returns to the game. A late evaluation or undo
     // must not be able to change an already saved record.
     const r=JSON.parse(JSON.stringify({...obj,archived:serial}))
     pending.set(r.id,r)
-    try{localStorage.setItem(inbox+r.id,JSON.stringify(r))}catch{temporary.add(r.id)}
-    tail=tail.then(()=>pending.get(r.id)===r?flush(r):undefined)
+    try{localStorage.setItem(inbox+r.id,JSON.stringify(r));temporary.delete(r.id)}catch{temporary.add(r.id)}
+    // Release the old active copy only after at least one durable write.
+    if(!temporary.has(r.id)){durable?.();durable=null}
+    tail=tail.then(async()=>{
+      if(pending.get(r.id)===r)await flush(r)
+      if(!pending.has(r.id))durable?.()
+    })
     return tail
   }
   async function all(full=false){

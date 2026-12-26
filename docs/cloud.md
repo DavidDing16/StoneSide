@@ -15,9 +15,9 @@ python3 ops/verify.py out/cloud/site http://127.0.0.1:3000 preview
 ```
 
 - 安装脚本在 cache/venv 下配置 NumPy、Pillow、Playwright 和 Zig 提供的 Clang、WASM 链接器。工具链限于虚拟环境。非默认浏览器用 STONESIDE_BROWSER 指定。网站目录 out/cloud/site，每次构建替换生成目录，别在 out/cloud 存手稿。开发服务只提供静态站，端口 3000，限制联网请求到同源。
-- tools/package.py 固定上游 Human SL 校验值。ops/web.py 从已发布的 gh-pages 提交 fd94134 取回普通模型和已有助手，按 SHA-256 核验。模型源有时拒绝下载，因此固定了镜像版本。Linux 每次从原始 Human SL 生成两个 WASM 内核、Worker 和 13 个分块，共 52,584,194 字节权重。发布作业用本次 Windows 构建的助手替换旧副本。变更助手后更新开发用固定来源和摘要。
+- tools/package.py 固定上游 Human SL 校验值。ops/web.py 从已发布的 gh-pages 提交 fd94134 取回普通模型和已有助手，按 SHA-256 核验。模型源有时拒绝下载，因此固定了镜像版本。Linux 每次从原始 Human SL 生成两个 WASM 内核、Worker 和 13 个分块，共 52,584,194 字节权重。发布作业用本次 Windows 构建的助手替换旧副本。变更助手后更新开发用固定来源和摘要。对外复验时用对应 Actions 运行的 web 制品，并以同次 helper 制品覆盖旧助手。不同 CPU 的 FP16 转换实测有极少字节舍入差异，比较发布完整性必须使用同次制品及其清单。
 - ops/check.sh 运行 tests 下所有 cjs、mjs，Python 引擎、发音和模拟语音测试，手机棋盘丢失、强制改色、续局、立绘、棋册、定式 UI 以及研究单元测试。受管浏览器不允许 file 协议，ops/offline.py 只在加载单文件时放行本机 HTML，随后恢复离线并执行原立绘测试。ops/play.py 在两种屏幕冷启动 5D，落 Q16，核查真实应手、两色和棋盘边界，保存截图。抽样应手不固定。浏览器模拟不能覆盖真机内存和微信内核。
-- v0.6 的 tests/album-ui.py 还覆盖旧存档、收藏与留言、离线纪念册、迁移、存储受限和连续播放。studio/life/ui.py 在四种视口验证死子核对。真实棋谱研究可选复跑，不在 CI 中下载。见[玩家数据约定](memory.md)及[研究与回归入口](reading-06.md)。
+- 迁移分支的[固定试玩地址](https://dev-cloud-migration.stoneside.pages.dev/)随通过的可信预览更新。用同一浏览器和地址验收，避免因换域名误以为棋册消失。v0.6 的 tests/album-ui.py 还覆盖旧存档、收藏与留言、离线纪念册、迁移、同局多窗口、存储受限、点名复核和连续播放。studio/life/ui.py 在四种视口验证死子核对。真实棋谱研究可选复跑，不在 CI 中下载。见[玩家数据约定](memory.md)及[研究与回归入口](reading-06.md)。
 - Linux 的 engine_test.py 跳过原生运行时。Windows Runner 执行 tools/web_release.py、tests/web_release.py 和离线通知测试。可信迁移分支推送或手动运行还执行 tools/package.py 和带 out/StoneSide 的原生测试。网页、截图和 Windows 助手从 [Actions](https://github.com/DavidDing16/StoneSide/actions) 对应成功记录的 Artifacts 下载。历史桌面版仍从 Releases 下载。不要把网页压缩包的旧文件名当作版本。
 - 本地没有发布凭据。Cloudflare Functions 的反馈、匿名统计和受限数量查询用内存 SQLite 或模拟请求验证。生产 FEEDBACK 绑定沿用 stoneside-feedback。禁止在已有库运行初始化、清理或测试写入。
 
