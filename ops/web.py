@@ -1,5 +1,6 @@
 """Build only the browser distribution on Linux. Reuse the released Windows helper."""
 import hashlib
+import os
 import shutil
 import subprocess
 import sys
@@ -43,6 +44,8 @@ if __name__ == "__main__":
     out.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         site = Path(tmp) / "site"
+        # Temporary kernel include paths make the two 423 MiB objects unique per build.
+        os.environ["ZIG_GLOBAL_CACHE_DIR"] = str(Path(tmp) / "zig")
         build(site / "index.html", online=True, human_model=model)
         shutil.copyfile(base, site / "g170b10.dat")
         shutil.copyfile(exe, site / helper)

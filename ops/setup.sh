@@ -7,7 +7,6 @@ python -m pip install --disable-pip-version-check numpy==2.3.5 playwright==1.56.
 # Zig's bundled clang and wasm linker avoid system package changes in Cloud.
 cat >cache/venv/bin/clang <<'WRAPPER'
 #!/bin/bash
-export ZIG_GLOBAL_CACHE_DIR="$PWD/cache/zig"
 exec "$(dirname "$0")/python" -m ziglang cc "$@" -target wasm32-freestanding -fno-stack-protector -fno-sanitize=all -O3
 WRAPPER
 chmod +x cache/venv/bin/clang
