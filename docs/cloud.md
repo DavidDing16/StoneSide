@@ -19,6 +19,7 @@ python3 ops/verify.py out/cloud/site http://127.0.0.1:3000 preview
 - ops/check.sh 运行 tests 下所有 cjs、mjs，Python 引擎、发音和模拟语音测试，手机棋盘丢失、强制改色、续局、立绘、棋册、定式 UI 以及研究单元测试。受管浏览器不允许 file 协议，ops/offline.py 只在加载单文件时放行本机 HTML，随后恢复离线并执行原立绘测试。ops/play.py 在两种屏幕冷启动 5D，落 Q16，核查真实应手、两色和棋盘边界，保存截图。抽样应手不固定。浏览器模拟不能覆盖真机内存和微信内核。
 - 迁移分支的[固定试玩地址](https://dev-cloud-migration.stoneside.pages.dev/)随通过的可信预览更新。用同一浏览器和地址验收，避免因换域名误以为棋册消失。v0.6 的 tests/album-ui.py 还覆盖旧存档、收藏与留言、离线纪念册、迁移、同局多窗口、存储受限、点名复核和连续播放。studio/life/ui.py 在四种视口验证死子核对。真实棋谱研究可选复跑，不在 CI 中下载。见[玩家数据约定](memory.md)及[研究与回归入口](reading-06.md)。
 - Linux 的 engine_test.py 跳过原生运行时。Windows Runner 执行 tools/web_release.py、tests/web_release.py 和离线通知测试。可信迁移分支推送或手动运行还执行 tools/package.py 和带 out/StoneSide 的原生测试。网页、截图和 Windows 助手从 [Actions](https://github.com/DavidDing16/StoneSide/actions) 对应成功记录的 Artifacts 下载。历史桌面版仍从 Releases 下载。不要把网页压缩包的旧文件名当作版本。
+- 加载过程中连续 12 秒没有进展就会出现重试按钮，此时模型线程仍可能在启动。ops/play.py 以实际就绪或线程终止为准，最多等 120 秒。测试超时不改游戏内的等待或重试逻辑。studio/recheck/counts.py 用标准库检查公开的 96 行实战表，不运行大模型。
 - 本地没有发布凭据。Cloudflare Functions 的反馈、匿名统计和受限数量查询用内存 SQLite 或模拟请求验证。生产 FEEDBACK 绑定沿用 stoneside-feedback。禁止在已有库运行初始化、清理或测试写入。
 
 ## 一次性配置试玩
