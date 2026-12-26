@@ -1,10 +1,16 @@
 """Read-only deployment probes. Compare against the actual CI build."""
 import hashlib
+import os
 import re
 import sys
 from pathlib import Path
-from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import urlopen
+
+def report_failure(kind, exc, tb):
+    print(f"::warning::Verification failed: {kind.__name__} {str(exc).partition(chr(10))[0][:200]}")
+    sys.__excepthook__(kind, exc, tb)
+
+sys.excepthook = report_failure
 
 site = Path(sys.argv[1])
 url = sys.argv[2].rstrip("/") + "/"
@@ -12,14 +18,39 @@ mode = sys.argv[3]
 assert mode in ("preview", "primary", "backup", "local")
 
 
+# Public Pages deployments are verified in the browser that serves players.
+# Leave page scripts disabled so this probe cannot send usage or feedback.
+browser = None
+if url.startswith("https://") or os.getenv("STONESIDE_VERIFY_BROWSER"):
+    from playwright.sync_api import sync_playwright
+    pw = sync_playwright().start()
+    browser = pw.chromium.launch(executable_path=os.getenv("STONESIDE_BROWSER"))
+    page = browser.new_page(java_script_enabled=False)
+    home = page.goto(url, timeout=60000)
+    assert home.ok and page.url.rstrip("/") == url.rstrip("/"), home.status
+
+
 def get(path):
-    with urlopen(url + path, timeout=60) as response:
-        data = response.read()
-        if mode == "preview" and path == "index.html":
-            assert "connect-src 'self'" in response.headers.get("Content-Security-Policy", "")
     local = (site / path).read_bytes()
-    assert hashlib.sha256(data).digest() == hashlib.sha256(local).digest(), path
-    return data
+    if browser:
+        if path == "index.html":
+            digest = hashlib.sha256(home.body()).hexdigest()
+            policy = home.headers.get("content-security-policy", "")
+        else:
+            digest = page.evaluate("""async path => {
+                const r = await fetch(path)
+                if (!r.ok) throw Error(path + " HTTP " + r.status)
+                const hash = await crypto.subtle.digest("SHA-256", await r.arrayBuffer())
+                return Array.from(new Uint8Array(hash), x => x.toString(16).padStart(2,'0')).join('')
+            }""", path)
+    else:
+        with urlopen(url + path, timeout=60) as response:
+            digest = hashlib.sha256(response.read()).hexdigest()
+            policy = response.headers.get("Content-Security-Policy", "")
+    if mode == "preview" and path == "index.html":
+        assert "connect-src 'self'" in policy, policy
+    assert digest == hashlib.sha256(local).hexdigest(), path
+    return local
 
 
 index = get("index.html").decode()
@@ -35,10 +66,9 @@ get("g170b10.dat")
 get("StoneSide-Helper-x64.exe")
 if mode == "primary":
     for endpoint in ("feedback", "usage", "feedback-count"):
-        try:
-            urlopen(Request(url + "api/" + endpoint, headers={"Origin": url[:-1]}), timeout=20)
-        except HTTPError as err:
-            assert err.code == 405, (endpoint, err.code)
-        else:
-            raise RuntimeError("Expected method guard: " + endpoint)
+        response = page.request.get(url + "api/" + endpoint, headers={"Origin": url[:-1]})
+        assert response.status == 405, (endpoint, response.status)
+if browser:
+    browser.close()
+    pw.stop()
 print(mode, version, "resources and checksums OK")
