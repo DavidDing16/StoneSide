@@ -21,14 +21,21 @@ test ! -e "$dir/site/_worker.js"
 cd "$dir"
 # Refuse to create a project, deploy to an unexpected branch or rebind a database.
 python3 - "$mode" <<'PY'
-import json, os, re, sys, urllib.request
+import json, os, re, sys, urllib.request, urllib.error
 from pathlib import Path
 account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
-assert re.fullmatch("[a-f0-9]{32}", account)
+if not re.fullmatch("[a-f0-9]{32}", account):
+    sys.exit("::error::Check CLOUDFLARE_ACCOUNT_ID in the deployment environment")
+if not os.environ.get("CLOUDFLARE_API_TOKEN"):
+    sys.exit("::error::Missing CLOUDFLARE_API_TOKEN in the deployment environment")
 request = urllib.request.Request(f"https://api.cloudflare.com/client/v4/accounts/{account}/pages/projects/stoneside",
     headers={"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"]})
-with urllib.request.urlopen(request, timeout=30) as response:
-    project = json.load(response)["result"]
+try:
+    with urllib.request.urlopen(request, timeout=30) as response:
+        project = json.load(response)["result"]
+except urllib.error.HTTPError as e:
+    print(f"::error::Cloudflare Pages project lookup returned HTTP {e.code}")
+    sys.exit(1)
 assert project["production_branch"] == "main" and project["subdomain"] == "stoneside.pages.dev"
 if sys.argv[1] == "primary":
     binding = project["deployment_configs"]["production"]["d1_databases"]["FEEDBACK"]["id"]

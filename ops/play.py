@@ -1,5 +1,6 @@
 """Cold start the real 5D worker and play through the browser UI."""
 import os
+import re
 import sys
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -19,6 +20,9 @@ class Static(SimpleHTTPRequestHandler):
 with ThreadingHTTPServer(("127.0.0.1", 0), partial(Static, directory=sys.argv[1])) as server, sync_playwright() as pw:
     Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/"
+    if len(sys.argv) == 3:
+        assert re.fullmatch(r"https://[a-z0-9-]+[.]stoneside[.]pages[.]dev/?", sys.argv[2])
+        url = sys.argv[2].rstrip("/") + "/"
     browser = pw.chromium.launch(executable_path=os.getenv("STONESIDE_BROWSER"))
     for width, height in [(1366, 900), (390, 844)]:
         mobile = width < 500
