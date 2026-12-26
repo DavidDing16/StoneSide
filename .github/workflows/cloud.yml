@@ -1,0 +1,153 @@
+name: StoneSide Cloud
+on:
+  push:
+    branches-ignore: [gh-pages]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stoneside-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      STONESIDE_BROWSER: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: bash ops/setup.sh
+      - run: bash ops/check.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web
+          path: out/cloud/site
+          include-hidden-files: true
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser
+          path: out/cloud/play-*.png
+          retention-days: 3
+
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - run: python -B ops/web.py --base-only
+      - run: python -B tools/web_release.py --out out/windows
+      - run: python -B tests/web_release.py out/windows
+      - run: ./tests/feedback-notice.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: helper
+          path: out/windows/site/StoneSide-Helper-x64.exe
+          if-no-files-found: error
+          retention-days: 7
+      - if: github.event_name == 'workflow_dispatch'
+        run: python -B tools/package.py
+      - if: github.event_name == 'workflow_dispatch'
+        run: python -B tests/engine_test.py out/StoneSide
+
+  deploy:
+    needs: [web, windows]
+    if: >-
+      github.repository == 'DavidDing16/StoneSide' &&
+      github.event_name != 'pull_request' &&
+      ((github.ref == 'refs/heads/dev/cloud-migration' && vars.STONESIDE_PREVIEW == 'true') ||
+       (github.ref == 'refs/heads/main' && vars.STONESIDE_PRODUCTION == 'true' && github.event_name == 'push'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: ${{ github.ref == 'refs/heads/main' && 'stoneside-production' || 'stoneside-preview' }}
+      url: ${{ steps.cf.outputs.url }}
+    env:
+      MODE: ${{ github.ref == 'refs/heads/main' && 'primary' || 'preview' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: out/cloud/site
+      - uses: actions/download-artifact@v4
+        with:
+          name: helper
+          path: out/cloud/site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --prefix "$RUNNER_TEMP/cf" --no-save wrangler@4.177.0
+      - id: cf
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ENABLE_PRODUCTION: ${{ vars.STONESIDE_PRODUCTION }}
+        run: bash ops/pages.sh "$MODE"
+      - env:
+          URL: ${{ steps.cf.outputs.url }}
+        run: |
+          if [ "$MODE" = primary ]; then URL=https://stoneside.pages.dev; fi
+          for delay in 0 10 30 60; do
+            sleep "$delay"
+            if python3 ops/verify.py out/cloud/site "$URL" "$MODE"; then exit 0; fi
+          done
+          exit 1
+      - if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out/cloud/site
+
+  backup:
+    needs: deploy
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.STONESIDE_PRODUCTION == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: https://davidding16.github.io/StoneSide/
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: web
+          path: out/cloud/site
+      - uses: actions/download-artifact@v4
+        with:
+          name: helper
+          path: out/cloud/site
+      - uses: actions/deploy-pages@v4
+      - run: |
+          for delay in 0 15 30 60; do
+            sleep "$delay"
+            if python3 ops/verify.py out/cloud/site https://davidding16.github.io/StoneSide/ backup; then exit 0; fi
+          done
+          exit 1
