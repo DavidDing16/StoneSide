@@ -1,15 +1,57 @@
 // Local companion journal. No board, nickname or dialogue is sent to the server.
 const Baixi=(()=>{
   const policy=whiteTide(F,makeObserver(F,readCorner))
-  const active=g=>policy.eligible(g)&&g.who==='snow'&&comp()==='snow'
+  const active=g=>policy.eligible(g)&&Object.hasOwn(people,g.who)&&comp()===g.who
   const day=()=>new Date().toLocaleDateString('sv-SE')
-  let journal=read('baixi03',{}),clock=null
-  const write=()=>store('baixi03',journal)
-  const waiting=()=>!!journal.firstEnd&&journal.firstEnd!==day()&&!journal.waves
+  // Resolve at event time: resuming a game can seat a different companion.
+  const journals={snow:'baixi03',gem:'gem04',deep:'deep04'}
+  const books=new Map()
+  function book(){
+    const id=journals[comp()]
+    if(!books.has(id))books.set(id,read(id,{}))
+    return books.get(id)
+  }
+  let clock=null
+  const write=()=>store(journals[comp()],book())
+  const stories={
+    snow:{
+      title:'风大，往我这边坐',last:'第二百零一朵浪花',place:'park',art:'baixiStory',
+      intro:'她沿着水路旅行，随身只有一册棋谱。前几页写的都是地名。这一页，页眉还空着。',
+      start:'观潮亭下，白汐把两只一样的棋罐排在桌上。你揭开第二只，里面空空的。',listen:'凑近听听',
+      next:'一阵风从罐口钻出来，吹得她两边的流苏直晃。',
+      page:'白汐把第 % 手画进册子，笔尖停在半页纸上。',
+      return:'她听见脚步声，收回探出栏杆的尾巴尖。',answer:'两百零一',end:'她立刻回头，海面已经平了。'
+    },
+    gem:{
+      title:'迟到的那颗星',last:'窗台上的双星',place:'bay',art:'gemStory',
+      intro:'双星喜欢在屋顶摆棋。每到一个新地方，她就把最舍不得收的一手画进星图。她说，等这些点连起来，就知道怎么回家了。',
+      start:'天台上，双星捂着一只眼睛，把你拉到望远镜旁。夜空里只有一颗亮星。',listen:'再等一等',
+      next:'风把薄云吹开，旁边果然亮起一个小点。她的耳朵也跟着竖了起来。',
+      page:'双星在第 % 手旁边描了两道细线，又把整张纸举起来对着夜空看。',
+      return:'天文台还没开灯。隔着玻璃，黑暗里一粉一金，两个小亮点正好挨在一起。',answer:'我也找到了',end:'两点亮光一齐眨了一下。'
+    },
+    deep:{
+      title:'杯子里的小海',last:'咕噜一声',place:'cafe',art:'deepStory',
+      intro:'大肥鱼在海边开了一间很小的茶铺，只摆得下一张棋桌。客人问怎么还不开门，她从门后递出一张纸条，上面写着「敲两下，再等我伸个懒腰」。',
+      start:'你敲了两下。门开了一条缝，一只蓝瓷杯先探了出来，里面一滴茶都没有。',listen:'把杯子贴近耳朵',
+      next:'潮声从小小的杯子里一阵一阵漫出来。她歪着头，像是也在听。',
+      page:'她把第 % 手描在纸上，折了条小鲸鱼夹在这一页。尾巴尖露在了外面。',
+      return:'你拿起上次的蓝瓷杯。没等贴到耳边，一声响亮的咕噜就从桌子那头传来。',answer:'今天的浪好大',end:'她红着脸掰开一块饼干，把大的一半推了过来。'
+    }
+  }
+  const story=()=>stories[comp()]
+  const quote=k=>'「'+voiceBook()[k][1]+'」'
+  const waiting=()=>!!book().firstEnd&&book().firstEnd!==day()&&!book().waves
   function greeting(){
-    if(slot?.who==='snow'&&!slot.finished&&slot.moves?.length&&policy.eligible(slot))return 'resume'
-    if(!journal.last)return 'hello'
-    if(Date.now()-journal.last>=14*86400000)return journal.waves?'bxWaves':'bxBack'
+    if(slot?.who===comp()&&!slot.finished&&slot.moves?.length&&policy.eligible(slot))return 'resume'
+    if(!book().last)return 'hello'
+    if(comp()==='gem'){
+      // "Yesterday's stars" only makes sense on the day after the first story.
+      const yesterday=new Date()
+      yesterday.setDate(yesterday.getDate()-1)
+      if(book().wind&&book().firstEnd===yesterday.toLocaleDateString('sv-SE')&&waiting())return 'bxWaves'
+      if(Date.now()-book().last>=14*86400000)return 'bxBack'
+    }else if(Date.now()-book().last>=14*86400000)return book().waves?'bxWaves':'bxBack'
     return 'bxFamiliar'
   }
   let greetingTime=null
@@ -31,13 +73,15 @@ const Baixi=(()=>{
   document.addEventListener('visibilitychange',()=>{clock=null})
   // The live reaction is only meaningful until the player moves again.
   // say() stops the old clip before starting another on the same audio element.
-  function surprise(g){
+  function surprise(g,profile){
     if(game!==g||screen!=='game'||g.finished||g.status!=='play'||!active(g)||
        opt.quiet||document.hidden||sheet.open)return false
     if(!g.shore.probes.at(-1)?.major&&Date.now()-lastSpeak<3800)return false
-    const action=policy.surprise(g,!!activeVoice)
+    const check=!activeVoice&&Date.now()-lastSpeak>=5500&&
+      Joseki.doubt(g,g.moves.length-1,profile,g.shore.probes.at(-1))
+    const action=check||policy.surprise(g,!!activeVoice)
     if(!action)return false
-    g.shore.spoken.push([action.ply,action.key,action.tag])
+    g.shore.spoken.push([action.ply,action.key,action.tag,action.k])
     say(action.key)
     return true
   }
@@ -81,7 +125,9 @@ const Baixi=(()=>{
   }
   function prepare(g,r,remaining){
     const j=g.moves.length,point=g.moves.at(-1)
-    if(j>=9&&remaining>=1000&&Number.isInteger(r.move)&&r.move>=0&&r.move<g.n*g.n&&point>=0&&
+    const local=Joseki.read(g,j)
+    const check=!!local?.expected
+    if((j>=9||check)&&remaining>=1000&&Number.isInteger(r.move)&&r.move>=0&&r.move<g.n*g.n&&point>=0&&
        !document.hidden&&g.shore?.seen.includes(j)){
       const b=g.h[j],next=F.play(b,r.move,3-g.color,g.h)
       if(next.ok){
@@ -90,13 +136,13 @@ const Baixi=(()=>{
         forecasts.set(b,{token:serial,level:g.level,move:r.move,ms,result})
       }
     }
-    if(j<=20||point<0||r.move<0||document.hidden||opt.quiet||sheet.open||!g.shore?.seen.includes(j))return
+    if((!check&&(j<=20||local?.depth>=3))||point<0||r.move<0||document.hidden||opt.quiet||sheet.open||!g.shore?.seen.includes(j))return
     const root=samplesByBoard.get(g.h[j-1]),board=g.h[j],token=serial,level=g.level
-    if(root&&!root.choices?.slice(0,3).some(c=>c.move===point&&c.visits>=3))return
+    if(!check&&root&&!root.choices?.slice(0,3).some(c=>c.move===point&&c.visits>=3))return
     studyHuman(g,r,remaining,profile=>{
       if(token===serial&&game===g&&g.level===level&&g.h[j]===board&&g.moves.length<=j+1)
         profiles.set(board,profile)
-    })
+    },check)
   }
   function celebrate(g){
     if(game!==g||screen!=='game'||g.finished||g.status!=='play'||!active(g)||
@@ -115,6 +161,7 @@ const Baixi=(()=>{
       !sheet.open&&!opt.quiet&&!busy&&Date.now()-at<6500
     if(!probe.top||!live)return
     if(probe.caught)return celebrate(g)
+    if(p?.rank)return
     if(p)probe.easy=p.low>=.3
     const grade=policy.grade(g,j,p,...samples)
     if(grade)probe.grade=grade
@@ -123,7 +170,7 @@ const Baixi=(()=>{
   let judging=false,pendingPair=null,budget=1050,lastReply=0
   async function judge(g,replied){
     const j=g.moves.length-Number(replied)
-    if(!rankURL||j<9||!humanMode(g)||document.hidden||g.moves.slice(j-1).some(m=>m<0))return
+    if(!rankURL||!humanMode(g)||(j<9&&!Joseki.read(g,j)?.expected)||document.hidden||g.moves.slice(j-1).some(m=>m<0))return
     const at=Date.now(),target=replied||at-lastReply<3000?42:56
     if(replied)lastReply=at
     pendingPair={g,j,token:serial,level:g.level,end:g.h.at(-1),replied,at,target}
@@ -144,7 +191,10 @@ const Baixi=(()=>{
           if(!a){
             const plan=pos===j+1&&forecasts.get(g.h[j])
             const reuse=plan&&plan.token===serial&&plan.level===level&&plan.move===g.moves[j]
-            const ms=reuse?plan.ms:Math.round(Math.max(540,Math.min(1800,budget*target/56)))
+            // On a cold worker the first search also pays for model setup.
+            // Give a missing pre-move root the existing ceiling, without delaying the reply.
+            const cold=pos===j-1&&!samplesByBoard.has(g.h[j-2])&&Joseki.read(g,j)?.expected
+            const ms=reuse?plan.ms:cold?1800:Math.round(Math.max(540,Math.min(1800,budget*target/56)))
             try{a=reuse?await plan.result:await work('judge',{h:g.h.slice(0,pos+1),b,color:pos%2+1,budget:ms})}
             catch{break} // Optional analysis must never delay a move.
             if(!valid()||a?.backend!=='katago'||!(a.visits>0))break
@@ -154,7 +204,7 @@ const Baixi=(()=>{
           samples.push(a)
         }
         if(samples.length===3&&valid()&&policy.assess(g,j,...samples,samplesByBoard.get(g.h[j-2]))){
-          if(Date.now()-at<=4000&&!surprise(g))praise(g,j,samples,valid,at)
+          if(Date.now()-at<=4000&&!surprise(g,profiles.get(g.h[j])))praise(g,j,samples,valid,at)
           saveSlot()
         }
       }
@@ -167,22 +217,24 @@ const Baixi=(()=>{
     if(mine)reactToPosition(g,pulse&&{...pulse},true)
     const greeting=greetingTime===lastSpeak
     const blocked=opt.quiet||document.hidden||sheet.open||!!activeVoice&&!greeting
-    const action=policy.step(g,mine?g.pulse?.reading:null,{pulse,thought,blocked,greeting,round:g.shore?.round??journal.rounds??0,elapsed:(Date.now()-lastSpeak)/1000})
+    const local=Joseki.read(g)
+    if(!mine&&Joseki.record(book(),g,local))write()
+    const action=policy.step(g,mine?g.pulse?.reading:null,{local,book:book(),pulse,thought,blocked,greeting,round:g.shore?.round??book().rounds??0,elapsed:(Date.now()-lastSpeak)/1000})
     if(!pulse)void judge(g,mine)
-    if(mine&&pulse&&(surprise(g)||celebrate(g)))return
-    if(!mine&&g.moves.at(-1)>=0&&(!journal.last||journal.lastId!==g.id||Date.now()-journal.last>300000)){
-      journal.last=Date.now();journal.lastId=g.id;write()
+    if(mine&&pulse&&(surprise(g,pulse.joseki)||celebrate(g)))return
+    if(!mine&&g.moves.at(-1)>=0&&(!book().last||book().lastId!==g.id||Date.now()-book().last>300000)){
+      book().last=Date.now();book().lastId=g.id;write()
     }
     if(mine&&g.moves.at(-1)<0&&!document.hidden&&!sheet.open&&!opt.quiet&&!activeVoice){say('pass');return}
     if(!action)return
     const speak=()=>{
-      g.shore.spoken.push([action.ply,action.key,action.tag])
+      g.shore.spoken.push([action.ply,action.key,action.tag,action.k])
       say(action.key)
     }
     if(!activeVoice)return speak()
     // Only the greeting may delay an opening reaction. Don't talk over it or
     // ask which way to block once a reply is already on the board.
-    if(!['approach','invade','enclose'].includes(action.tag))return
+    if(!['approach','invade','enclose','joseki'].includes(action.tag))return
     const token=serial,started=lastSpeak,at=Date.now()
     voice.addEventListener('ended',()=>{
       if(token!==serial||game!==g||screen!=='game'||g.finished||g.status!=='play'||!active(g)||
@@ -198,24 +250,24 @@ const Baixi=(()=>{
   const personal=r=>r.shore?.seen.filter(i=>keepable(r,i))||[]
   function finish(g){
     if(!personal(g).length)return
-    journal.firstEnd??=day()
-    journal.rounds=(journal.rounds||0)+1
-    journal.last=Date.now();journal.lastId=g.id
+    book().firstEnd??=day()
+    book().rounds=(book().rounds||0)+1
+    book().last=Date.now();book().lastId=g.id
     // Match prior sessions, which excluded the first 30 moves.
     const samples=g.shore.probes.filter(a=>a.ply>=31)
     const source=samples[0]?.source,setting=g.n+'-'+g.level+'-'+source
     if(source&&samples.length>=30&&samples.every(s=>s.source===source&&s.level===String(g.level))){
-      const history=(journal.recent||[]).filter(h=>h.setting===setting&&h.day!==day())
+      const history=(book().recent||[]).filter(h=>h.setting===setting&&h.day!==day())
       const n=history.reduce((sum,h)=>sum+h.n,0),lost=history.reduce((sum,h)=>sum+h.lost,0)
       const current={setting,n:samples.length,lost:samples.filter(a=>a.loss).length,day:day()}
-      const today=(journal.recent||[]).filter(h=>h.setting===setting&&h.day===day()).concat(current)
+      const today=(book().recent||[]).filter(h=>h.setting===setting&&h.day===day()).concat(current)
       const rate=today.reduce((s,h)=>s+h.lost,0)/today.reduce((s,h)=>s+h.n,0)
       if(history.length>=5&&n>=150&&lost>=5&&rate<=.5*lost/n)g.shore.steady=true
-      journal.recent=[current,...(journal.recent||[])].slice(0,30)
+      book().recent=[current,...(book().recent||[])].slice(0,30)
     }
     write()
   }
-  const link=()=>btn(waiting()?'白汐的棋册 · 第二百零一朵浪花':'白汐的棋册'+(journal.page?' · 第 '+journal.page.moves.length+' 手':''),'book','tide:diary','tideEntry')
+  const link=()=>btn(pal()+'的棋册'+(waiting()?' · '+story().last:(book().page?' · 第 '+book().page.moves.length+' 手':'')),'book','tide:diary','tideEntry')
   function after(g){
     if(!active(g)||!personal(g).length)return ''
     return btn('留一手','book','tide:choose','link tideKeep')
@@ -229,7 +281,7 @@ const Baixi=(()=>{
     const current=probes.find(a=>a.ply===i)
     area.innerHTML=picked?btn('留下第 '+i+' 手 · '+F.coord(r.n,r.moves[i-1]),'book','tide:save','link'):'拖到你想留下的那一手。'
     if(probes.length){
-      const label='白汐复盘'+(current?.loss?' · 值得再摆':current?.grade==='fine'?' · 妙手':current?.grade==='good'?' · 好棋':current?.top?' · 前三候选':'')
+      const label=pal()+'复盘'+(current?.loss?' · 值得再摆':current?.grade==='fine'?' · 妙手':current?.grade==='good'?' · 好棋':current?.top?' · 前三候选':'')
       area.innerHTML+=btn(label,'eye','tide:report','link')
     }
   }
@@ -238,41 +290,46 @@ const Baixi=(()=>{
     const top=samples.filter(a=>a.top),loss=samples.filter(a=>a.loss)
     const sources=[...new Set(samples.map(a=>a.source==='browser'?'浏览器轻量 KataGo':'本机 KataGo'))]
     const list=(arr,study)=>arr.map(a=>button('第 '+a.ply+' 手 · '+F.coord(r.n,r.moves[a.ply-1]),(study?'study-':'view-')+a.ply)).join('')
-    modal('白汐复盘','<p>'+sources.join('、')+' 复核了你下的 '+samples.length+' 手，其中 '+top.length+' 手进入前三候选。</p>'+
-      '<small>从第 9 手起，跳过停着和搜索不足的局面。浅搜索仅供参考，快棋可能漏评。</small>'+
+    modal(pal()+'复盘','<p>'+sources.join('、')+' 复核了你下的 '+samples.length+' 手，其中 '+top.length+' 手进入前三候选。</p>'+
+      '<small>通常从第 9 手起，定式疑点可提前复核。跳过停着和搜索不足的局面。浅搜索仅供参考，快棋可能漏评。</small>'+
       ['fine','good'].map(k=>{
         const picks=samples.filter(a=>a.grade===k)
         return picks.length?'<h3>'+(k==='fine'?'妙手':'好棋')+'</h3><div class="tideList">'+list(picks,false)+'</div>':''
       }).join('')+
-      (loss.length?'<h3>值得再摆</h3><p>落子后形势下滑，白汐应手后差距仍在。点一下，从落子前试下。</p><div class="tideList">'+list(loss,true)+'</div>':'')+
+      (loss.length?'<h3>值得再摆</h3><p>落子后形势下滑，'+pal()+'应手后差距仍在。点一下，从落子前试下。</p><div class="tideList">'+list(loss,true)+'</div>':'')+
       (top.length?'<h3>前三候选</h3><div class="tideList">'+list(top,false)+'</div>':'')+
       '<div class="row">'+btn('回棋谱','','close','primary')+'</div>')
   }
   function card(title,body,actions,scene='book'){
     const panel={wind:0,book:50,waves:100}[scene]
-    const picture=panel==null?'<div class="tideArt" style="background-image:url('+art[scene]+')"><img alt="" src="'+art.keysnow+'"></div>':
-      '<div class="tideScene" style="background-image:url('+art.baixiStory+');background-position:center '+panel+'%"></div>'
+    const picture=panel==null?'<div class="tideArt" style="background-image:url('+art[scene]+')"><img alt="" src="'+art['key'+comp()]+'"></div>':
+      '<div class="tideScene" style="background-image:url('+art[story().art]+');background-position:center '+panel+'%"></div>'
     modal(title,picture+
       '<div class="tideText">'+body+'</div><div class="row">'+actions+'</div>','tideCard')
   }
   const button=(text,k,primary=false)=>btn(text,'','tide:'+k,primary?'primary':'minor')
-  const canResume=()=>slot?.who==='snow'&&!slot.finished&&slot.moves?.length&&policy.eligible(slot)
-  const seat=label=>canResume()?btn('和白汐续弈','play','continue','primary'):btn(label,'play','setup','primary')
+  const canResume=()=>slot?.who===comp()&&!slot.finished&&slot.moves?.length&&policy.eligible(slot)
+  const seat=label=>canResume()?btn('和'+pal()+'续弈','play','continue','primary'):btn(label,'play','setup','primary')
+  function trim(g){
+    policy.trim(g)
+    if(active(g)&&Joseki.trim(book(),g))write()
+  }
   function diary(){
     const locked=(name,hint)=>'<div class="tideLocked"><span>'+name+'</span><small>'+hint+'</small></div>'
-    const page=journal.page
+    const page=book().page
     const mark=page?'第 '+page.moves.length+' 手　'+F.coord(page.n,page.moves.at(-1)):''
-    const lines='<p>她沿着水路旅行，随身只有一册棋谱。前几页写的都是地名。这一页，页眉还空着。</p>'
-    const saved=page?'<p class="gold">'+esc(journal.name||'●　○')+'　·　'+esc(mark)+'</p>':''
-    card('白汐的棋册',lines+saved+
-      '<div class="tideChapters">'+btn('一　风大，往我这边坐'+icon('next'),'wave','tide:wind','tile')+
-      (page?btn('二　这一手，先别收'+icon('next'),'book','tide:open','tile'):locked('二　这一手，先别收','和白汐下完一盘围棋，点「留一手」保存后开启。'))+
-      (waiting()||journal.waves?btn('三　第二百零一朵浪花'+icon('next'),'wave','tide:waves','tile'):locked('三　第二百零一朵浪花',journal.firstEnd?'明天再来翻翻棋册。':'和白汐下完一盘围棋，次日开启。'))+'</div>'+
-      '<small>仅在本浏览器记住相遇、对局摘要和你选的这一页。'+(journal.last||journal.wind?btn('清空棋册','','tide:forget','link'):'')+'</small>',
-      seat('开局设置'),'park')
+    const memory=Joseki.summary(book())
+    const lines='<p>'+story().intro+'</p>'+ (memory.length?
+      '<p class="gold">记得你下过　'+memory.slice(0,3).map(([name,n])=>name+' · '+n+' 盘').join('　')+'</p>':'')
+    const saved=page?'<p class="gold">'+esc(book().name||'●　○')+'　·　'+esc(mark)+'</p>':''
+    card(pal()+'的棋册',lines+saved+
+      '<div class="tideChapters">'+btn('一　'+story().title+icon('next'),'wave','tide:wind','tile')+
+      (page?btn('二　这一手，先别收'+icon('next'),'book','tide:open','tile'):locked('二　这一手，先别收','和'+pal()+'下完一盘围棋，点「留一手」保存后开启。'))+
+      (waiting()||book().waves?btn('三　'+story().last+icon('next'),'wave','tide:waves','tile'):locked('三　'+story().last,book().firstEnd?'明天再来翻翻棋册。':'和'+pal()+'下完一盘围棋，次日开启。'))+'</div>'+
+      '<small>仅在本浏览器记住定式偏好、相遇、对局摘要和你选的这一页。'+(book().last||book().wind?btn('清空棋册','','tide:forget','link'):'')+'</small>',
+      seat('开局设置'),story().place)
   }
   function action(k){
-    if(comp()!=='snow')return
     if(k==='choose'&&screen==='game'&&active(game)&&game.finished){
       const target=personal(game).at(-1)
       if(!target)return
@@ -291,51 +348,52 @@ const Baixi=(()=>{
     }
     if(k==='save'&&screen==='review'&&!review.try&&keepable(review.record,review.idx)){
       const r=review.record
-      const page={id:r.id,n:r.n,mode:'go',who:'snow',color:r.color,level:r.level,two:false,
+      const page={id:r.id,n:r.n,mode:'go',who:r.who,color:r.color,level:r.level,two:false,
         moves:r.moves.slice(0,review.idx),date:r.date,dead:[],status:'play',finished:false}
-      const old=journal.page
-      journal.page=page
-      if(!write()){journal.page=old;return}
+      const old=book().page
+      book().page=page
+      if(!write()){book().page=old;return}
       say('bxKeep')
-      return card('这一手，先别收','<p>白汐把第 '+review.idx+' 手画进册子，笔尖停在半页纸上。</p><p>「这一页，给你留一半。下次来，咱们换个下法试试。」</p><small>棋册只留最新的一页，完整对局仍在「我的棋谱」中。</small>',
+      return card('这一手，先别收','<p>'+story().page.replace('%',review.idx)+'</p><p>'+quote('bxKeep')+'</p><small>棋册只留最新的一页，完整对局仍在「我的棋谱」中。</small>',
         btn('继续复盘','','close','minor')+button('落个款','sign',true))
     }
     if(k==='sign'){
       say('bxSign')
-      return card('落款','<p>她把笔递了过来。「写个名字吧。或者，你画一颗黑子，我画一颗白子。」</p><input id="tideName" maxlength="12" aria-label="棋册落款" placeholder="留空就画一颗黑子" value="'+esc(journal.name||'')+'">',button('写好了','signed',true))
+      return card('落款','<p>她把笔递了过来。'+quote('bxSign')+'</p><input id="tideName" maxlength="12" aria-label="棋册落款" placeholder="留空就画一颗黑子" value="'+esc(book().name||'')+'">',button('写好了','signed',true))
     }
     if(k==='signed'){
-      journal.name=$('#tideName').value.trim().slice(0,12)
-      if(write()){say('bxName');card('落款','<p class="gold">'+esc(journal.name||'●')+'　○</p><p>「这样，过一百年，我也认得出这一盘。」</p>',btn('合上棋册','','close','primary'))}
+      book().name=$('#tideName').value.trim().slice(0,12)
+      if(write()){say('bxName');card('落款','<p class="gold">'+esc(book().name||'●')+'　○</p><p>'+quote('bxName')+'</p>',btn('合上棋册','','close','primary'))}
       return
     }
     if(screen!=='cover')return
     if(k==='diary')return diary()
     if(k==='wind'){
       say('bxWind')
-      return card('风大，往我这边坐','<p>观潮亭下，白汐把两只一样的棋罐排在桌上。你揭开第二只，里面空空的。</p><p>「一罐盛棋子，一罐盛风。你把耳朵凑近一点。」</p>',btn('先下棋','',canResume()?'continue':'setup','minor')+button('凑近听听','listen',true),'wind')
+      return card(story().title,'<p>'+story().start+'</p><p>'+quote('bxWind')+'</p>',seat('先下棋')+button(story().listen,'listen',true),'wind')
     }
     if(k==='listen'){
-      journal.wind=true;write();say('bxEmpty')
-      return card('风大，往我这边坐','<p>一阵风从罐口钻出来，吹得她两边的流苏直晃。</p><p>「听见没有？……你还真听啊。」</p>',seat('入座'),'wind')
+      book().wind=true;write();say('bxEmpty')
+      return card(story().title,'<p>'+story().next+'</p><p>'+quote('bxEmpty')+'</p>',seat('入座'),'wind')
     }
-    if(k==='waves'&&(waiting()||journal.waves)){
+    if(k==='waves'&&(waiting()||book().waves)){
       say('hello2')
-      return card('第二百零一朵浪花','<p>她听见脚步声，收回探出栏杆的尾巴尖。</p><p>「我没等多久。才数了两百朵浪花。」</p>',button('两百零一','reply',true),'bay')
+      const line=comp()==='snow'?'「我没等多久。才数了两百朵浪花。」':quote('hello2')
+      return card(story().last,'<p>'+story().return+'</p><p>'+line+'</p>',button(story().answer,'reply',true),story().place)
     }
     if(k==='reply'){
-      journal.waves=true;write();say('bxTrick')
-      return card('第二百零一朵浪花','<p>她立刻回头，海面已经平了。</p><p>「哪儿？……好啊，学会骗龙了。」</p>',
-        (journal.page?button('重摆那一手','open'):'')+btn('开一盘新的','','setup','primary'),'waves')
+      book().waves=true;write();say('bxTrick')
+      return card(story().last,'<p>'+story().end+'</p><p>'+quote('bxTrick')+'</p>',
+        (book().page?button('重摆那一手','open'):'')+btn('开一盘新的','','setup','primary'),'waves')
     }
-    if(k==='open'&&journal.page){
-      const page=journal.page
+    if(k==='open'&&book().page){
+      const page=book().page
       goReplay(page,'archive');seek(page.moves.length-1);vary()
       msg='上次你下在 '+F.coord(page.n,page.moves.at(-1))+'。这次换个地方试试？';showReplay()
       return
     }
-    if(k==='forget')return modal('清空白汐的棋册？','<p>将清除落款、留的一手、相遇记录和对局摘要。我的棋谱与当前存档会保留。</p><div class="row">'+button('取消','diary')+button('确认清空','clear',true)+'</div>')
-    if(k==='clear'&&store('baixi03',{})){journal={};diary()}
+    if(k==='forget')return modal('清空'+pal()+'的棋册？','<p>将清除定式偏好、落款、留的一手、相遇记录和对局摘要。我的棋谱与当前存档会保留。</p><div class="row">'+button('取消','diary')+button('确认清空','clear',true)+'</div>')
+    if(k==='clear'&&store(journals[comp()],{})){books.delete(journals[comp()]);diary()}
   }
-  return {...policy,active,enter,replyTime,prepare,move,link,action,reviewTools,after,finish,greeting}
+  return {...policy,trim,active,enter,replyTime,prepare,move,link,action,reviewTools,after,finish,greeting}
 })()

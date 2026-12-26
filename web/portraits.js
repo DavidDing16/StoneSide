@@ -7,11 +7,6 @@ function trimSheet(){
   return trimAtlas
 }
 const portraitRig={
-  claude:{
-    chin:[324,541],home:[488,515],scale:.902,roll:-.075,body:[938,26,1.38],
-    hair:[322,628,1.51,83],eyes:[[229,350,43,16,.10],[392,344,43,17,-.13]],
-    lips:[322,462,-.035,'#f4dfda'],liner:'#472023',skin:['#d69479','#f9d9cd','#fce7e2']
-  },
   gem:{
     chin:[331,517],home:[508,507],scale:.94,roll:-.04,body:[940,31,1.69],
     hair:[319,647,1.44,136],eyes:[[252,388,37,23,.15],[397,378,37,24,-.14]],
@@ -22,26 +17,6 @@ const portraitRig={
     hair:[323,636,1.39,141],eyes:[[253,353,37,20,-.06],[397,330,38,21,-.16]],
     lips:[337,422,-.13,'#fae6df'],liner:'#3c1f2b',skin:['#e5a19a','#ffded9','#ffede6']
   }
-}
-function stillPortrait(el,k,exp){
-  const picture=actorSheet(k),canvas=document.createElement('canvas')
-  const thumb=!!el.closest('.faceTile')
-  canvas.width=canvas.height=thumb?400:900
-  el.replaceChildren(canvas);el.dataset.frame='key'+k+'-'+exp
-  const draw=()=>{
-    if(canvas.parentElement!==el||!picture.naturalWidth||!trimAtlas.naturalWidth)return
-    const focus=+(exp==='think'),smile=+(exp==='grin'),wink=+(exp==='wink'),wow=+(exp==='wow')
-    drawCompanion(canvas.getContext('2d'),k,picture,{
-      t:0,breath:0,wind:0,tilt:-.04-.098*focus+.17*wink+.06*smile,nod:-10*wow,
-      down:focus,lean:0,hair:0,arm:-.1*focus,turn:0,blink:0,wink,smile:smile+.32*wink,
-      pout:+(exp==='pout')+.47*focus,wow,mouth:0,wide:.45,gazeX:0,gazeY:0,
-      ear:.18*wink,trail:0,focus,surprise:wow
-    })
-  }
-  const trim=trimSheet()
-  if(!trim.naturalWidth)trim.addEventListener('load',draw,{once:true})
-  if(picture.naturalWidth&&trim.naturalWidth)draw()
-  else picture.addEventListener('load',draw,{once:true})
 }
 function drawCompanion(c,k,img,s){
   const rig=portraitRig[k],{t,wind,breath,lean,down,nod,focus,smile,surprise}=s
@@ -56,12 +31,12 @@ function drawCompanion(c,k,img,s){
   const cut=(x,y,w,h)=>c.drawImage(img,x,y,w,h,x,y,w,h)
   const [rx,ry,rsize,top]=rig.hair
   pivot(hx-16+lean*.32,top-6*breath+nod*.5+down*12,s.hair*.53+.032,rsize,rx,ry)
-  cut(0,k==='claude'?619:628,624,k==='claude'?635:626)
+  cut(0,628,624,626)
   c.restore()
   if(k==='deep'){
     // Peduncle behind the shoulder, flukes higher when she is delighted.
-    pivot(839+wind*4,614+17*Math.sin(t*1.37)-40*smile-22*surprise,
-      .075+.123*Math.sin(t*1.35)+s.trail*.36+.044*smile-.11*surprise,.582,1033,858)
+    pivot(839+wind*4,632+14*Math.sin(t*1.05)-40*smile-26*surprise+36*s.doze-64*s.lift,
+      .095+.10*Math.sin(t*1.04)+.10*s.doze-.18*s.lift+s.trail*.36+.044*smile-.11*surprise,.582,1033,858)
     cut(668,638,577,612)
     c.restore()
   }
@@ -94,10 +69,7 @@ function drawCompanion(c,k,img,s){
       c.drawImage(trimAtlas,x,y,w,h,-w/2,0,w,h);c.restore()
     }
     const swing=s.trail-.75*angle+.012*Math.sin(t*1.42)
-    if(k==='claude'){
-      lock(451,376,swing-.24,.68,1.04,828,625,248,629)
-      lock(165,387,swing+.02,-.32,.66,828,625,248,629)
-    }else if(k==='gem'){
+    if(k==='gem'){
       lock(457,395,swing-.12,.81,.89,851,0,200,594)
       lock(201,391,swing-.015,-.63,.80,851,0,200,594)
     }else{
@@ -109,20 +81,12 @@ function drawCompanion(c,k,img,s){
   for(let i=0;i<2;i++)portraitEye(c,rig,i,img,s)
   portraitLips(c,rig,s)
   c.restore()
-  if(k==='claude'){
-    // She raises her closed book to think and briefly lowers it in surprise.
-    pivot(321+lean*.6+17*focus,645-breath*5-77*focus+39*surprise-14*smile,
-      -.064+s.arm*.65+.014*wind,.92,913,647)
-    cut(624,628,630,626)
-    sparkle(c,849,717,t+.6,7);sparkle(c,995,823,t+3,4)
-    c.restore()
-  }
   if(k==='gem'){
     const x=hx-102*Math.cos(angle)+71*Math.sin(angle)
     const y=hy-71*Math.cos(angle)-102*Math.sin(angle)
     // The tip follows her cheek with delayed elbow movement.
-    pivot(x+22+7*focus-29*surprise,y+2-6*focus+71*surprise+4*wind,
-      -.074+s.arm*.45+.05*smile,.99,1117,648)
+    pivot(x+22+7*focus-29*surprise-10*s.tapping,y+2-6*focus+71*surprise+4*wind+14*s.tapping,
+      -.074+s.arm*.45+.05*smile+.11*s.tapping,.99,1117,648)
     cut(684,637,459,616);sparkle(c,896,869,t,7)
     c.restore()
     for(const [x,y,r,phase] of [[163,270,23,0],[852,138,29,2],[774,81,9,3]]){
@@ -148,10 +112,6 @@ function sparkle(c,x,y,t,size,crystal=false){
 // Hinged silhouettes have their own local pivots. Their hidden roots stay
 // attached to the head even when the tips move in opposing directions.
 const jointParts={
-  claude:[
-    [474,347,'M463 343L484 343 489 436 508 510 503 618 452 618 454 499 462 468Z'],
-    [541,350,'M528 346L559 346 568 610 513 610 514 489Z']
-  ],
   gem:[
     [167,168,'M75 54L237 54 222 114 202 138 174 169 150 213 100 217Z'],
     [449,158,'M366 67L558 41 551 155 522 219 478 181 429 146 389 123Z']
@@ -171,16 +131,13 @@ function drawHead(c,k,img,s){
   c.save();c.clip(bodyMask,'evenodd');head();c.restore()
   for(const [i,[x,y,clip]] of parts.entries()){
     const d=i?1:-1
-    let a=k==='claude'?(s.trail*.65-.34*s.tilt+.016*Math.sin(1.68*s.t+i)) :
-      k==='deep'?d*(.08*s.focus-.08*s.smile-.05*s.wow+s.ear*.42):
-        d*(s.ear*(i?-.84:1)+.065*s.pout-.035*s.wow)
+    const a=k==='deep'?d*(.08*s.focus-.08*s.smile-.05*s.wow+s.ear*.42+.11*s.doze-.09*s.lift):
+        d*(s.ear*(i?-.84:1)+s.flick[i]+.065*s.pout-.035*s.wow)
     c.save();c.translate(x,y);c.rotate(a);c.translate(-x,-y)
     // A little root overlap hides subpixel seams.
     c.save();c.clip(clip);head();c.restore()
-    if(k==='claude')sparkle(c,i?545:474,i?496:486,s.t+i*1.6,6)
     c.restore()
   }
-  if(k==='claude')sparkle(c,496,162,s.t+.3,9)
   if(k==='gem')sparkle(c,486,255,s.t+.8,17)
 }
 function portraitEye(c,rig,index,img,s){
@@ -196,6 +153,7 @@ function portraitEye(c,rig,index,img,s){
   c.quadraticCurveTo(-w*.71,h*.83,-w*.91,-h*.24);c.clip()
   c.translate(dx,dy);c.rotate(-angle)
   c.drawImage(img,x-60,y-42,120,84,-60,-42,120,84)
+  eyeLight(c,-.15*w,-.06*h,.52*h,s.light)
   c.restore()
   if(index)c.scale(-1,1)
   if(close>.03){

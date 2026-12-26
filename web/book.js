@@ -29,7 +29,7 @@ function openChapter(id){
 }
 function startPuzzle(p){
   const story=p.id.startsWith('s')
-  let g=newGame({mode:'puzzle',pid:p.id,color:1,two:false,who:story?'mian':comp()})
+  let g=newGame({mode:'puzzle',pid:p.id,color:1,two:false,who:comp()})
   enter(g,story?'t'+p.id[1]:'startF')
   if(story&&p.id==='s3')fx('bell')
 }
@@ -62,7 +62,7 @@ function nextPuzzle(){
   }
 }
 function recordsMenu(){
-  const items=records.flatMap((r,j)=>r.pid?[]:[{r,j}]).map(({r,j})=>'<button class="tile" data-act="record:'+j+'">'+pair()+'<span><b>'+esc(gameTitle(r))+' · '+esc(r.result||'未完')+'</b><small>'+esc(r.date)+'　'+r.moves.length+' 手　'+esc(r.imported?'导入':r.two?'同屏':people[r.who]?.[0]||'')+'</small></span>'+icon('fwd')+'</button>').join('')
+  const items=records.flatMap((r,j)=>r.pid?[]:[{r,j}]).map(({r,j})=>'<button class="tile" data-act="record:'+j+'">'+pair()+'<span><b>'+esc(gameTitle(r))+' · '+esc(r.result||'未完')+'</b><small>'+esc(r.date)+'　'+r.moves.length+' 手　'+esc(r.imported?'导入':r.two?'同屏':people[r.who]?.[0]||'旧版棋伴')+'</small></span>'+icon('fwd')+'</button>').join('')
   modal('我的棋谱',btn('导入 SGF','book','openFile','tile')+'<input hidden type="file" id="sgfInput" accept=".sgf"><small>当前浏览器保留最近 64 份棋谱。重要对局可以导出 SGF。</small>'+(slot?btn(resumeLabel(slot)+' · '+slot.moves.length+' 手','play','continue','tile'):'')+(items||'<p>终局后，整盘棋会收在这里。</p>'))
 }
 function goReplay(obj,from='current'){

@@ -22,14 +22,19 @@ def build(dst,online=False,human_model=None,*,human_assets=None):
         return target.relative_to(dst.parent).as_posix()
     web=root/'web'
     a=root/'assets'
-    assets={f.stem:resource(f) for f in sorted((a/'art').glob('*.webp'))}
+    cast=json.loads(read(a/'voice/cast.json'))
+    art_keys=set('logo bay bus cafe dawn fringe grove park room teaStand baixiStory gemStory deepStory liveSnow'.split())
+    for role in cast:
+        art_keys.update(('key'+role,'new'+role))
+        if role!='snow':art_keys.add('live'+role)
+    assets={key:resource(a/'art'/(key+'.webp')) for key in sorted(art_keys)}
     for f in sorted((a/'sound').rglob('*')):
         if f.is_file():
             prefix='key' if f.parent.name=='piano' else 'bgm' if f.suffix=='.mp3' else ''
             assets[prefix+f.stem]=resource(f)
     guides=json.loads(read(root/'tools/mandarin/readings.json'))
     voices={}
-    for role in json.loads(read(a/'voice/cast.json')):
+    for role in cast:
         assert role in assets or 'live'+role in assets or (role=='snow' and all(k in assets for k in ['keysnow','newsnow','liveSnow']))
         book=json.loads(read(a/'voice'/(role+'.json')))
         if set(book)!=set(guides[role]):raise ValueError('Check pronunciation keys for '+role)
@@ -43,9 +48,11 @@ def build(dst,online=False,human_model=None,*,human_assets=None):
     for code,(pose,line) in extra.items():
         assert code.startswith('bx') and code not in voices['snow'] and line
         voices['snow'][code]=[pose,line,resource(a/'voice/baixi'/(code+'.mp3'))]
+    for role,book in voices.items():
+        if set(book)!=set(voices['snow']):raise ValueError('Incomplete reactions for '+role)
     js=lambda obj:json.dumps(obj,ensure_ascii=False,separators=(',',':'))
     css='stage play book final portraits desktop baixi'.split()
-    scripts='stage cast motion portraits board play reading companion corner events baixi-core baixi book review sgf theatre main'.split()
+    scripts='stage cast motion portraits board play reading companion corner events joseki baixi-core baixi book review sgf theatre main'.split()
     if online:
         # Only the worker needs the 8 MB inference payload. Keep the rules and
         # ladder reader on the UI thread for immediate board interactions.

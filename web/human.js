@@ -63,13 +63,13 @@ document.addEventListener('visibilitychange',()=>{
 })
 window.addEventListener('pagehide',stopWarmup)
 let rankStudy=null
-function studyHuman(g,reply,remaining,done){
+function studyHuman(g,reply,remaining,done,check=false){
   const estimate=Math.max(100,Math.ceil(reply.total*1.2))
   if(!readyRank||!rankWorker||rankTask||rankStudy||!(remaining>estimate+45))return
   const id=++moveNumber
   rankStudy={id,done}
   try{
-    rankWorker.postMessage({id,inspect:g.moves.at(-1),moves:g.moves.slice(0,-1),sym:0,
+    rankWorker.postMessage({id,checkRank:check?Number(g.level.slice(5)):0,inspect:g.moves.at(-1),moves:g.moves.slice(0,-1),sym:0,
       estimate,deadline:Date.now()+remaining-45})
   }catch{rankStudy=null}
 }

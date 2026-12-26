@@ -22,7 +22,7 @@ const context=vm.createContext({read:(_,d)=>d,screen:'cover',game,sheet:{open:fa
 for(const f of ['community','usage'])vm.runInContext(fs.readFileSync('web/'+f+'.js','utf8'),context)
 await context.shareInvite('copy');await context.shareInvite('system')
 assert.equal(shared.text+'\n'+shared.url,clipboard)
-assert.match(clipboard,/935.*Human SL/)
+assert.match(clipboard,/白汐.*双星.*大肥鱼.*615.*Human SL/)
 await context.shareInvite('link');assert.equal(clipboard,origin+'/')
 context.watchOpening(game);context.screen='game';game.moves.push(1)
 context.recordOpening(game);context.recordOpening(game)

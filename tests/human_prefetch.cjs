@@ -71,6 +71,15 @@ async function check(mode){
   const {chosen,other}=reply.confidence
   assert(chosen>=0&&other>=0&&chosen+other<=1.000001)
   assert(!reply.prob&&!reply.weights)
+  if(mode==='cache'){
+    for(const rank of [1,5,9]){
+      env.sample={...game,level:'human'+rank,moves:[60,300,72,288,264,224,283,241,263]}
+      const p=await invoke('new Promise(done=>studyHuman(sample,{total:100},10000,done,true))')
+      assert.equal(p.rank,rank)
+      assert(p.human>=0&&p.human<=1&&p.ai>=0&&p.ai<=1)
+      console.log('selected rank',rank,p)
+    }
+  }
   const expected=mode==='cache'?0:mode==='slow'?16:15
   assert.equal(requests.length,expected)
   assert.equal(events.filter(x=>x==='ready').length,1)

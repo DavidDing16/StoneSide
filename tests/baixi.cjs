@@ -55,11 +55,11 @@ assert.equal(h.shore.probes[0].ply,9)
 const ctx={voices:{snow:policy.lines},screen:'game',opt:{who:'claude'},game:g,review:null,performance,document:{addEventListener(){}},
   F,read:()=>({}),store:()=>true,setInterval(){},slot:null,say(){},btn:label=>label}
 vm.createContext(ctx)
-vm.runInContext(['cast','corner','events','baixi-core','baixi'].map(src).join('\n')+'\nthis.tide=Baixi',ctx)
+vm.runInContext(['cast','corner','events','joseki','baixi-core','baixi'].map(src).join('\n')+'\nthis.tide=Baixi',ctx)
 assert.equal(ctx.comp(),'snow')
 ctx.setCompanion('gem')
 assert.equal(ctx.game.who,'snow');assert.equal(ctx.opt.who,'claude')
-ctx.screen='cover';assert.equal(ctx.comp(),'claude')
+ctx.screen='cover';assert.equal(ctx.comp(),'snow')
 ctx.review={record:g};ctx.screen='review';assert.equal(ctx.comp(),'snow')
 assert(!ctx.tide.active({...g,who:'claude'}))
 ctx.setCompanion('gem');assert.equal(ctx.opt.who,'claude')
@@ -70,7 +70,7 @@ ctx.slot={...g,finished:false};assert.equal(ctx.tide.greeting(),'resume')
 ctx.slot=null
 const tomorrow=vm.createContext({...ctx,screen:'cover',opt:{who:'snow'},
   read:()=>({firstEnd:'2020-01-01',last:1}),store:()=>true})
-vm.runInContext(['cast','corner','events','baixi-core','baixi'].map(src).join('\n')+'\nthis.tide=Baixi',tomorrow)
+vm.runInContext(['cast','corner','events','joseki','baixi-core','baixi'].map(src).join('\n')+'\nthis.tide=Baixi',tomorrow)
 assert(tomorrow.tide.link().includes('第二百零一朵浪花'))
 assert.equal(tomorrow.tide.greeting(),'bxBack')
 assert(!src('stage').includes("'puzzle','daily'")&&!src('stage').includes('枕边六局'))

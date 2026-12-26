@@ -1,0 +1,30 @@
+const assert=require('node:assert/strict')
+const {read,indices,lines,cues}=require('./match.cjs')
+let count=0
+for(const [kind,rows] of [['line',lines],['cue',cues]])rows.forEach(({seq,voices},id)=>{
+  assert.equal(voices.length,3)
+  for(let t=0;t<8;t++)for(let start=1;start<=2;start++){
+    const moves=indices(seq,t)
+    if(start===2)moves.unshift(180)
+    const e=read(moves).filter(x=>x.kind===kind && x.n===moves.length)
+    assert.equal(e.length,1,seq)
+    assert.equal(e[0].id,id)
+    assert.equal(e[0].t,t)
+    assert.equal(e[0].color,2-moves.length%2)
+    count++
+  }
+})
+const gun=indices(lines[0].seq,0)
+const hits=m=>read(m).filter(e=>e.kind==='line')
+assert.equal(hits(gun.slice(0,5)).length,0)
+assert.equal(hits([...gun.slice(0,3),180,181,...gun.slice(3)])[0].id,0)
+assert.equal(hits([...gun.slice(0,3),180,...gun.slice(3)]).length,0)
+assert.equal(hits([...gun.slice(0,3),...Array.from({length:14},(_,i)=>i),...gun.slice(3)]).length,0)
+assert.equal(hits([0,1,...gun]).length,1)
+assert.equal(hits([342,1,...gun]).length,0)
+assert.equal(hits([gun[0],gun[1],gun[4],gun[3],gun[2],gun[5]]).length,0)
+assert.equal(hits([...gun.slice(0,3),342,343,...gun.slice(3)]).length,0)
+assert.equal(read(indices('D4 C3',0)).length,0)
+assert.equal(read(indices('D4 F3 C6 D2 C3',0)).at(-1).kind,'cue')
+assert.equal(read(indices('D4 F3 J3',0)).at(-1).id,10)
+console.log(count+' orientation/color checks and 11 boundary checks passed')

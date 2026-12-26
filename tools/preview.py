@@ -14,7 +14,7 @@ if __name__=='__main__':
         # Refresh only the page after a local rebuild. Keep saves and cached models on the same origin.
         stamp=(folder/'index.html').stat().st_mtime_ns
         url=f'http://127.0.0.1:18767/?build={stamp}'
-        print('留一手 0.2 ·',url,'关闭窗口即可停止网页预览。')
+        print('留一手 0.5.0 ·',url,'关闭窗口即可停止网页预览。')
         webbrowser.open(url)
         try:server.serve_forever()
         except KeyboardInterrupt:pass

@@ -8,9 +8,9 @@
 @media(max-width:550px){.theatre .tabs{gap:3px}.theatre .tabs button{font-size:13px;letter-spacing:0}}
 @media(max-width:540px){.wardrobe .seriesTabs{gap:12px}.seriesTabs .motionChoice{font-size:12px}}
 @media(min-width:790px){
- dialog.wardrobe{width:min(95vw,940px,122dvh)}
- .wardrobe .castList{grid-template-columns:repeat(4,1fr);gap:12px}
- .wardrobe .castList.drawn{grid-template-columns:repeat(4,1fr);gap:9px}
+ dialog.wardrobe{width:min(95vw,820px,108dvh)}
+ .wardrobe .castList{grid-template-columns:repeat(3,1fr);gap:12px}
+ .wardrobe .castList.drawn{grid-template-columns:repeat(3,1fr);gap:9px}
  .wardrobe .castList.drawn .castCard>span strong{display:block}
  .wardrobe .castList.drawn .castCard{aspect-ratio:.77}
  .wardrobe .castList .castCard{aspect-ratio:.78}
@@ -18,7 +18,7 @@
  .wardrobe .castCard>span strong{font-size:18px}
 }
 @media(max-width:789px){
- .wardrobe .castList{grid-template-columns:repeat(2,1fr);gap:9px}
+ .wardrobe .castList{grid-template-columns:repeat(3,1fr);gap:9px}
  .wardrobe .castList .castCard{aspect-ratio:.92}
 }
 dialog.enginePanel{width:min(94vw,540px)}
@@ -129,4 +129,15 @@ dialog.setup{width:min(560px,94vw)}
 @media(max-width:360px){
  .setup .strength .control:first-child .segment{display:grid;grid-template-columns:repeat(5,1fr)}
  .setup .control{font-size:13px}
+}
+
+.wardrobe .seriesTabs{align-items:center;color:var(--ivory)}
+@media(max-width:620px){
+ .wardrobe .castList.drawn{gap:8px;grid-template-columns:1fr}
+ .wardrobe .castList.drawn .castCard{display:flex;align-items:center;aspect-ratio:auto;height:clamp(78px,15dvh,112px);text-align:left}
+ .wardrobe .faceTile{left:0;transform:none;width:clamp(92px,18dvh,136px)}
+ .wardrobe .castCard>span{position:static;padding:0 0 0 clamp(99px,19dvh,145px);background:none;font-size:12px}
+ .wardrobe .castCard>span strong{display:block;margin-bottom:3px;font-size:18px}
+ .wardrobe .castCard>span small{display:block}
+ .wardrobe .castCard>svg{width:16px}
 }

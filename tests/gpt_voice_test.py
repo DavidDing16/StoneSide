@@ -18,8 +18,9 @@ class VoiceTest(unittest.TestCase):
             for key, (mood, text) in book.items():
                 with self.subTest(role=role, cue=key):
                     self.assertTrue(speech.spec(role, key, mood, text, 1))
-        prompt = speech.spec('mian', 'idle3', 'lan', '我把灯调暗一点，好不好？', 1)
-        self.assertIn('调节的调', prompt)
+        prompt = speech.spec('gem', 'catch1', 'wow', '哎！还给我嘛。', 1)
+        prompt += speech.spec('deep','bxGood1','grin','嗯，这手棋真好。',1)
+        self.assertIn('归还的还', prompt)
         self.assertIn('好坏的好', prompt)
 
     def test_realtime_audio(self):

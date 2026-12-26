@@ -64,8 +64,9 @@ function say(k,mode='event'){
   if(mode==='aside'&&(opt.quiet||activeVoice||now-lastSpeak<7500))return
   lastSpeak=now;spoken=k;hush()
   const entrance=mode==='silent'&&screen==='cover'||k==='hello'||k==='resume'||k.startsWith('start')
-  const alternate={tap2:'wink',tap8:'wink',got3:'wink',right3:'wink',tap4:'stone'}
-  showFace(edition()==='cel'?(entrance?'hero':k==='tap4'?exp:alternate[k]||exp):exp)
+  const alternate={tap2:'wink',tap8:'wink',got3:'wink',right3:'wink'}
+  const reaction=praiseExpression(k)||alternate[k]||exp
+  showFace(edition()==='cel'&&entrance?'hero':reaction)
   $('#subtitle').textContent=text
   $('#listen').disabled=!url
   $('#listen').title=url?'重听':'字幕试演'
@@ -121,12 +122,15 @@ function screenTo(next,title){
 }
 function pair(){return '<span class="pair"><i></i><i></i></span>'}
 function resumeLabel(r){return !r.two&&Object.hasOwn(people,r.who)?'和'+people[r.who][0]+'续弈':'续上这盘棋'}
-const releaseVersion='v0.3.5'
+const releaseVersion='v0.5.0'
 function releaseNotes(){
-  const snow=comp()==='snow'
   modal('更新说明','<div class="releaseNotes"><small>'+releaseVersion+'</small>'+
+    '<h3>角上见</h3><p>三位棋伴学会了 40 条局部变化，补录了 99 句定式对白。19 路对弈时，她们偶尔会聊聊你爱下的定式，或者发现你换了招。各自的棋册里可以看看她们记住了什么。</p>'+
+    '<p>人类棋风下，只有所选段位很少这样走、没对上已知变化，且常规引擎复核后仍明显吃亏，才会对定式提出疑问。</p>'+
+    '<h3>刚才这步真好</h3><p>三位棋伴补录了 33 句棋评，夸你时会说清楚是刚才那一步，还是连着几手好棋。她们会从棋盘上抬起头来，再冲你笑一笑。</p>'+
+    '<h3>三位棋伴</h3><p>双星竖起猫耳，大肥鱼打着瞌睡。两人都有了新立绘、独立配音和自己的棋册。她们也会读棋、夸妙手、记住你留下的一手。旧棋伴的未完棋局由当前棋伴接着下。</p>'+
     '<h3>手机棋色</h3><p>修复部分手机在夜间模式或高对比度下把白棋标记显示成黑色的问题。对局和存档不受影响。</p>'+
-    '<h3>白汐在读棋</h3><p>白汐占角时落子很快，遇到复杂变化会低头看棋、闭目推演，想好后再抬手。19 路人类棋风对局中，她会趁思考时复核局面，更及时地回应好棋和妙手。想下快棋，可在偏好设置里打开「白汐快速应手」。</p>'+
+    '<h3>白汐在读棋</h3><p>白汐占角时落子很快，遇到复杂变化会低头看棋、闭目推演，想好后再抬手。19 路人类棋风对局中，她会趁思考时复核局面，更及时地回应好棋和妙手。想下快棋，可在偏好设置里打开「快速应手」。</p>'+
     '<h3>好棋，白汐看见了</h3><p>第 21 手起，白汐会留意难想到的好棋、妙手和连续好棋。抓住她的失误时，她也会认栽。到「偏好设置 → 留声簿 → 潮声」可试听 15 句新配音。</p>'+
     '<h3>手机棋盘</h3><p>修复部分手机中途只剩选点和红圈的问题。切回前台时，会按当前棋局重新画出棋盘和棋子。</p>'+
     '<h3>局势变化</h3><p>结合应手后的胜率和目数判断失误，后半盘更看重胜率。普通提醒不会打断语音，快棋来不及复核就跳过。</p>'+
@@ -135,7 +139,7 @@ function releaseNotes(){
     '<h3>白汐的棋册</h3><p>选中白汐后，首页「我的棋谱」旁就能翻开棋册。有未下完的棋也能看第一章，不会影响续弈。</p>'+
     '<h3>三段故事，六十五句新配音</h3><p>听一罐风，留一手棋，等她数到第二百零一朵浪花。新插画和千问灵心配音已加入，默认配乐换成了古琴风格的《留白》。</p>'+
     '<h3>白汐复盘</h3><p>19 路人类棋风对弈中，浏览器从第 9 手起在后台复核。终局后可回看前三候选和值得再摆的棋。</p></div>'+
-    '<div class="row">'+btn('关闭','','close','minor')+btn(snow?'打开白汐的棋册':'切换到白汐看棋册','book','openDiary','primary')+'</div>')
+    '<div class="row">'+btn('关闭','','close','minor')+btn('打开'+pal()+'的棋册','book','openDiary','primary')+'</div>')
 }
 function cover(silent=false){
   invalidate();stopCoda();screenTo('cover');landscape(opt.scene)
@@ -146,11 +150,10 @@ function cover(silent=false){
     '<div class="dedicate"><i></i><span id="tagline">与龙同弈</span><i></i></div>'+
     '<div class="menu">'+btn(pair()+'<span id="startLabel">'+(res?resumeLabel(slot):'和'+pal()+'对弈')+'</span>'+icon('next'),'',res?'continue':'setup','primary start')+
     '<nav>'+(res?btn('新开一盘','play','setup'):'')+btn('我的棋谱','history','records')+
-    btn('白汐的棋册','book','tide:diary','homeDiary','id="homeDiary"'+(comp()==='snow'?'':' hidden'))+'</nav></div></section>'+
+    btn(pal()+'的棋册','book','tide:diary','homeDiary','id="homeDiary"')+'</nav></div></section>'+
     btn(releaseVersion+icon('next'),'','releaseNotes','versionLink','title="查看更新说明" aria-label="'+releaseVersion+'，查看更新说明"')
   if(online)showStarInvite()
-  let h=new Date().getHours()
-  say(comp()==='snow'?Baixi.greeting():!silent?'hello':res?returnLine(slot):h<5?'night':h<17?'day':pick('helloAgain',2)==='helloAgain1'?'hello2':'hello3','silent')
+  say(Baixi.greeting(),'silent')
   tune('qin')
   refreshName()
 }

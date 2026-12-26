@@ -137,6 +137,8 @@ self.onmessage=async({data})=>{
       // Optional work only after the actual move has already been returned.
       const {id,deadline}=data,start=Date.now()
       if(start+data.estimate>=deadline)return postMessage({id})
+      if(data.checkRank>=1&&data.checkRank<=9)
+        return postMessage({id,profile:predict({...data,rank:data.checkRank})})
       const profile=predict({...data,rank:5})
       if(profile.low<.10&&profile.ai<Math.max(.10,profile.low*3)&&
          Date.now()+Math.max(data.estimate,(Date.now()-start)*1.2)<deadline)

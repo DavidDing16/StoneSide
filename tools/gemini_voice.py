@@ -15,16 +15,12 @@ URL = 'https://generativelanguage.googleapis.com/v1beta/interactions'
 MODEL = 'gemini-3.8-flash-tts'
 DEMO = ('idle3', 'catch3', 'night', 'sharp1')
 CAST = {
-    'mian': ('Leda', '年轻女生，睡前和恋人下棋，声音轻，机灵爱逗人，别刻意卖萌。'),
-    'run': ('Autonoe', '运动后神清气爽，直接明快，有一点不服输。'),
-    'ink': ('Vindemiatrix', '安静的读书人，爱推敲，说到结尾稍稍放慢。'),
-    'jazz': ('Gacrux', '成熟松弛，嗓音偏低，懂得在笑点前停半拍。'),
     'snow': ('Aoede', '温柔从容，尾音很轻，偶尔拿老朋友打趣。'),
-    'claude': ('Callirrhoe', '喜欢读书的大小姐，清冷从容，偶尔忍不住轻笑。'),
     'gem': ('Zephyr', '灵动好奇，发现妙手时情不自禁地加快语速。'),
-    'deep': ('Achernar', '说话温和体贴，笑意藏在话里。')
+    'deep': ('Achernar', '软萌慵懒，轻声带一点鼻音。')
 }
 MOODS = {
+    'soft': '轻声赞许。', 'ponder': '沉吟一下。', 'startled': '意外地一愣。',
     'grin': '有些得意，忍住笑。', 'wink': '带一点狡黠的笑意。',
     'think': '一边算棋一边说，犹豫一下。', 'pout': '小声懊恼，语气自然。',
     'wow': '先是意外，随即反应过来。', 'lan': '像平常聊天一样。'
@@ -96,14 +92,14 @@ def render(payload, key, dst):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('actors', nargs='*', help='Role IDs, default mian')
+    p.add_argument('actors', nargs='*', help='Role IDs, default snow')
     selection = p.add_mutually_exclusive_group()
     selection.add_argument('--keys', nargs='+', help='Line IDs')
     selection.add_argument('--all', action='store_true', help='All lines for selected roles, or the whole cast')
     p.add_argument('--voice', help='Override prebuilt speaker for one role')
     p.add_argument('--live', action='store_true', help='Use Gemini API. Charges may apply.')
     args = p.parse_args()
-    roles = list(dict.fromkeys(args.actors or (CAST if args.all else ['mian'])))
+    roles = list(dict.fromkeys(args.actors or (CAST if args.all else ['snow'])))
     if not set(roles) <= CAST.keys() or args.voice and len(roles) != 1:
         p.error('Check role names. --voice is only for a single role.')
     try:

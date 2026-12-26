@@ -100,12 +100,13 @@ def mark_dead(n,b,ownership):
     return sorted(dead)
 
 def validate(data):
-    if type(data) is not dict or set(data)-{'style'}!={'action','n','moves','level'}:
+    if type(data) is not dict or set(data)-{'style','checkJoseki'}!={'action','n','moves','level'}:
         raise Illegal('请仅提交动作、棋盘大小、着手序列和棋力档位')
     action,n,moves,level=(data[k] for k in ('action','n','moves','level'))
     if action not in ('move','analyze','dead','scan'):raise Illegal('不支持该操作')
     if type(n) is not int or n not in (9,13,19):raise Illegal('仅支持九、十三或十九路')
     if type(moves) is not list or len(moves)>1200:raise Illegal('棋谱格式不对或过长')
+    if type(data.get('checkJoseki',False)) is not bool:raise Illegal('定式参数无效')
     if level not in (*RANKS,'max'):raise Illegal('棋力档位无效')
     if not isinstance(data.get('style','plain'),str):raise Illegal('棋风无效')
     return action,n,moves,level
@@ -183,7 +184,7 @@ class Kata:
             normal=next(x['internalName'] for x in models if not x['usesHumanSLProfile'])
             human=next((x['internalName'] for x in models if x['usesHumanSLProfile']),None)
             if p['human'] and not human:raise EngineError('未加载 Human SL')
-            self.info=dict(ok=True,engine='KataGo v'+version['version'],model=normal+(' + '+human if human else ''),
+            self.info=dict(ok=True,joseki=True,engine='KataGo v'+version['version'],model=normal+(' + '+human if human else ''),
                 levels=LEVELS if human else LEVELS[-1:],styles=list(STYLES),threads=p['threads'],
                 visits=p['visits'],default='4d' if human else 'max',human=bool(human),
                 note=('Human SL 模仿相应段级的选点风格。小棋盘仅供风格参考，实际棋力未做段位认证。'
@@ -256,7 +257,7 @@ class Kata:
         self.memo[key]=(out,evidence)
         return out
 
-    def pulse(self,n,moves,best,result,study=False):
+    def pulse(self,n,moves,best,result,study=False,check=None):
         # Orient every snapshot to the same player, the computer.
         now,_=self.trace(n,moves,result)
         if best<0 or len(moves)<3 or min(moves[-2:])<0:return None
@@ -274,6 +275,21 @@ class Kata:
                 h,q=profile
                 alt=max((i for i in range(n*n) if i!=moves[-1]),key=h.__getitem__)
                 data['study']=dict(low=h[moves[-1]],ai=q[moves[-1]],alt=alt)
+            # Reuse the ordinary pre-move policy for 5d if present. For other
+            # ranks only read the human and main policy heads, never sample a move.
+            if check and not data['top']:
+                pair=profile if check=='5d' else None
+                if not pair:
+                    try:
+                        raw=self.request(dict(boardXSize=n,boardYSize=n,komi=7.5,rules=RULES,
+                            moves=[['BW'[t%2],gtp(n,i)] for t,i in enumerate(moves[:-1])],
+                            maxVisits=1,includePolicy=True,
+                            overrideSettings={'ignorePreRootHistory':False,'humanSLProfile':'rank_'+check}))
+                        pair=(raw.get('humanPolicy'),raw.get('policy'))
+                    except EngineError:
+                        pass
+                if pair and all(isinstance(p,list) and len(p)==n*n+1 for p in pair):
+                    data['joseki']=dict(rank=int(check[0]),human=pair[0][moves[-1]],ai=pair[1][moves[-1]])
             prior_key=(n,tuple(moves[:-2]))
             if prior_key in self.memo:data['priorBlackWin']=self.memo[prior_key][1].get('blackWin')
         return data
@@ -326,7 +342,9 @@ class Kata:
                 best=random.choices(allowed,weights=w,k=1)[0]
         if play(b,best,c,previous,adj(n)) is None:raise EngineError('引擎候选与当前棋局不匹配，请重试')
         study=n==19 and len(moves)>=19 and style_for(data)=='snow' and bool(self.opt['human'])
-        return dict(ok=True,move=best,pulse=self.pulse(n,moves,best,result,study))
+        check=level if (data.get('checkJoseki') and human and level.endswith('d') and
+                        n==19 and 5<=len(moves)<=100) else None
+        return dict(ok=True,move=best,pulse=self.pulse(n,moves,best,result,study,check))
 
 engine=Kata()
 atexit.register(engine.close)

@@ -32,7 +32,7 @@ const ctx=vm.createContext({F,screen:'game',rankURL:true,localEngine:false,seria
   whoTurn:g=>g.moves.length%2+1,say(){},humanMode:g=>/^human/.test(g.level),
   btn:(name,icon,key)=>key,closeModal(){},seek:i=>ctx.sought=i,vary:()=>ctx.varied=true,
   modal:(title,content)=>ctx.content=content})
-vm.runInContext(['cast','events','corner','reading','companion','baixi-core','baixi'].map(src).join('\n')+'\nthis.tide=Baixi',ctx)
+vm.runInContext(['cast','events','corner','reading','companion','joseki','baixi-core','baixi'].map(src).join('\n')+'\nthis.tide=Baixi',ctx)
 function game(){
   const g=ctx.game=position()
   g.h=[F.empty(19)];g.loss=[];g.moves=[];g.shore.seen=[31]
@@ -263,12 +263,16 @@ async function check(){
   if(process.argv[2]){
     const dir=process.argv[2],page=fs.readFileSync(path.join(dir,'index.html'),'utf8')
     const voices=JSON.parse(page.match(/const voices=(.+);/)[1])
-    assert.equal(Object.keys(lines).length,65)
+    assert.equal(Object.keys(lines).length,98)
     for(const [key,line] of Object.entries(lines)){
       const clip=voices.snow[key]
       assert.deepEqual(clip.slice(0,2),line)
       assert(fs.statSync(path.join(dir,clip[2])).size>8000)
-      for(const [role,book] of Object.entries(voices))if(role!=='snow')assert(!(key in book))
+      for(const [role,book] of Object.entries(voices))if(role!=='snow'){
+        assert.deepEqual(book[key].slice(0,2),require('../assets/voice/'+role+'.json')[key])
+        assert(book[key][2].startsWith('assets/voice/'+role+'/'))
+        assert(fs.statSync(path.join(dir,book[key][2])).size>2000)
+      }
     }
     assert(page.includes('art/baixiStory.'))
   }

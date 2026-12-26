@@ -13,20 +13,30 @@ with sync_playwright() as pw:
         page.locator(f'button[data-act="{action}"]:visible').first.click()
     page.goto(page_file.as_uri(),timeout=45000)
     click('cast')
-    for role in ('snow','claude','gem','deep'):
+    assert page.locator('.castCard').count()==3
+    for role in ('snow','gem','deep'):
         click('who:'+role)
         click('mood')
         page.wait_for_function("""k=>liveStage?.role===k && liveStage.joints.mouth?.x>.04 &&
             speechShapes.get(k+'/tap2')?.length && portrait.querySelectorAll('canvas').length===1""",arg=role)
+        for key,expression in [('bxGood1','admire'),('bxFine2','brilliant'),('bxTop','streak'),('bxRun2','streak')]:
+            page.evaluate('key=>say(key)', key)
+            assert page.evaluate('liveStage.exp')==expression
+            assert page.evaluate('voice.src===voiceBook()[spoken][2]')
+        page.evaluate("say('bxHmm')")
+        assert page.evaluate("liveStage.exp===voiceBook().bxHmm[0]")
         click('cast')
     click('motion')
-    assert page.evaluate('!liveStage && !!portrait.querySelector("canvas")')
-    for i in range(6):click('mood')
-    page.set_viewport_size({'width':390,'height':844})
-    click('motion')
-    click('collection:lens')
-    click('who:mian')
     assert page.evaluate('!liveStage && !portrait.querySelector("canvas")')
+    page.set_viewport_size({'width':390,'height':844})
+    for role in ('gem','deep','snow'):
+        click('who:'+role)
+        for i in range(6):
+            click('mood')
+            assert page.locator('.castCard.on .faceTile i').get_attribute('data-frame')=='new'+role+'-'+str(i)
+    click('motion')
+    click('close')
+    page.wait_for_function("liveStage?.role==='snow'")
     assert not errors,errors
     browser.close()
-    print('Offline animated portraits, per-character audio, motion toggle and camera transition passed.')
+    print('Offline animated portraits, per-character audio, motion toggle and six expressions per role passed.')

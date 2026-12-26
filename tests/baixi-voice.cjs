@@ -1,19 +1,19 @@
 // Use the real observer and delivery code, with playback and time under test control.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict')
 const F=require('../rules/fullgo.js')
-const voices={snow:{...require('../assets/voice/snow.json'),...require('../assets/voice/baixi.json')}}
-const script=['cast','events','corner','reading','companion','baixi-core','baixi'].map(k=>
+const voices={gem:require('../assets/voice/gem.json'),deep:require('../assets/voice/deep.json'),snow:{...require('../assets/voice/snow.json'),...require('../assets/voice/baixi.json')}}
+const script=['cast','events','corner','reading','companion','joseki','baixi-core','baixi'].map(k=>
   fs.readFileSync(path.resolve(__dirname,'../web',k+'.js'),'utf8')).join('\n')
 const pos=p=>'ABCDEFGHJKLMNOPQRST'.indexOf(p[0])+19*(19-Number(p.slice(1)))
-function setup(color=1){
-  const game={color,n:19,h:[F.empty(19)],moves:[],loss:[],status:'play',mode:'go',who:'snow'}
+function setup(color=1,who='snow'){
+  const game={color,n:19,h:[F.empty(19)],moves:[],loss:[],status:'play',mode:'go',who}
   const words=[]
   let now=100000,ended
   const ctx=vm.createContext({game,voices,F,screen:'game',rankURL:null,serial:0,sheet:{open:false},
     document:{addEventListener(){},hidden:false},opt:{who:'snow'},Date:{now:()=>now},
     read:()=>({}),store:()=>true,saveSlot(){},setInterval(){},slot:null,
     lastSpeak:0,activeVoice:0,voice:{addEventListener(event,fn,o){assert.equal(event,'ended');assert(o.once);ended=fn}},
-    say(key){assert(voices.snow[key],key);words.push(key);ctx.lastSpeak=ctx.activeVoice=now}})
+    say(key){assert(voices[who][key],key);words.push(key);ctx.lastSpeak=ctx.activeVoice=now}})
   vm.runInContext(script+'\nthis.b=Baixi',ctx)
   const finish=()=>{ctx.activeVoice=0;const cb=ended;ended=null;cb?.()}
   function play(p,seconds=1){
@@ -25,9 +25,9 @@ function setup(color=1){
   ctx.b.enter(game,color===1?'startB':'startW')
   return {play,finish,ctx,words,game}
 }
-for(const [anchor,p,key] of [['D4','F3','bxApproach'],['D4','D6','bxHigh'],['D4','C3','bxInvade'],
+for(const who of ['snow','gem','deep'])for(const [anchor,p,key] of [['D4','F3','bxApproach'],['D4','D6','bxHigh'],['D4','C3','bxInvade'],
   ['C4','E3','bxApproach'],['C4','F3','bxApproach'],['C4','E4','bxHigh'],['C4','F4','bxHigh']]){
-  const {play,finish,words}=setup()
+  const {play,finish,words}=setup(1,who)
   play('Q16');play(anchor);finish();play(p,2)
   assert.deepEqual(words,['startB',key],anchor+' '+p)
 }

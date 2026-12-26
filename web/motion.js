@@ -54,6 +54,56 @@ function perform(role,exp){
   }
   liveStage.exp=exp
   liveStage.beat=performance.now()
+  // The evaluation arrives after the partner has replied. Look at the
+  // player's stone even if they play again before the line has finished.
+  liveStage.praisePoint=screen==='game'?game.moves.at(-2):-1
+}
+function admiration(s,pose,age,power){
+  const gem=s.role==='gem',deep=s.role==='deep',streak=s.exp==='streak'
+  const t=age/(gem ? .87 : deep ? 1.18 : 1)
+  const beat=(at,width)=>Math.exp(-(((t-at)/width)**2))
+  const study=beat(.18,.19),lift=power*beat(.59,.26)
+  const smile=beat(1.25,.63)
+  const nod=beat(1.18,.17)+(streak ? .85*beat(1.63,.17) : 0)
+  const point=s.praisePoint,n=game?.n
+  pose.down+=.85*study
+  pose.turn+=study*(point>=0&&n?5*(point%n)/(n-1)-4:-2)
+  pose.nod+=9*study-24*lift+12*nod
+  pose.lean+=(gem?16:9)*lift
+  pose.tilt+=(deep?-.12:.085)*lift+.065*smile
+  pose.wow=.48*lift
+  pose.smile+=.53*smile
+  pose.light=power*(beat(.62,.23)+.38*beat(1.04,.28))
+  // Keep the iris visible through the highlight, then soften the gaze.
+  pose.blink*=1-Math.min(1,2*beat(.68,.42))
+  pose.lids=.24*smile
+  if(gem){
+    pose.flick[0]-=.18*lift
+    pose.flick[1]-=.15*power*beat(.72,.16)
+    pose.surprise+=.58*lift
+  }else if(deep){
+    pose.lift+=power*beat(.82,.32)
+    pose.blink=Math.max(pose.blink,.42*study)
+  }else pose.arm+=.105*lift
+}
+// Small reflected lights inside the painted iris, clipped to its aperture.
+function eyeLight(c,x,y,r,light){
+  if(!light||light<.015)return
+  c.save()
+  c.translate(x,y)
+  c.globalAlpha=Math.min(1,light)
+  const halo=c.createRadialGradient(0,0,0,0,0,r*1.65)
+  halo.addColorStop(0,'#fffddb')
+  halo.addColorStop(.45,'#ffdf8680')
+  halo.addColorStop(1,'#ffe59200')
+  c.fillStyle=halo
+  c.fillRect(-2*r,-2*r,4*r,4*r)
+  const size=r*(.38+.62*light)
+  c.scale(size,size)
+  c.fillStyle='#fffef3'
+  c.fill(new Path2D('M0 -1.25 Q.12 -.13 1 0 Q.12 .13 0 1.25 Q-.12 .13 -1 0 Q-.12 -.13 0 -1.25'))
+  c.beginPath();c.arc(.84,.63,.19,0,Math.PI*2);c.fill()
+  c.restore()
 }
 function animatePortrait(ms){
   const s=liveStage
@@ -77,9 +127,9 @@ function animatePortrait(ms){
     pout=+(s.exp==='pout'),wink=+(s.exp==='wink'),wow=+(s.exp==='wow')
   // Bai Xi's journal smile, double take and glance from board to player.
   const warm=+(s.exp==='soft'),surprised=+(s.exp==='startled'),read=+(s.exp==='ponder')
-  // Bai Xi studies the board, sometimes closing her eyes to read ahead.
-  const trace=+(s.role==='snow'&&s.exp==='trace'),reflect=+(s.role==='snow'&&s.exp==='reflect')
-  const poised=+(s.role==='snow'&&s.exp==='poise')
+  // Each partner studies the board, sometimes closing her eyes to read ahead.
+  const trace=+(s.exp==='trace'),reflect=+(s.exp==='reflect')
+  const poised=+(s.exp==='poise')
   const sweep=trace*(pulse(.52,.37)-pulse(1.34,.45)+.5*pulse(2.36,.47))
   const closeEyes=reflect*Math.min(1,1.4*pulse(1.02,.60))
   const glance=read*(.84*pulse(.68,.62)+.52*pulse(1.64,.44))+.85*trace+.65*reflect
@@ -110,6 +160,26 @@ function animatePortrait(ms){
     wink:wink*Math.min(1,pulse(.43,.19)*1.5),smile:joint('smile',smile+.36*wink+
       poised*.42+warm*(.4+.48*pulse(.76,.34))+surprised*.52*pulse(1.48,.56),9),
     pout:joint('pout',pout+.65*think+.33*glance,9),wow:joint('wow',wow+surprised*pulse(.32,.39),11),mouth,wide}
+  if(s.role==='gem'){
+    // The ears follow each other; the fingertip follows the cheek independently.
+    const alert=trace+read+wink+wow+poised
+    pose.flick=[joint('left',-.16*alert*pulse(.24,.12),23),
+      joint('right',-.15*alert*pulse(.51,.13),22)]
+    pose.tapping=joint('tap',(trace+think+read+wink)*(pulse(.42,.16)+.88*pulse(1.1,.15)),15)
+    pose.turn+=2.6*sweep
+    pose.nod-=joint('bounce',12*(smile+poised+wink)*pulse(.27,.21),13)
+  }else if(s.role==='deep'){
+    // The eyelids sink before the head, the flukes catch up on the rebound.
+    const doze=reflect*pulse(.98,.72)+.42*(read+think)*pulse(1.21,.69)
+    pose.doze=joint('doze',doze,6)
+    pose.lift=joint('lift',(poised+wow+wink)*pulse(.39,.29)+reflect*pulse(1.95,.34),7)
+    pose.blink=Math.max(pose.blink,Math.min(1,doze*1.4),.23*(1-wow-smile-wink-poised))
+    pose.tilt+=.115*pose.doze+.038*Math.sin(.75*t)
+    pose.nod+=18*pose.doze-11*pose.lift
+    pose.lean-=14*pose.doze
+  }
+  const power=s.exp==='brilliant' ? 1 : s.exp==='streak' ? .85 : s.exp==='admire' ? .69 : 0
+  if(power&&a<4)admiration(s,pose,a,power)
   if(s.role==='snow')drawSnow(s.ctx,pose)
   else drawCompanion(s.ctx,s.role,s.atlas,pose)
 }
@@ -161,6 +231,7 @@ function snowEyes(c,s){
     c.clip(new Path2D('M-25 1 Q-12 -9 5 -6 Q23 -5 33 8 Q15 14 -5 13 Q-19 12 -25 1'))
     c.scale(right?-1:1,1)
     c.drawImage(snowAtlas,x-42,y-14,84,34,-42+s.turn,-14+3.5*s.down,84,34)
+    eyeLight(c,s.turn-3,2+3.5*s.down,8,s.light)
     c.restore()
     // The lid follows a curved lash line. Its underside carries a warm shadow.
     const close=Math.max(s.blink,right?0:s.wink,s.smile>.56?s.smile:0)

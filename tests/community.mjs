@@ -38,7 +38,8 @@ db.close()
 
 let now=0,invite=null
 const saved={},host={append(el){invite=el},insertBefore(el){invite=el}}
-const ctx=vm.createContext({
+const releaseVersion=html.match(/const releaseVersion='([^']+)'/)[1]
+const ctx=vm.createContext({releaseVersion,
   document:{hidden:false,addEventListener(){},createElement(){return {querySelector:()=>({addEventListener(){}}),remove(){invite=null}}}},
   window:{addEventListener(){}},setInterval(){},performance:{now:()=>now},innerWidth:1366,
   read:(k,d)=>saved[k]??d,store:(k,v)=>saved[k]=v,$:s=>s==='#starInvite'?invite:s==='.rankLoad[open]'?null:host,
@@ -75,5 +76,6 @@ ctx.feedbackPanel()
 assert.equal(fields['#message'].value,'测试反馈')
 await ctx.submitFeedback()
 assert.equal(attempts[0],attempts[1])
+assert.equal(JSON.parse(attempts[0]).version,'0.5.0')
 assert.equal(result,'反馈已送达')
 console.log('Network failure, draft recovery and retry passed.')

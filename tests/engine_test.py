@@ -12,7 +12,8 @@ import style,options
 class EngineTests(unittest.TestCase):
     def test_cast_matches_styles(self):
         cast=json.loads((Path(__file__).resolve().parents[1]/'assets/voice/cast.json').read_text(encoding='utf8'))
-        self.assertEqual(set(cast)|{'plain'},set(style.STYLES))
+        # The helper retains five style ids for existing older installations.
+        self.assertEqual(set(cast)|{'plain','mian','claude','run','ink','jazz'},set(style.STYLES))
         data=dict(action='move',n=19,moves=[72],level='4d')
         for role in cast:
             self.assertEqual(s.style_for(dict(data,style=role)),role)
@@ -42,6 +43,22 @@ class EngineTests(unittest.TestCase):
             self.assertTrue(all(.72<x<1.38 for x in data))
             effects.add(data)
         self.assertEqual(len(effects),9)
+    def test_rank_check(self):
+        kata=s.Kata()
+        moves=list(range(9))
+        normal=dict(rootInfo=dict(scoreLead=0,visits=48),moveInfos=[dict(order=0,move='Q16',scoreLead=0,visits=40)])
+        def reply(data):
+            if data['maxVisits']==1:
+                self.assertEqual(data['overrideSettings']['humanSLProfile'],'rank_7d')
+                self.assertEqual(len(data['moves']),8)
+                return dict(humanPolicy=[.003]*362,policy=[.001]*362)
+            return normal
+        with patch.object(kata,'request',side_effect=reply):
+            a=kata.pulse(19,moves,10,normal,check='7d')
+            self.assertEqual(a['joseki'],dict(rank=7,human=.003,ai=.001))
+            self.assertNotIn('joseki',kata.pulse(19,moves,10,normal))
+        with self.assertRaises(s.Illegal):
+            s.validate(dict(action='move',n=19,moves=moves,level='7d',checkJoseki='yes'))
     def test_sides(self):
         for turns,sign in [(4,1),(5,-1)]:
             with patch.object(s.engine,'trace',side_effect=[(7,[]),(3,[4]),(5,[]),(8,[])]):

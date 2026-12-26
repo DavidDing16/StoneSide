@@ -28,7 +28,7 @@ async function init(force,calibrate){
   logits=view('logits',362)
   return {mode,downloadMs:downloaded-start,setupMs:now()-downloaded,memory:wasm.memory.buffer.byteLength}
 }
-function predict({rank,moves,sym=0,calibrate=false,style="plain",inspect=-1}){
+function predict({rank,moves,sym=0,calibrate=false,style="plain",inspect=-1,checkRank=0}){
   const t=now(),h=[empty(19)]
   for(let j=0;j<moves.length;j++){
     const v=play(h.at(-1),moves[j],1+j%2,h)
@@ -49,10 +49,11 @@ function predict({rank,moves,sym=0,calibrate=false,style="plain",inspect=-1}){
   const raw=now()-t
   // Look at a player's decision without sampling a reply or applying style.
   if(inspect>=0){
-    if(rank===9)return {high:prob[inspect]}
+    if(rank===9&&!checkRank)return {high:prob[inspect]}
     let alt=-1
     for(const i of valid)if(i<361&&i!==inspect&&(alt<0||prob[i]>prob[alt]))alt=i
     const base=FullGo.baseline(h.at(-1),1+moves.length%2,h,sym,moves.at(-1))
+    if(checkRank)return {rank,human:prob[inspect],ai:base.prob[inspect]}
     return {low:prob[inspect],ai:base.prob[inspect],alt}
   }
   const weights=new Float64Array(prob)

@@ -83,6 +83,7 @@ function engine(action,g=game){
   const {h,moves,level,n,mode}=g
   if(rankURL&&action==='move'&&humanMode(g))return humanMove(g)
   if(localEngine&&mode==='go')return withStyle(data=>api('go',data),{
+    ...(srv?.joseki&&action==='move'&&moves.length>=5&&!opt.quiet&&Joseki.read(g)?.expected?{checkJoseki:true}:{}),
     action,n,moves:moves.slice(),level:String(level),style:opt.style&&action==='move'?comp():'plain'
   },srv?.styles)
   return work(mode==='quick'?'quick':action,{b:h.at(-1),h,color:whoTurn(g),level,last:moves.at(-1)})
@@ -117,7 +118,7 @@ function setup(){
     (!quick&&!c.two&&localEngine&&srv?.note?'<small>'+esc(!srv.human?srv.note:c.level==='max'?'全力档使用常规搜索。':c.n===19?('段位为选点参考。'+(opt.style?pal()+' · '+people[comp()][2]:'已关闭棋伴专属棋风。')):'人类棋风在小棋盘上仅作参考。')+'</small>':'')+
     (rankURL&&humanMode(c)?'<small>段位为人类选点参考。<span id="rankNote">'+rankNoteText()+'</span></small>':'')+
     (online&&!quick&&!c.two?engineChoice():localEngine&&!quick&&!c.two?'<div class="engineLinks">'+btn('KataGo 设置','gear','config:setup','link')+btn('段位依据','book','detailsRank','link')+'</div>':'')+
-    (!quick&&!c.two&&comp()==='snow'?Baixi.link():'')+
+    (!quick&&!c.two?Baixi.link():'')+
     (slot?'<p class="gold">原有对局将收进「我的棋谱」，可从那里继续。</p>':'')+
     '<div class="row">'+btn('规则','book','help','minor')+(needs?btn('重连','retry','connect','primary'):btn('开局','next','start','primary'))+'</div>','setup')
 }

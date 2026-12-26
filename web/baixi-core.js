@@ -1,5 +1,6 @@
 // Character policy. Engine, clock, observation and dialogue delivery are kept separate.
 function whiteTide(F,observe){
+  const joseki=typeof module!=='undefined'?require('./joseki.js'):Joseki
   const lines=typeof module!=='undefined'?require('../assets/voice/baixi.json'):voices.snow
   function eligible(g){return g?.mode==='go'&&!g.pid&&!g.two&&!g.imported&&[9,13,19].includes(g.n)}
   function trim(g){
@@ -35,10 +36,11 @@ function whiteTide(F,observe){
   }
   function probe(g,p){
     const s=g.shore,j=p?.moveNo,root=p?.evidence?.[0],browser=p?.source==='browser'
-    if(!s||!Number.isInteger(j)||j<9||j>=g.moves.length||j%2!==g.color%2||
+    if(!s||!Number.isInteger(j)||j<5||j>=g.moves.length||j%2!==g.color%2||
        !s.seen.includes(j)||!s.seen.includes(j+1)||j<=(s.probes.at(-1)?.ply||0)||
        g.moves[j-1]<0||g.moves[j]<0||typeof p.top!=='boolean'||
        !Number.isFinite(root?.visits)||root.visits<(browser?32:48))return
+    if(j<9&&!joseki.read(g,j)?.expected)return
     const cs=root.candidates||[]
     if(![p.now,p.after,p.before].every(Number.isFinite))return
     const drop=p.now-p.before,kept=p.after-p.before
@@ -54,7 +56,13 @@ function whiteTide(F,observe){
     if(!caught&&(forced?!(severity&&cs[0][0]!==g.moves[j-1]):cs.filter(a=>a[0]>=0&&a[1]>=3).length<2))return
     const sample={ply:j,top:p.top,loss:severity>0,major:severity===2,caught,source:browser?'browser':'local',
       level:String(g.level),visits:root.visits}
-    if(!browser&&p.top&&p.study){
+    const local=joseki.read(g,j)
+    if(local?.depth>=3)sample.book=true
+    if(local?.expected){
+      sample.best=cs[0]?.[0]
+      sample.clear=drop>=3&&kept>=3||winNow>=12&&winAfter>=12
+    }
+    if(!browser&&p.top&&p.study&&!sample.book){
       const choices=cs.map(([move,visits,blackLead])=>({move,visits,blackLead}))
       const sign=g.color===1?-1:1
       const before={backend:'katago',visits:root.visits,choices,blackLead:sign*p.before,blackWin:root.blackWin}
@@ -89,7 +97,7 @@ function whiteTide(F,observe){
   // Compare the searched position both before and after the actual reply.
   // No extra searches on the player's clock. A decided game can still earn 'good'.
   function grade(g,j,profile,before,now,after){
-    if(j<=20||!profile||!closeChoice(before,g.moves[j-1],g.color))return
+    if(j<=20||joseki.read(g,j)?.depth>=3||!profile||!closeChoice(before,g.moves[j-1],g.color))return
     const {low,ai,high=0}=profile
     if(![low,ai,high].every(x=>Number.isFinite(x)&&x>=0&&x<=1))return
     const support=Math.max(ai,high),sign=g.color===1?1:-1
@@ -112,11 +120,11 @@ function whiteTide(F,observe){
   }
   function compliment(g){
     const s=g.shore,i=g.moves.length,last=s.probes.at(-1)
-    if(!last?.top||last.ply<=20||i!==last.ply+1||last.level!==String(g.level))return
+    if(!last?.top||last.book&&!last.caught||last.ply<=20||i!==last.ply+1||last.level!==String(g.level))return
     const series=s.probes.slice(-5)
     const streak=series.length===5&&series.every((r,k)=>r.ply>20&&r.top&&
       r.level===last.level&&r.source===last.source&&r.ply===last.ply-8+2*k)&&
-      !series.every(r=>r.easy)
+      !series.some(r=>r.book)&&!series.every(r=>r.easy)
     const tag=last.caught?'caught':last.grade==='fine'?'fine':streak?'strength':last.grade
     if(!Object.hasOwn(pools,tag))return
     const past=s.spoken.filter(r=>r[2]===tag)
@@ -126,7 +134,7 @@ function whiteTide(F,observe){
   }
   function surprise(g,interrupt){
     const s=g.shore,i=g.moves.length,last=s.probes.at(-1)
-    if(!last?.loss||last.ply!==i-1||last.level!==String(g.level)||interrupt&&!last.major)return
+    if(!last?.loss||last.ply<9||last.ply!==i-1||last.level!==String(g.level)||interrupt&&!last.major)return
     const previous=s.spoken.filter(r=>r[2]==='surprise')
     if(i-(previous.at(-1)?.[0]??-100)<(last.major?6:12))return
     // Prefer a brief interjection over a longer question when cutting in.
@@ -186,6 +194,12 @@ function whiteTide(F,observe){
     if(!mine&&t.length===2)return pick('risk','bxDouble')
     if(!mine&&t.length===1&&t[0].stones.length>=6&&t[0].releases.length)return pick('risk','risk3')
     if(!t.length&&e.saved>=2&&!e.captured.length)return pick('save',mine?'bxRun':'bxOut')
+    const local=options.local
+    if(!mine&&local?.depth>=3){
+      if(!t.length&&!e.captured.length)return joseki.pick(g,local,options.book,options.greeting?Infinity:options.elapsed)
+      return
+    }
+    if(local?.expected||mine&&local?.depth>=3)return
     if(!mine&&c&&i<=80){
       if(c.key==='approach')return pick('approach',c.shape.endsWith('高挂')?'bxHigh':'bxApproach')
       if(c.key==='invade33')return pick('invade',c.previousInvasion?'bxAgain':'bxInvade')
