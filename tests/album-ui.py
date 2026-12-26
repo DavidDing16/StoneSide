@@ -257,6 +257,46 @@ def source(browser,url,errors):
     return data
 
 
+def protection(browser,url,errors):
+    # Do not ask for storage permission in CI. Simulate providers, including a
+    # blocked origin, while checking the real controls and backup path.
+    p=page_of(browser,url,390,844,errors)
+    for answer in ['yes','no','blocked','missing','existing','late']:
+        p.evaluate("""answer=>{
+          window.attempts=0
+          Object.defineProperty(navigator,'storage',{configurable:true,value:answer==='missing'?{}:{
+            persisted:async()=>answer==='existing',
+            persist:async()=>{
+              attempts++
+              if(answer==='blocked')throw Error('Storage unavailable')
+              if(answer==='late')return new Promise(done=>window.settle=done)
+              return answer==='yes'
+            }
+          }})
+        }""",answer)
+        click(p,'records');click(p,'album:travel')
+        check=p.locator('#localProtection')
+        check.wait_for()
+        assert p.evaluate('attempts===0')
+        if answer in ('existing','missing'):
+            assert p.locator('[data-act="luggage:persist"]').count()==0
+        else:
+            click(p,'luggage:persist')
+            assert p.evaluate('attempts===1')
+        assert p.locator('[data-act="luggage:export"]').is_enabled()
+        if answer=='no':
+            assert '未批准' in check.inner_text()
+        elif answer not in ('blocked','missing','late'):
+            assert '已允许' in check.inner_text()
+        elif answer!='late':
+            assert '定期下载备份' in check.inner_text()
+        click(p,'close')
+        if answer=='late':
+            p.evaluate("settle(true)")
+            assert p.evaluate("!sheet.open")
+    p.close()
+
+
 def restore(browser,url,errors,backup):
     p=page_of(browser,url,1366,900,errors)
     def load(data):
@@ -567,6 +607,7 @@ if __name__=='__main__':
         errors=[]
         b=pw.chromium.launch(executable_path=os.environ.get('STONESIDE_BROWSER'))
         data=source(b,url,errors)
+        protection(b,url,errors)
         restore(b,url,errors,data)
         merge(b,url,errors,data)
         quota(b,url,errors)

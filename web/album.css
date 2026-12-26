@@ -136,3 +136,5 @@ body[data-screen=review] .playArea{grid-template-columns:minmax(0,1fr)}
 .folioLetter cite{display:block;font:600 15px/1.6 var(--serif);letter-spacing:.24em;color:var(--gold);text-align:right}
 #nextVisit{font:15px/1.65 var(--serif);color:var(--ivory);margin-top:4px}
 #nextVisit:empty{display:none}
+
+#localProtection{display:block;margin-top:12px}
