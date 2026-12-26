@@ -18,7 +18,8 @@ for f in discovery engine_test gpt_voice_test pronunciation mobile-board; do
 done
 python -B tools/build.py
 python -B ops/offline.py
-for f in mobile-colors joseki-ui trio; do
+for f in mobile-colors joseki-ui trio album-ui; do
   python -B "tests/$f.py" "$site"
 done
+python -B studio/life/ui.py "$site"
 python -B ops/play.py "$site"

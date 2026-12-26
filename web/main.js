@@ -127,8 +127,9 @@ function dispatch(act){
     case 'askCount':return modal('现在数棋？','<p>可以先查看死子和点目，再决定是否续弈。</p><div class="row">'+btn('取消','','close','minor')+btn('数棋','mark','count','primary')+'</div>')
     case 'count':closeModal();return startCount()
     case 'unmark':game.dead=[];saveSlot();return update()
-    case 'keep':game.status='play';game.dead=[];msg='';saveSlot();update();return nextAI()
-    case 'score':return scoreFinal()
+    case 'keep':game.countFrom=game.moves.length;delete game.proposal;game.status='play';game.dead=[];msg='';saveSlot();update();return nextAI()
+    case 'score':return Life.confirm()
+    case 'life':return Life.action(k,v)
     case 'askResign':return modal('认输？','<p>'+colorName(game.two?whoTurn(game):game.color)+'棋将中盘认输，棋谱自动保留。</p><div class="row">'+btn('继续下','','close','minor')+btn('确认认输','','resign','primary')+'</div>')
     case 'resign':closeModal();return finish(3-(game.two?whoTurn(game):game.color),'中盘认输。','中盘胜')
     case 'openFile':return $('#sgfInput').click()
@@ -145,7 +146,9 @@ function dispatch(act){
     case 'sgf':closeModal();return sgf(screen==='review'?review.record:pack(game))
     case 'review':return goReplay(pack(game))
     case 'records':return recordsMenu()
-    case 'record':return goReplay(records[+k],'archive')
+    case 'reading':return Variations.action(k,v)
+    case 'album':return Album.action(k,v)
+    case 'luggage':return Suitcase.action(k)
     case 'prev':return seek(review.idx-1)
     case 'fwd':return seek(review.idx+1)
     case 'zero':return seek(0)
@@ -159,7 +162,12 @@ function dispatch(act){
     }
     case 'original':return seek(review.idx)
     case 'leaveReview':return leaveReview()
-    case 'resumeRecord':return resume(review.record)
+    case 'resumeRecord':{
+      if(!review?.archived||review.record.finished)return
+      const record=review.record
+      cover(true)
+      return resume(record)
+    }
     case 'theatre':return theatre()
     case 'shelf':shelf=+k;return showShelf()
     case 'listen':return playLine(k)

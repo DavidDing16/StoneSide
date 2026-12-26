@@ -6,10 +6,29 @@ const Baixi=(()=>{
   // Resolve at event time: resuming a game can seat a different companion.
   const journals={snow:'baixi03',gem:'gem04',deep:'deep04'}
   const books=new Map()
-  function book(){
-    const id=journals[comp()]
+  function book(who=comp()){
+    const id=journals[who]
     if(!books.has(id))books.set(id,read(id,{}))
     return books.get(id)
+  }
+  function replace(who,next){
+    const id=journals[who]
+    if(!id||!store(id,next))return false
+    books.set(id,next)
+    return true
+  }
+  if(typeof window!=='undefined')window.addEventListener('storage',e=>{
+    if(!e.key)books.clear()
+    else books.delete(e.key.replace('onemove.v1.',''))
+  })
+  function markOf(p){return {id:p.id,ply:p.moves.length,point:p.moves.at(-1),date:p.date,n:p.n}}
+  const marks=b=>b.kept||(b.page?[markOf(b.page)]:[])
+  function newEra(g,b,from){
+    if(b.era&&g.era!==b.era){
+      g.memoryFrom=from
+      g.era=b.era
+      delete g.josekiRows
+    }
   }
   let clock=null
   const write=()=>store(journals[comp()],book())
@@ -57,6 +76,7 @@ const Baixi=(()=>{
   let greetingTime=null
   function enter(g,key){
     clock=null
+    if(active(g))newEra(g,book(),g.moves.length+1)
     if(active(g)&&key==='resume'&&!g.shore)key='bxContinue'
     say(key)
     greetingTime=active(g)?lastSpeak:null
@@ -218,7 +238,16 @@ const Baixi=(()=>{
     const greeting=greetingTime===lastSpeak
     const blocked=opt.quiet||document.hidden||sheet.open||!!activeVoice&&!greeting
     const local=Joseki.read(g)
-    if(!mine&&Joseki.record(book(),g,local))write()
+    if(!mine&&g.moves.at(-1)>=0){
+      const b=book()
+      if(!b.since){
+        if(!b.firstEnd&&!b.last&&!b.rounds&&!b.era)b.era=g.id
+        b.since=b.firstEnd||day()
+        write()
+      }
+      newEra(g,b,g.moves.length)
+      if(Joseki.record(b,g,local))write()
+    }
     const action=policy.step(g,mine?g.pulse?.reading:null,{local,book:book(),pulse,thought,blocked,greeting,round:g.shore?.round??book().rounds??0,elapsed:(Date.now()-lastSpeak)/1000})
     if(!pulse)void judge(g,mine)
     if(mine&&pulse&&(surprise(g,pulse.joseki)||celebrate(g)))return
@@ -249,12 +278,12 @@ const Baixi=(()=>{
   }
   const personal=r=>r.shore?.seen.filter(i=>keepable(r,i))||[]
   function finish(g){
-    if(!personal(g).length)return
+    if(!personal(g).some(i=>i>=(g.memoryFrom||1))||(g.era||'')!==(book().era||''))return
     book().firstEnd??=day()
     book().rounds=(book().rounds||0)+1
     book().last=Date.now();book().lastId=g.id
     // Match prior sessions, which excluded the first 30 moves.
-    const samples=g.shore.probes.filter(a=>a.ply>=31)
+    const samples=g.shore.probes.filter(a=>a.ply>=Math.max(31,g.memoryFrom||1))
     const source=samples[0]?.source,setting=g.n+'-'+g.level+'-'+source
     if(source&&samples.length>=30&&samples.every(s=>s.source===source&&s.level===String(g.level))){
       const history=(book().recent||[]).filter(h=>h.setting===setting&&h.day!==day())
@@ -267,7 +296,7 @@ const Baixi=(()=>{
     }
     write()
   }
-  const link=()=>btn(pal()+'的棋册'+(waiting()?' · '+story().last:(book().page?' · 第 '+book().page.moves.length+' 手':'')),'book','tide:diary','tideEntry')
+  const link=()=>btn('<span>'+pal()+'的棋册'+(waiting()?' · '+story().last:'')+'<small id="nextVisit"></small></span>','book','tide:diary','tideEntry')
   function after(g){
     if(!active(g)||!personal(g).length)return ''
     return btn('留一手','book','tide:choose','link tideKeep')
@@ -322,11 +351,13 @@ const Baixi=(()=>{
     const lines='<p>'+story().intro+'</p>'+ (memory.length?
       '<p class="gold">记得你下过　'+memory.slice(0,3).map(([name,n])=>name+' · '+n+' 盘').join('　')+'</p>':'')
     const saved=page?'<p class="gold">'+esc(book().name||'●　○')+'　·　'+esc(mark)+'</p>':''
-    card(pal()+'的棋册',lines+saved+
+    const count=book().rounds||0,kept=marks(book()).length
+    const entry=btn('<span><b>同行录</b><small>'+(count?'一起下完 '+count+' 盘':'从第一盘开始写')+(kept?'　·　珍藏 '+kept+' 手':'')+'</small></span>'+icon('next'),'history','album:story','tile albumEntry')
+    card(pal()+'的棋册',entry+lines+saved+
       '<div class="tideChapters">'+btn('一　'+story().title+icon('next'),'wave','tide:wind','tile')+
       (page?btn('二　这一手，先别收'+icon('next'),'book','tide:open','tile'):locked('二　这一手，先别收','和'+pal()+'下完一盘围棋，点「留一手」保存后开启。'))+
       (waiting()||book().waves?btn('三　'+story().last+icon('next'),'wave','tide:waves','tile'):locked('三　'+story().last,book().firstEnd?'明天再来翻翻棋册。':'和'+pal()+'下完一盘围棋，次日开启。'))+'</div>'+
-      '<small>仅在本浏览器记住定式偏好、相遇、对局摘要和你选的这一页。'+(book().last||book().wind?btn('清空棋册','','tide:forget','link'):'')+'</small>',
+      '<small>只保存在本浏览器。换设备前，请在「我的棋谱」里备份。'+(book().last||book().wind||kept||count||book().since?btn('清空棋册','','tide:forget','link'):'')+'</small>',
       seat('开局设置'),story().place)
   }
   function action(k){
@@ -350,12 +381,14 @@ const Baixi=(()=>{
       const r=review.record
       const page={id:r.id,n:r.n,mode:'go',who:r.who,color:r.color,level:r.level,two:false,
         moves:r.moves.slice(0,review.idx),date:r.date,dead:[],status:'play',finished:false}
-      const old=book().page
-      book().page=page
-      if(!write()){book().page=old;return}
+      const b=book(),entries=marks(b)
+      const same=m=>m.id===r.id&&m.ply===review.idx
+      const kept=[entries.find(same)||markOf(page),...entries.filter(m=>!same(m))]
+      const legacy=b.kept?b.legacy:b.page
+      if(!replace(comp(),{...b,legacy,kept,page}))return
       say('bxKeep')
-      return card('这一手，先别收','<p>'+story().page.replace('%',review.idx)+'</p><p>'+quote('bxKeep')+'</p><small>棋册只留最新的一页，完整对局仍在「我的棋谱」中。</small>',
-        btn('继续复盘','','close','minor')+button('落个款','sign',true))
+      return card('这一手，先别收','<p>'+story().page.replace('%',review.idx)+'</p><p>'+quote('bxKeep')+'</p><small>已收进「同行录」，现在共珍藏 '+kept.length+' 手。</small>',
+        btn('继续复盘','','close','minor')+btn('写一句话','','album:note:0','minor')+button('落个款','sign',true))
     }
     if(k==='sign'){
       say('bxSign')
@@ -392,8 +425,8 @@ const Baixi=(()=>{
       msg='上次你下在 '+F.coord(page.n,page.moves.at(-1))+'。这次换个地方试试？';showReplay()
       return
     }
-    if(k==='forget')return modal('清空'+pal()+'的棋册？','<p>将清除定式偏好、落款、留的一手、相遇记录和对局摘要。我的棋谱与当前存档会保留。</p><div class="row">'+button('取消','diary')+button('确认清空','clear',true)+'</div>')
-    if(k==='clear'&&store(journals[comp()],{})){books.delete(journals[comp()]);diary()}
+    if(k==='forget')return modal('清空'+pal()+'的棋册？','<p>将清除定式偏好、落款、全部收藏与留言、相遇记录和对局摘要。我的棋谱与当前存档会保留。</p><div class="row">'+button('取消','diary')+button('确认清空','clear',true)+'</div>')
+    if(k==='clear'&&replace(comp(),{era:'restart-'+Date.now().toString(36)}))diary()
   }
-  return {...policy,trim,active,enter,replyTime,prepare,move,link,action,reviewTools,after,finish,greeting}
+  return {...policy,book,marks,replace,trim,active,enter,replyTime,prepare,move,link,action,reviewTools,after,finish,greeting}
 })()

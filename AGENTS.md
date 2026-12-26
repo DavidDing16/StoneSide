@@ -4,7 +4,7 @@
 
 ## 接手顺序
 
-1. 读 README、[云端交接](docs/cloud.md)、与本次需求相关的 docs、最近提交和测试。网页 v0.5.0 的基线为 2b7e692，Windows 离线版有独立版本序列。先核对当前 web/stage.js，别按旧目录名猜版本。
+1. 读 README、[云端交接](docs/cloud.md)、与本次需求相关的 docs、最近提交和测试。网页版 v0.6.0 在 dev/cloud-migration 试验，正式 v0.5.0 基线为 2b7e692。Windows 离线版有独立版本序列。先核对当前 web/stage.js，别按旧目录名猜版本。
 2. 同一工作区若有配套私有资料库，检查其最新交接、角色设定、决策和授权范围。区分历史试稿与已采用的设定。有冲突时说明差异。不要把私有文件、玩家信息、未获授权图片、完整棋谱、凭据或签名 URL 复制到公开仓库、日志或制品。公共构建始终能单独运行。
 3. 仓库根目录执行 `bash ops/setup.sh`、`bash ops/check.sh`。本地静态试玩执行 `python3 ops/serve.py`，另一个终端执行 `python3 ops/verify.py out/cloud/site http://127.0.0.1:3000 preview`。只提供实际验证过的外部试玩地址。清楚区分浏览器模拟、真机、Windows 测试和正式站检查。
 4. 每次修改记录行为、验收证据和剩余风险。技术决策写明动机、替代方案的限制和回滚方法。只在明确批准版本时更新版本号、更新说明、README、版本断言和相关清单。助手协议、来源或安装逻辑变化须重建并检查安装包。不要自动发布桌面 Release。
@@ -15,5 +15,7 @@
 - 19 路默认 Human SL 5D。web/human.js 预取并复用 Worker，human_worker.js 校验分块、缓存、激活 SIMD。rules/human/ 将策略权重转为 FP16。轻量 B10 校准、分析，9/13 路使用便携引擎。engine/helper.py 仅在玩家主动连接时桥接本机引擎，保持来源及本机管理权限边界。参阅 rules/human/README.md、RANKS.md。
 - 三位棋伴共享事件与规则。白汐 snow 重取势，双星 gem 爱脱先，大肥鱼 deep 重联络。棋风只微调相近候选，保留关闭选项。段位表征历史选点分布，不能承诺平台实战胜率。棋册、落款和习惯按浏览器、站点、棋伴分开。留意旧角色续局与悔棋回退。
 - reading.js、events.js、corner.js、joseki.js 识别棋形与局部手顺。命中只说明形状或顺序。baixi-core.js 与 baixi.js 综合搜索证据、段位概率、实际回应和语音时机。证据不足就跳过。回归见 docs/reading.md、docs/joseki.md 与 studio/baixi/README.md。
+- 同行录见 docs/memory.md。archive.js 管理本站 IndexedDB，旧 games 数组只读，取消按盘数淘汰。keepsake.js 只从能追溯到实战手数的证据生成摘要。album.js 展示，transfer.js 与 suitcase.js 校验并迁移，souvenir.js 负责可离线翻阅的 HTML。勿自动上传玩家数据，勿用导入或假想变例填充成长记录。清空棋册必须保留原谱且不可在下次启动时复活旧记忆。覆盖旧版迁移、跨角色、配额、未完续局和备份恢复。
+- 复盘棋形见 docs/reading-06.md 与 studio/chase、studio/tesuji、studio/life。chase.js 读连续打吃和短手筋，tesuji.js 检查边上连续落点和气数，variations.js 单独重放，life.js 保护可证活棋并支持手动核对。保留全局同形和历史，区分实战、推演和拿掉引征子的对照，局部结果不能替代全局评价。原谱缓存仅放 .proof，日常测试无需下载研究语料。网页版 index.html 必须小于 500000 字节。
 - 改台词先核对 docs/voice.md、docs/recordings.csv、assets/voice、tools/mandarin/readings.json。白汐补充对白在 baixi.json。保持事件编号、字幕、音频、情绪和校验值同步。先试听棋语和多音字，未经授权不调用付费合成。motion.js、portraits.js 驱动 Canvas 分层动作及口型，保留静态与减少动态选项。造型参考 docs/trio-art.md 和 legal/NOTICE.md。
 - D1 仅接收反馈和匿名汇总。日常测试使用内存 SQLite。不得在预览开放正式数据写入，不执行生产 schema.sql，不把 D1 内容发到聊天。恢复正式版本按 docs/cloud.md。

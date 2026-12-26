@@ -65,7 +65,8 @@ assert(!ctx.tide.active({...g,who:'claude'}))
 ctx.setCompanion('gem');assert.equal(ctx.opt.who,'claude')
 g.finished=true;ctx.tide.finish(g);assert.equal(ctx.tide.after(g),'留一手')
 ctx.screen='cover';assert.equal(ctx.tide.greeting(),'bxFamiliar')
-assert.equal(ctx.tide.link(),'白汐的棋册')
+assert.equal(ctx.tide.link().replace(/<[^>]+>/g,''),'白汐的棋册')
+assert(ctx.tide.link().includes('<small id="nextVisit"></small>'))
 ctx.slot={...g,finished:false};assert.equal(ctx.tide.greeting(),'resume')
 ctx.slot=null
 const tomorrow=vm.createContext({...ctx,screen:'cover',opt:{who:'snow'},

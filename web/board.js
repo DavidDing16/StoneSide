@@ -172,6 +172,12 @@ function boardDraw(canvas,b,d={}){
       circle(c,x,y,r*.76,i===d.pending?'#ffd3494d':'#065865da','#fff8d7',r*.1)
       if(i===d.hint){c.font='bold '+r+'px Georgia';c.fillStyle='#fff';c.fillText('✦',x,y+r*.035)}
     }
+    if(!k&&d.taken?.includes(i)){
+      c.save()
+      c.setLineDash([r*.4,r*.23])
+      circle(c,x,y,r*.78,'#ffe6b866','#943d20',r*.12)
+      c.restore()
+    }
     if(i===d.focus)circle(c,x,y,r*.95,null,'#b91e09',3.8)
     if(d.selected?.includes(i))circle(c,x,y,r*.88,null,'#ef7143',r*.145)
   }

@@ -99,7 +99,7 @@ function pickUp(){
 }
 function takeOver(c){
   const src=review.g
-  let g=newGame({n:src.n,mode:'go',level:$('#nextLevel').value,color:c,two:false,who:$('#branchOpponent').value})
+  let g=newGame({n:src.n,mode:'go',branch:src.moves.length,level:$('#nextLevel').value,color:c,two:false,who:$('#branchOpponent').value})
   for(const i of src.moves)apply(g,i)
   if(slot?.moves.length)remember(slot)
   startCfg={n:g.n,mode:'go',level:g.level,color:c,two:false}

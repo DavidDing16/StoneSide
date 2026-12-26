@@ -24,7 +24,7 @@ for(const who of ['snow','gem','deep'])for(const saved of [null,'snow','gem','de
   const name={snow:'白汐',gem:'双星',deep:'大肥鱼'}[who]
   assert.equal(nodes['#homeDiary'].innerHTML,name+'的棋册')
   assert(view.innerHTML.includes('id="homeDiary"'))
-  assert(view.innerHTML.includes('data-act="releaseNotes"')&&view.innerHTML.includes('v0.5.0')&&!view.innerHTML.includes('试玩 04'))
+  assert(view.innerHTML.includes('data-act="releaseNotes"')&&view.innerHTML.includes('v0.6.0')&&!view.innerHTML.includes('试玩 04'))
   assert.equal(view.innerHTML.includes('data-act="continue"'),!!saved)
   ctx.dispatch('releaseNotes')
   assert.equal(ctx.title,'更新说明')

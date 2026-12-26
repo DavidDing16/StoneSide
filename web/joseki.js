@@ -80,8 +80,8 @@ const Joseki=(()=>{
     if(depth>=3)return {k,depth}
   }
   const nodeHasResponse=node=>node&&Object.values(node).some(a=>a.event?.group==='response')
-  // Keep reversible contributions for the 64 archived games plus the live slot.
-  // Counts for older games stay in the journal without retaining any positions.
+  // recent is a bounded cache for v0.5 saves. Each resumable game now also
+  // carries its own contribution so undo still works after cache eviction.
   const keys=rows=>new Set(rows.flatMap(row=>[row.group,row.id,row.key]).filter(Boolean))
   function change(m,rows,delta){
     for(const k of keys(rows))m.totals[k]=(m.totals[k]||0)+delta
@@ -90,7 +90,8 @@ const Joseki=(()=>{
     if(!g.id||!e?.group)return
     const m=book.joseki??={totals:{},recent:[]}
     const index=m.recent.findIndex(a=>a.game===g.id)
-    const game=index<0?{game:g.id,rows:[]}:m.recent.splice(index,1)[0]
+    const game=index<0?{game:g.id,rows:g.josekiRows||[]}:m.recent.splice(index,1)[0]
+    g.josekiRows=game.rows
     m.recent.unshift(game)
     if(m.recent.length>65)m.recent.pop()
     const ply=g.moves.length
@@ -101,12 +102,14 @@ const Joseki=(()=>{
     return true
   }
   function trim(book,g){
-    const m=book.joseki,game=m?.recent.find(a=>a.game===g.id)
+    const m=book.joseki
+    if(!m)return
+    const game=m.recent.find(a=>a.game===g.id)||(g.josekiRows&&{rows:g.josekiRows})
     if(!game)return
     const keep=game.rows.filter(x=>x.ply<=g.moves.length)
     if(keep.length===game.rows.length)return
     change(m,game.rows,-1)
-    game.rows=keep
+    g.josekiRows=game.rows=keep
     change(m,keep,1)
     return true
   }
@@ -120,7 +123,7 @@ const Joseki=(()=>{
     const s=g.shore,n=g.moves.length,past=s.spoken.filter(x=>x[2]==='joseki')
     if(past.some(x=>x[3]===e.k)||n-(past.at(-1)?.[0]??-100)<10||
        n-(s.spoken.at(-1)?.[0]??-100)<2||seconds<5)return
-    const m=book.joseki,here=keys(m?.recent.find(a=>a.game===g.id)?.rows||[])
+    const m=book.joseki,here=keys(m?.recent.find(a=>a.game===g.id)?.rows||g.josekiRows||[])
     const prior=k=>(m?.totals[k]||0)-Number(here.has(k))
     const count=prior(e.id),total=prior(e.group)
     const often=count>=3&&count*2>=total,fresh=total>=4&&!count,rare=total>=7&&count>0&&count*5<=total

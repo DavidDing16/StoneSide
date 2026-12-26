@@ -24,6 +24,21 @@ await context.shareInvite('copy');await context.shareInvite('system')
 assert.equal(shared.text+'\n'+shared.url,clipboard)
 assert.match(clipboard,/白汐.*双星.*大肥鱼.*615.*Human SL/)
 await context.shareInvite('link');assert.equal(clipboard,origin+'/')
+// A preview may be shared, but must never send real usage or feedback.
+const preview='https://dev-cloud-migration.stoneside.pages.dev'
+let content='',traffic=0
+const lab=vm.createContext({...context,location:{origin:preview},esc:x=>x,btn:()=>'',
+  modal:(title,body)=>{content=title+body},fetch:async()=>{traffic++}})
+for(const f of ['community','usage'])vm.runInContext(fs.readFileSync('web/'+f+'.js','utf8'),lab)
+lab.feedbackPanel()
+assert.match(content,/不发送反馈/)
+vm.runInContext("feedbackDraft={message:'test'}",lab)
+await lab.submitFeedback()
+lab.sampleUsage();lab.watchOpening(game);lab.recordOpening(game);lab.flushUsage()
+assert.equal(traffic,0)
+lab.sharePanel()
+assert(content.includes(preview+'/')&&!content.includes('data:image'))
+await lab.shareInvite('link');assert.equal(clipboard,preview+'/')
 context.watchOpening(game);context.screen='game';game.moves.push(1)
 context.recordOpening(game);context.recordOpening(game)
 function tick(n){while(n--){now+=3000;context.sampleUsage()}}

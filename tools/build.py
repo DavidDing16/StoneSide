@@ -51,8 +51,8 @@ def build(dst,online=False,human_model=None,*,human_assets=None):
     for role,book in voices.items():
         if set(book)!=set(voices['snow']):raise ValueError('Incomplete reactions for '+role)
     js=lambda obj:json.dumps(obj,ensure_ascii=False,separators=(',',':'))
-    css='stage play book final portraits desktop baixi'.split()
-    scripts='stage cast motion portraits board play reading companion corner events joseki baixi-core baixi book review sgf theatre main'.split()
+    css='stage play book final portraits desktop baixi life album'.split()
+    scripts='stage cast motion portraits board play reading companion corner events joseki baixi-core baixi book review sgf theatre chase tesuji variations life keepsake archive transfer souvenir album suitcase main'.split()
     if online:
         # Only the worker needs the 8 MB inference payload. Keep the rules and
         # ladder reader on the UI thread for immediate board interactions.
@@ -91,7 +91,8 @@ def build(dst,online=False,human_model=None,*,human_assets=None):
         script(core,'full')+
         script(mode+'const art='+js(assets)+';\nconst voices='+js(voices)+';','local')+
         script('\n'.join(read(web/(n+'.js')) for n in scripts),'game'))
-    dst.write_text(page,encoding='utf8')
+    # Keep the browser artifact identical on Windows and Linux.
+    dst.write_text(page,encoding='utf8',newline='\n')
     print(dst.name,len(page),'characters,',len(voices),'companions,',sum(map(len,voices.values())),'clips')
 if __name__=='__main__':build(Path(sys.argv[1]) if sys.argv[1:] else root/'out/留一手.html')
 

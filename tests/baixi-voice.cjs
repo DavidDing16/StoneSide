@@ -10,7 +10,7 @@ function setup(color=1,who='snow'){
   const words=[]
   let now=100000,ended
   const ctx=vm.createContext({game,voices,F,screen:'game',rankURL:null,serial:0,sheet:{open:false},
-    document:{addEventListener(){},hidden:false},opt:{who:'snow'},Date:{now:()=>now},
+    document:{addEventListener(){},hidden:false},opt:{who:'snow'},Date:class extends Date{constructor(){super(now)} static now(){return now}},
     read:()=>({}),store:()=>true,saveSlot(){},setInterval(){},slot:null,
     lastSpeak:0,activeVoice:0,voice:{addEventListener(event,fn,o){assert.equal(event,'ended');assert(o.once);ended=fn}},
     say(key){assert(voices[who][key],key);words.push(key);ctx.lastSpeak=ctx.activeVoice=now}})

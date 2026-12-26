@@ -1,6 +1,6 @@
 # 云端开发与发布交接
 
-网页基线 v0.5.0。迁移分支 `dev/cloud-migration`，正式分支 `main`。验收前只允许静态预览。仓库管理者可直接说「在开发分支做这个改动，跑桌面、手机和真实 Human SL 测试，给我独立试玩地址，先不发布」。验收后再指明批准的提交和版本。
+开发分支网页 v0.6.0 待验收，原正式网页基线 v0.5.0。迁移分支 `dev/cloud-migration`，正式分支 `main`。验收前只允许静态预览。仓库管理者可直接说「在开发分支做这个改动，跑桌面、手机和真实 Human SL 测试，给我独立试玩地址，先不发布」。验收后再指明批准的提交和版本。
 
 ## 日常流程
 
@@ -17,6 +17,7 @@ python3 ops/verify.py out/cloud/site http://127.0.0.1:3000 preview
 - 安装脚本在 cache/venv 下配置 NumPy、Pillow、Playwright 和 Zig 提供的 Clang、WASM 链接器。工具链限于虚拟环境。非默认浏览器用 STONESIDE_BROWSER 指定。网站目录 out/cloud/site，每次构建替换生成目录，别在 out/cloud 存手稿。开发服务只提供静态站，端口 3000，限制联网请求到同源。
 - tools/package.py 固定上游 Human SL 校验值。ops/web.py 从已发布的 gh-pages 提交 fd94134 取回普通模型和已有助手，按 SHA-256 核验。模型源有时拒绝下载，因此固定了镜像版本。Linux 每次从原始 Human SL 生成两个 WASM 内核、Worker 和 13 个分块，共 52,584,194 字节权重。发布作业用本次 Windows 构建的助手替换旧副本。变更助手后更新开发用固定来源和摘要。
 - ops/check.sh 运行 tests 下所有 cjs、mjs，Python 引擎、发音和模拟语音测试，手机棋盘丢失、强制改色、续局、立绘、棋册、定式 UI 以及研究单元测试。受管浏览器不允许 file 协议，ops/offline.py 只在加载单文件时放行本机 HTML，随后恢复离线并执行原立绘测试。ops/play.py 在两种屏幕冷启动 5D，落 Q16，核查真实应手、两色和棋盘边界，保存截图。抽样应手不固定。浏览器模拟不能覆盖真机内存和微信内核。
+- v0.6 的 tests/album-ui.py 还覆盖旧存档、收藏与留言、离线纪念册、迁移、存储受限和连续播放。studio/life/ui.py 在四种视口验证死子核对。真实棋谱研究可选复跑，不在 CI 中下载。见[玩家数据约定](memory.md)及[研究与回归入口](reading-06.md)。
 - Linux 的 engine_test.py 跳过原生运行时。Windows Runner 执行 tools/web_release.py、tests/web_release.py 和离线通知测试。可信迁移分支推送或手动运行还执行 tools/package.py 和带 out/StoneSide 的原生测试。网页、截图和 Windows 助手从 [Actions](https://github.com/DavidDing16/StoneSide/actions) 对应成功记录的 Artifacts 下载。历史桌面版仍从 Releases 下载。不要把网页压缩包的旧文件名当作版本。
 - 本地没有发布凭据。Cloudflare Functions 的反馈、匿名统计和受限数量查询用内存 SQLite 或模拟请求验证。生产 FEEDBACK 绑定沿用 stoneside-feedback。禁止在已有库运行初始化、清理或测试写入。
 
@@ -27,7 +28,7 @@ python3 ops/verify.py out/cloud/site http://127.0.0.1:3000 preview
 3. 在 [GitHub Environments](https://github.com/DavidDing16/StoneSide/settings/environments) 点 New environment，创建 `stoneside-preview`。Deployment branches and tags 选 Selected branches and tags，仅添加 Branch `dev/cloud-migration`。确认只有可信人员能向此分支推送。多人协作时用分支规则限制写入，或开启 Required reviewers 并审阅工作流及部署脚本。Environment secrets → Add environment secret 分别保存 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN`。不要作为所有分支可读的仓库密钥。
 4. 在 [Actions Variables](https://github.com/DavidDing16/StoneSide/settings/variables/actions) 点 New repository variable，把 `STONESIDE_PREVIEW` 设为 `true`。保留正式开关未设置。让 Codex 推送新的可信提交触发预览。首次合并前 GitHub 未必显示手动运行按钮。Actions 摘要给出本次唯一链接，复用同一项目，分支别名为 dev-cloud-migration。只有远端探测通过才交付链接。
 
-普通推送及 pull_request 仅运行无部署凭据的构建测试。工作流不使用 pull_request_target，不签出外部 PR 代码执行特权操作。部署仅接受同一次运行的制品。预览只上传静态文件，不打包 Functions 和 D1 配置。响应头 connect-src 限同源，阻止正式反馈和统计请求。游戏分享按钮仍指向主站，分享试玩请复制预览地址。预览会阻止连接 Windows 本机助手。独立地址可能公开可见，不放隐私资料。
+普通推送及 pull_request 仅运行无部署凭据的构建测试。工作流不使用 pull_request_target，不签出外部 PR 代码执行特权操作。部署仅接受同一次运行的制品。预览只上传静态文件，不打包 Functions 和 D1 配置。响应头 connect-src 限同源，阻止正式反馈和统计请求。试玩页会在打开反馈时说明当前不发送数据，分享按钮只复制当前的 Cloudflare 试玩地址，不展示主站二维码。主站与备用站仍分享主站。预览会阻止连接 Windows 本机助手。独立地址可能公开可见，不放隐私资料。
 
 ## 验收通过后才启用正式发布
 
@@ -38,7 +39,7 @@ python3 ops/verify.py out/cloud/site http://127.0.0.1:3000 preview
 
 ## 历史与资料边界
 
-0.1/0.11 以 Windows 离线包和八位棋伴为主，0.2 将网页与可选本机助手分离。0.3 引入浏览器 Human SL、白汐棋册和后台复核，随后修正挂角、失误时机、手机棋盘恢复与深色改色。0.5 共享三人读棋框架，加入 40 条局部变化和 20 个节点。四角按对称识别，习惯以此前各盘为基准。识别、概率和实际损失分开判断，避免把偏离定式直接当作错棋。详情见 [开发规则](../AGENTS.md)。
+0.1/0.11 以 Windows 离线包和八位棋伴为主，0.2 将网页与可选本机助手分离。0.3 引入浏览器 Human SL、白汐棋册和后台复核，随后修正挂角、失误时机、手机棋盘恢复与深色改色。0.5 共享三人读棋框架，加入 40 条局部变化和 20 个节点。四角按对称识别，习惯以此前各盘为基准。识别、概率和实际损失分开判断，避免把偏离定式直接当作错棋。0.6 引入可携带的个人棋册、独立变例棋盘和终局人工核对。旧总盘数保留，但无法重建已淘汰的棋谱。回退版本时不要丢弃新版浏览器数据库。详情见 [开发规则](../AGENTS.md)。
 
 网页构建不依赖旧电脑。历史研究工具引用的 .proof/replay03/results.json 可由 sample.json 和 studio/replay/run.cjs 生成。重建样本还需要 CWI 棋谱、野狐分卷与 7z，详见 studio/replay/README.md。复刻特定旧实验时再寻找当时的匿名样本、白汐失误校准 games.json、手工审读批注和试音记录。studio/replay 文档的旧基线 fc2028d 在本次主分支历史中不可解析。只将确实留存且有权保存的材料放入私有资料库。
 

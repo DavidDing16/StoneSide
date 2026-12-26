@@ -121,6 +121,7 @@ function setup(){
     (!quick&&!c.two?Baixi.link():'')+
     (slot?'<p class="gold">原有对局将收进「我的棋谱」，可从那里继续。</p>':'')+
     '<div class="row">'+btn('规则','book','help','minor')+(needs?btn('重连','retry','connect','primary'):btn('开局','next','start','primary'))+'</div>','setup')
+  if(!quick&&!c.two)Album.invite()
 }
 function chooseOpt(k,v){
   if(k==='two')v=v==='1'
@@ -135,7 +136,7 @@ const boardNow=g=>g.h.at(-1)
 const puzzleById=id=>B.story.concat(B.daily).find(p=>p.id===id)
 function newGame(cfg){
   const p=puzzleById(cfg.pid),n=p?.n||(cfg.mode==='quick'?9:+cfg.n)
-  const g={id:Date.now().toString(36),date:new Date().toLocaleString('zh-CN',{hour12:false}),who:comp(),...cfg,n,
+  const g={id:Date.now().toString(36)+'-'+crypto.getRandomValues(new Uint32Array(1))[0].toString(36),date:new Date().toLocaleString('zh-CN',{hour12:false}),who:comp(),...cfg,n,
     moves:[],h:[p?p.board.slice():F.empty(n)],loss:[],status:'play',finished:false,dead:[]}
   return g
 }
@@ -161,8 +162,7 @@ function saveSlot(){
   slot=pack(game);store('active',slot)
 }
 function remember(obj){
-  records=[obj,...records.filter(r=>r.id!==obj.id)].slice(0,64)
-  store('games',records)
+  if(!obj.pid)return Shelf.put(obj)
 }
 function begin(again=false){
   if(slot?.moves.length)remember(slot)
@@ -253,11 +253,10 @@ function update(){
     a=ab('悔棋','undo','undo')+ab('重试','retry','retry')+ab('更多','more','more')
   }else if(g.finished){
     a=ab('复盘','history','review')+(p?ab('重做','retry','restart'):ab('导出','save','sgf'))+btn(p?(p.id==='s6'?'终曲':'下一题'):'再来一盘','next',p?'nextPuzzle':'again','action accent')
-    info='<h3>'+g.result+'</h3>'+(p?p.explain:g.desc||'')+Baixi.after(g)
+    info='<h3>'+esc(g.result)+'</h3>'+(p?p.explain:esc(g.desc||''))+Baixi.after(g)
   }else if(gocount){
-    const s=F.score(boardNow(g),g.dead)
-    info='<h3>黑 '+s.black+'　白 '+s.white+'（含贴目）</h3>点击棋子切换整块死活。红叉为死子，方点标出归属。'
-    a=ab('续弈','undo','keep',!!busy)+ab('重标','retry','unmark',!!busy)+ab('确认结果','mark','score',!!busy)
+    info=Life.summary(g)
+    a=ab('续弈','undo','keep',!!busy)+ab('清标','retry','unmark',!!busy)+ab('核对结果','mark','score',!!busy)
   }else if(g.status==='miss'){
     a=ab('重做','retry','restart')+ab('提示','hint','helpP')+btn('退回重试','undo','undo','action accent')
   }else if(p){
@@ -354,7 +353,7 @@ function reaction(g,c,i,r,human){
 }
 function checkFinish(g,r){
   if(g.mode==='quick'&&(r.winner||r.draw)){finish(r.winner,r.draw?'没有合法落点。':'先提到对方棋子。');return true}
-  if(g.mode==='go'&&g.moves.length>=2&&g.moves.slice(-2).every(i=>i===-1)){startCount();return true}
+  if(g.mode==='go'&&g.moves.length-(g.countFrom||0)>=2&&g.moves.slice(-2).every(i=>i===-1)){startCount();return true}
   return false
 }
 function later(fn,ms){
@@ -414,6 +413,8 @@ function undo(){
   const take=()=>{g.moves.pop();g.h.pop();g.loss.pop()}
   take()
   if(!g.two&&whoTurn(g)!==g.color&&g.moves.length)take()
+  if(g.countFrom)g.countFrom=Math.min(g.countFrom,g.moves.length)
+  if(g.memoryFrom)g.memoryFrom=Math.min(g.memoryFrom,g.moves.length+1)
   Baixi.trim(g)
   g.status='play';delete g.pulse;delete g.lastCue;delete g.warnedGroups
   if(!g.pid){say(pick('undo',4));saveSlot()}else say('retry')
@@ -442,18 +443,19 @@ async function hint(){
 }
 async function startCount(){
   const g=game;invalidate();const token=serial
-  g.status='count';busy='标记死子';g.dead=[];update();saveSlot()
+  delete g.proposal
+  g.failed=false;g.status='count';busy='标记死子';g.dead=[];update();saveSlot()
   try{
     const r=await engine('dead',g)
     if(token!==serial)return
-    g.dead=F.score(boardNow(g),r.dead||[]).dead
+    g.dead=Life.suggest(F,g,r.dead||[])
   }catch{if(token===serial)toast('自动标记未完成，请手动校对')}
   if(token===serial){busy='';say('count');saveSlot();update()}
 }
 function finish(winner,desc,suffix='胜',voiceKey='',margin=null){
   const g=game;invalidate()
   if(online)countPlayTime()
-  g.finished=true;g.status='done';g.winner=winner;g.desc=desc
+  g.failed=false;g.finished=true;g.status='done';g.winner=winner;g.desc=desc
   g.result=winner?colorName(winner)+suffix:'和棋'
   if(g.pid){
     g.result='解开了'

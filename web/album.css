@@ -1,0 +1,104 @@
+/* The folio keeps the paper, gold and deep water of the story panels. */
+dialog.folio{width:min(545px,94vw)}
+.folio .dialogHead{margin-bottom:14px}
+.albumEntry{background:linear-gradient(100deg,#245960,#103248);border-color:#ddbf80aa}
+.albumEntry span{flex:1}
+.albumEntry b{color:var(--gold);font-size:18px;letter-spacing:.2em}
+.albumEntry svg:last-child{margin-left:auto}
+.folio h3{font-size:18px;color:var(--gold);margin:22px 0 8px}
+.folioBar,.shelfFilter,.folioTabs,.pageTurn,.paperMark{display:flex;gap:9px;align-items:center}
+.folioBar{margin:0 0 10px}
+.folioBar button{flex:1;padding-inline:6px}
+.shelfFilter{margin:18px 0 10px}
+#folioMonth{flex:1}
+.shelfFilter select,.shelfFilter input,#folioNote{min-width:0;max-width:100%;min-height:42px;padding:9px 10px;font:16px/1.5 var(--body);color:var(--ivory);border:1px solid var(--line);border-radius:6px;background:#0b2d3b}
+.shelfFilter input{flex:1;width:0}
+.shelfFilter input::placeholder,#folioNote::placeholder{color:#b7cece}
+#folioNote{display:block;margin:10px 0;width:100%;min-height:116px;resize:vertical}
+.folio .tile{line-height:1.55}
+.folioRow{margin:0;padding:13px 3px;background:none;border:solid var(--line);border-width:0 0 1px;border-radius:0}
+.folioRow:hover,.folioRow:focus-visible{background:#317d7c33}
+.folioRow span,.folioSketch>div{min-width:0;overflow-wrap:anywhere}
+.folioRow b{font-size:16px}
+.folioRow small{letter-spacing:0}
+.folioRow svg{width:16px}
+.countLine{margin:10px 0 0}
+.pageTurn{justify-content:space-between;margin-top:15px}
+.pageTurn button{min-height:42px}
+.folioTabs{border-bottom:1px solid var(--line);margin-bottom:16px}
+.folioTabs button{font:600 17px/1.5 var(--serif);flex:1;padding:10px 0;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent}
+.folioTabs button[aria-pressed=true]{color:var(--gold);border-bottom-color:var(--gold)}
+.folioCover{background-size:cover;background-position:center 55%;border-radius:8px;padding:16px 22px;line-height:1.5;margin-bottom:12px;text-shadow:0 1px 6px #061420}
+.folioCover>div{font:600 19px/1.5 var(--serif);margin:6px 0}
+.folioCover strong{color:var(--gold);font-size:28px;font-variant-numeric:tabular-nums}
+.paperMark{border-bottom:1px solid var(--line)}
+.paperMark .folioRow{border:0;flex:1;min-width:0}
+.paperMark .link{flex-shrink:0;min-height:44px}
+.folioSketch{display:flex;align-items:center;gap:18px;background:#f7e3bd;color:#493018;border-radius:7px;padding:13px;cursor:pointer}
+.folioSketch small{color:#765132}
+.folioSketch p{font:600 17px/1.6 var(--serif);white-space:pre-wrap;margin:3px 0}
+.folioSketch canvas{width:40%;height:auto;aspect-ratio:1;border-radius:3px;box-shadow:0 2px 5px #45270066}
+@media(max-width:460px){
+ .folio .folioBar .minor,.tideCard .row:has([data-act^="album:note"]) button{font-size:14px;padding-inline:4px;letter-spacing:0}
+ .folioRow b{font-size:15px}
+ .folioSketch{gap:12px}
+ .folioSketch p{font-size:15px}
+ .folioTabs{gap:2px}
+ .folioTabs button{font-size:16px}
+}
+.readPanel{width:min(810px,94vw)}
+.readLayout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+.readLayout section{min-width:0}
+.readLayout canvas{display:block;width:100%;max-width:min(100%,60dvh);aspect-ratio:1;margin:auto;border-radius:5px}
+.lineBar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+.lineBar input{flex:1;min-width:0;accent-color:var(--gold)}
+.lineBar .tool{width:40px;height:40px}
+.lineBar b{font:600 14px/1.3 var(--body);text-align:center}
+.readPanel .folioTabs{margin:10px 0 5px;gap:4px}
+.readPanel .folioTabs button{font-size:15px}
+.readPanel .folioTabs [aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.readPanel .pageTurn{margin-top:6px}
+.readPanel .pageTurn button{font-size:14px}
+@media(max-width:650px) and (orientation:portrait){
+ .readLayout{display:block}
+ .readLayout canvas{max-width:min(100%,44dvh)}
+ .readPanel p{margin:7px 0;font-size:14px}
+ .readPanel .folioTabs{margin:2px 0}
+ .readPanel .folioTabs button{padding-block:6px}
+ .readPanel .dialogHead{margin-bottom:12px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .readLayout{grid-template-columns:1fr 1fr}
+ .readLayout canvas{max-width:min(100%,50dvh)}
+ .readPanel .dialogHead{padding:6px 0;margin-bottom:7px}
+ .readPanel p,.readPanel .folioTabs{font-size:13px;margin:4px 0}
+ .readPanel .folioTabs button{font-size:14px;padding-block:5px}
+ .lineBar{min-height:30px}
+}
+/* Keep the row of actions in reach on narrow portrait screens. */
+.lineBar .link{flex:none;white-space:nowrap}
+.lineBar{gap:4px}
+@media(max-width:475px) and (orientation:portrait){
+ .replayNote .rTools{display:grid;grid-template-columns:repeat(3,1fr);gap:1px 4px;margin:0}
+ .replayNote .rTools .link{min-height:28px}
+ .replayNote .rTools .tool{display:none}
+}
+@media(max-width:375px) and (orientation:portrait){
+ .readPanel #sheetBody{padding:0 12px 10px}
+ .readPanel .dialogHead{padding:5px 0;margin-bottom:7px}
+ .readPanel .lineBar b{font-size:13px;letter-spacing:0}
+ .readPanel .lineBar .link{font-size:13px;padding:3px 0}
+ .readPanel .lineBar{min-height:31px}
+ .readPanel .pageTurn{margin:0}
+ .readPanel p,.readPanel small{font-size:13px;line-height:1.55}
+ .readPanel .readLayout canvas{max-width:min(100%,39dvh)}
+ .readPanel .folioTabs button{font-size:14px;padding-block:5px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .readPanel #sheetBody{padding-bottom:8px}
+}
+
+.folioLetter{margin:14px 0;padding:5px 12px 3px 16px;border-left:2px solid var(--gold);font:16px/1.85 var(--serif);color:var(--ivory)}
+.folioLetter cite{display:block;font:600 15px/1.6 var(--serif);letter-spacing:.24em;color:var(--gold);text-align:right}
+#nextVisit{font:15px/1.65 var(--serif);color:var(--ivory);margin-top:4px}
+#nextVisit:empty{display:none}
