@@ -35,11 +35,30 @@ let progress=read('progress',{}),slot=read('active',null),slotDirty=false
 function clearSlot(id){
   if(read('active')?.id===id)store('active',null)
 }
-function withoutSlot(rows){
-  if(slot&&rows.some(r=>r.id===slot.id&&r.finished)){
-    clearSlot(slot.id);slot=null;slotDirty=false
+async function withoutSlot(rows){
+  const a=slot
+  if(a&&rows.some(r=>r.id===a.id&&r.finished)){
+    const done=await Shelf.get(a.id)
+    if(slot===a&&done?.finished){
+      const current=read('active',null)
+      const same=current&&Travel.prefix(current,a)&&current.moves.length===a.moves.length
+      if(Travel.prefix(done,a)){
+        if(same)clearSlot(a.id)
+        slot=same?null:current;slotDirty=false
+      }else{
+        // An older tab (or an interrupted import) can reuse an ID with
+        // different moves. Preserve the whole position under its own ID.
+        const fork={...a,id:gameId()}
+        delete fork.josekiRows
+        if(current&&!same){remember(fork);slot=current;slotDirty=false}
+        else{
+          slot=fork;slotDirty=!store('active',fork)
+          if(slotDirty)remember(fork)
+        }
+      }
+    }
   }
-  return rows.filter(c=>c.id!==slot?.id)
+  return rows.filter(c=>c.finished||c.id!==slot?.id)
 }
 window.addEventListener('storage',e=>{
   if(e.key!=='onemove.v1.active'||slotDirty)return
@@ -130,7 +149,7 @@ function modal(title,content,cls=''){
   sheet.scrollTop=0
   sheet.querySelector('.dialogHead button')?.focus({preventScroll:true})
 }
-function closeModal(){if(sheet.open)sheet.close()}
+function closeModal(){if(sheet.open&&!sheet.hasAttribute('aria-busy'))sheet.close()}
 function screenTo(next,title){
   if(online){countPlayTime();$('#starInvite')?.remove()}
   closeModal();screen=body.dataset.screen=next;view.innerHTML=''

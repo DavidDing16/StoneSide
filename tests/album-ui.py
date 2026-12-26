@@ -310,7 +310,34 @@ def restore(browser,url,errors,backup):
     click(p,'close');load(backup)
     p.get_by_role('heading',name='确认恢复').wait_for()
     assert p.evaluate("Shelf.all().then(c=>c.length)") == 0
+    # Stop while preparing the catalogue. Nothing should have been committed,
+    # and the earlier dialog may not overwrite a newly opened one.
+    p.evaluate("""()=>{
+      const stop=new MutationObserver(()=>{
+        if(!$('#travelProgress')?.textContent.includes('128 / 244'))return
+        stop.disconnect();closeModal()
+      })
+      stop.observe(sheet,{subtree:true,childList:true})
+    }""")
+    click(p,'luggage:apply')
+    p.wait_for_function('!sheet.open')
+    load(backup)
+    p.get_by_role('heading',name='确认恢复').wait_for()
+    assert p.evaluate('Shelf.all().then(c=>!c.length&&!slot&&!Baixi.book().name)')
+    # Closing while the single, non-cancellable transaction is running must
+    # not leave the player wondering if a second restore is needed.
+    p.evaluate("""()=>{
+      const committing=new MutationObserver(()=>{
+        if(!sheet.hasAttribute('aria-busy'))return
+        committing.disconnect()
+        const cancel=new Event('cancel',{cancelable:true})
+        sheet.dispatchEvent(cancel);closeModal()
+        window.held=sheet.open&&cancel.defaultPrevented&&sheet.querySelector('.dialogHead button').disabled
+      })
+      committing.observe(sheet,{attributes:true,attributeFilter:['aria-busy']})
+    }""")
     click(p,'luggage:apply');p.get_by_text('恢复完成',exact=True).wait_for()
+    assert p.evaluate("window.held&&!sheet.hasAttribute('aria-busy')&&!sheet.querySelector('.dialogHead button').disabled")
     reload(p)
     assert p.evaluate('''async()=> (await Shelf.all()).length===244&&slot?.id==='active'&&
        Baixi.marks(Baixi.book()).length===3&&Baixi.book().name==='小眠'&&
@@ -389,6 +416,82 @@ def merge(browser,url,errors,backup):
       apply(game,60);Baixi.move(game);dispatch('resign')
       return (await Shelf.all()).find(c=>c.id===game.id).memory.opening==='星位'
     }""")
+    p.close()
+
+
+def interrupted(browser,url,errors):
+    # v0.5 fragment, full game and note. The source journal has no era.
+    record = dict(id='retry',n=9,color=1,mode='go',who='snow',level='1',two=False,finished=True,
+                  date='2025/01/04',moves=[4,60,7],shore=dict(seen=[1,2,3],probes=[]))
+    fragment = dict(record,finished=False)
+    note = dict(id='retry',n=9,ply=3,date=record['date'],point=7,note='自己的变化')
+    book = dict(firstEnd='2025-01-04',rounds=1,page=fragment,kept=[note])
+    data = dict(format='StoneSide/album-1',games=[record],active=None,books=dict(snow=book,gem={},deep={}))
+
+    def load(p,source):
+        click(p,'records');click(p,'album:travel')
+        p.set_input_files('#albumFile',dict(name='old.json',mimeType='application/json',buffer=json.dumps(source).encode()))
+        p.get_by_role('heading',name='确认恢复').wait_for()
+        return p.inner_text('#sheetBody')
+
+    for old in [False,True]:
+        p=page_of(browser,url,1366,900,errors)
+        if old:
+            p.evaluate(OLD);p.evaluate("store('baixi03',{});store('active',null)");reload(p)
+        p.evaluate("""()=>{
+          const write=Storage.prototype.setItem
+          Storage.prototype.setItem=function(k,v){
+            if(k==='onemove.v1.baixi03')throw new DOMException('quota','QuotaExceededError')
+            return write.call(this,k,v)
+          }
+        }""")
+        assert '新增 1 盘' in load(p,data)
+        click(p,'luggage:apply')
+        p.get_by_text('部分资料未恢复',exact=True).wait_for()
+        era=p.evaluate("Shelf.get('retry').then(r=>r.era)")
+        assert era.startswith('restore-') and p.evaluate("Baixi.vacant('snow')")
+        reload(p)
+        assert '带回白汐' in load(p,data)
+        click(p,'luggage:apply');p.get_by_text('恢复完成',exact=True).wait_for()
+        reload(p)
+        assert p.evaluate("""async era=>{
+          const b=Baixi.book(),s=Keepsake.story(await Shelf.all(),'snow',b)
+          return b.era===era&&s.first.id==='retry'&&s.rounds===1&&s.list.length===1&&b.kept[0].note==='自己的变化'
+        }""",era)
+        p.close()
+
+    # A matching final point cannot identify a game. Check the intervening
+    # moves for both a v0.5 page alone and a v0.6 page with its full record.
+    p=page_of(browser,url,1366,900,errors)
+    p.evaluate("async r=>{remember(r);await Shelf.ready()}",dict(record,moves=[4,61,7]))
+    for source in [data,dict(data,games=[],books=dict(snow=dict(page=fragment),gem={},deep={}))]:
+        assert '跳过白汐' in load(p,source)
+        click(p,'luggage:apply');p.get_by_text('恢复完成',exact=True).wait_for()
+        assert p.evaluate("Baixi.vacant('snow') && !sheet.hasAttribute('aria-busy')")
+        click(p,'close')
+    # A conflicting live continuation must never disappear while browsing.
+    p.evaluate("r=>{slot=r;store('active',r)}",fragment)
+    click(p,'records');p.wait_for_selector('#archiveList')
+    assert p.evaluate("""async()=>slot.id!=='retry'&&slot.moves.join()==='4,60,7'&&
+      read('active').id===slot.id&&(await Shelf.get('retry')).moves.join()==='4,61,7'""")
+    again=json.loads(download(p))
+    assert again['active']['moves']==[4,60,7] and again['games'][0]['moves']==[4,61,7]
+    p.close()
+
+    # Hold an import in one page and change the journal before it gets the
+    # write lock. The plan may no longer commit to a non-empty destination.
+    p=page_of(browser,url,1366,900,errors)
+    assert '带回白汐' in load(p,data)
+    p.evaluate("""()=>new Promise(ready=>{
+      navigator.locks.request('onemove.v1.restore',()=>new Promise(release=>{
+        window.unlock=release;ready(true)
+      }))
+    })""")
+    click(p,'luggage:apply')
+    p.wait_for_selector('#travelProgress')
+    p.evaluate("store('baixi03',{name:'另一窗口'});unlock()")
+    p.get_by_text('恢复没有完成',exact=True).wait_for()
+    assert p.evaluate("Shelf.all().then(c=>!c.length&&read('baixi03').name==='另一窗口')")
     p.close()
 
 
@@ -610,6 +713,7 @@ if __name__=='__main__':
         protection(b,url,errors)
         restore(b,url,errors,data)
         merge(b,url,errors,data)
+        interrupted(b,url,errors)
         quota(b,url,errors)
         shared(b,url,errors)
         fallback(b,url,errors)

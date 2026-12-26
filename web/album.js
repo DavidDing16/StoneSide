@@ -159,7 +159,9 @@ const Album=(()=>{
     modal('翻开棋谱','<p id="shelfLoading">正在整理这台设备上的记录…</p>')
     const rows=await Shelf.all()
     if(seq!==ticket||!sheet.open||!$('#shelfLoading'))return
-    cards=withoutSlot(rows)
+    const ready=await withoutSlot(rows)
+    if(seq!==ticket||!sheet.open||!$('#shelfLoading'))return
+    cards=ready
     draw()
   }
   async function visit(j){

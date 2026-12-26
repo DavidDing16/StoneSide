@@ -112,6 +112,33 @@ async function transfer(){
   assert(!valid.games[0].h&&!valid.games[0].loss)
   assert.equal(valid.books.snow.kept[0].note,'<b>啊</b>')
   assert.deepEqual(await Travel.validate(F,B,valid),valid)
+  // The migration only uses observations derived from its own legal replay.
+  // Final metadata, including a new journal era, must still come from the row.
+  const long=structuredClone(valid)
+  Object.assign(long.games[0].shore.probes[0],{major:false,caught:true,book:false,clear:true,easy:false,best:0,grade:'fine'})
+  const small=Travel.file(long,Travel.file(long).size-1)
+  const packed=JSON.parse(await small.text())
+  assert.equal(packed.format,'StoneSide/album-2')
+  assert.deepEqual(await Travel.validate(F,B,packed),long)
+  assert.throws(()=>Travel.file(long,small.size-1),/64 MiB/)
+  packed.games[0].shore.probes[0].pop()
+  await assert.rejects(()=>Travel.validate(F,B,packed))
+  const different=structuredClone(valid)
+  different.books.snow.page.moves=[39,1,41]
+  different.books.snow.kept[0].ply=3
+  different.books.snow.kept[0].point=41
+  await assert.rejects(()=>Travel.validate(F,B,different),/手顺不同/)
+  const incoming=structuredClone(valid),observed=new WeakMap()
+  incoming.games[0].memory={opening:'虚构',ladder:9001}
+  const prepared=await Travel.validate(F,B,incoming,null,(r,h,loss)=>{
+    observed.set(r,K.facts(F,Chase,{...r,h,loss}))
+  })
+  assert.deepEqual(prepared,valid)
+  for(const r of prepared.games){
+    r.era='new-owner'
+    assert(observed.get(r))
+    assert.deepEqual(K.describe({play(){assert.fail('unnecessary second replay')}},Chase,r,observed.get(r)),card(r))
+  }
   const active=game([80,71,70,0,78],{id:'pending',finished:false,status:'count',dead:[0],proposal:[0],reviewGroups:[80]})
   const counted=await Travel.validate(F,B,{...backup,active})
   assert.deepEqual(counted.active.reviewGroups,[80])

@@ -76,10 +76,11 @@ const Keepsake=(()=>{
     return m
   }
   // Metadata only. Do not load all archived boards when opening the diary.
-  function describe(F,chase,r){
+  function describe(F,chase,r,observed){
     const {id,n,mode,level,who,color,two,imported,finished,winner,result,date,archived,era,branch}=r
     const card={id,n,mode,level,who,color,two,imported,finished,winner,result,date,archived,era,branch,
       day:playedOn(r),length:r.moves.length}
+    if(observed){card.memory=observed;return card}
     if(!personal(r).length)return card
     const h=[F.empty(n)],loss=[]
     for(const i of r.moves){

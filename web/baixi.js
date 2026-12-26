@@ -11,6 +11,10 @@ const Baixi=(()=>{
     if(!books.has(id))books.set(id,read(id,{}))
     return books.get(id)
   }
+  function vacant(who){
+    // A storage event from another tab may still be in the queue.
+    return !Object.keys(book(who)).length&&!Object.keys(read(journals[who],{})).length
+  }
   function replace(who,next){
     const id=journals[who]
     if(!id||!store(id,next))return false
@@ -445,5 +449,5 @@ const Baixi=(()=>{
     if(k==='forget')return modal('清空'+pal()+'的棋册？','<p>将清除定式偏好、落款、全部收藏与留言、相遇记录和对局摘要。我的棋谱与当前存档会保留。</p><div class="row">'+button('取消','diary')+button('确认清空','clear',true)+'</div>')
     if(k==='clear'&&replace(comp(),{era:'restart-'+Date.now().toString(36)}))diary()
   }
-  return {...policy,book,marks,replace,trim,active,enter,replyTime,prepare,move,link,action,reviewTools,after,finish,greeting}
+  return {...policy,book,marks,replace,vacant,trim,active,enter,replyTime,prepare,move,link,action,reviewTools,after,finish,greeting}
 })()

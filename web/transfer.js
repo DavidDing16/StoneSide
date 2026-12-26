@@ -2,7 +2,19 @@
 // data, never a localStorage dump. Rebuild each allowed field and play the moves.
 const Travel=(()=>{
   const roles=['snow','gem','deep']
-  const format='StoneSide/album-1'
+  const format='StoneSide/album-1',packed='StoneSide/album-2',maxBytes=64*1024*1024
+  // Very long games can contain hundreds of repeated observation keys.
+  // Only use the tuple form if a normal JSON file would exceed the read limit.
+  const columns=['ply','top','loss','level','source','visits','major','caught','book','clear','easy','best','grade']
+  function file(data,limit=maxBytes){
+    const blob=(o,fn)=>new Blob([JSON.stringify(o,fn)],{type:'application/json'})
+    const fits=b=>b.size<=Math.min(maxBytes,limit)
+    let b=blob(data)
+    if(fits(b))return b
+    b=blob({...data,format:packed},(k,v)=>k==='probes'&&Array.isArray(v)?v.map(p=>columns.map(name=>p[name])):v)
+    check(fits(b),'整理后仍超过单份棋册 64 MiB 的恢复上限。请勿清除本站数据。')
+    return b
+  }
   function check(value,why='这份棋册有损坏或缺失的记录。'){
     if(!value)throw Error(why)
     return value
@@ -36,6 +48,10 @@ const Travel=(()=>{
     const seen=list(s.seen,cap).map(ply)
     check(seen.every((i,j)=>!j||seen[j-1]<i))
     const probes=list(s.probes,cap).map(a=>{
+      if(Array.isArray(a)){
+        check(a.length===columns.length)
+        a=Object.fromEntries(columns.map((k,i)=>[k,a[i]]))
+      }
       check(a.ply%2===r.color%2&&seen.includes(a.ply)&&seen.includes(a.ply+1))
       const p={ply:ply(a.ply),top:flag(a.top),loss:flag(a.loss),level:term(String(a.level)),
         source:a.source==='browser'?'browser':'local',visits:int(a.visits??0)}
@@ -54,7 +70,7 @@ const Travel=(()=>{
     const kos=list(s.kos||[],cap).map(a=>({ply:ply(a.ply),point:int(a.point,0,r.n*r.n-1),removed:int(a.removed,0,r.n*r.n-1)}))
     return {seen,probes,spoken,invasions,kos,steady:!!s.steady,round:int(s.round||0)}
   }
-  function record(F,B,o){
+  function record(F,B,o,inspect){
     obj(o)
     const n=o.n,mode=o.mode
     check([9,13,19].includes(n)&&(mode==='go'||mode==='quick'&&n===9)&&!o.pid)
@@ -72,11 +88,12 @@ const Travel=(()=>{
     fields(o,r,['winner'],v=>int(v,0,2))
     if(o.josekiRows)r.josekiRows=contributions(o.josekiRows)
     check(!r.imported||r.finished)
-    const h=[F.empty(n)]
+    const h=[F.empty(n)],loss=[]
     for(const [j,i] of moves.entries()){
       const p=mode==='go'?F.play(h.at(-1),i,j%2+1,h):B.play(h.at(-1),i,j%2+1)
       check(p.ok,'发现不符合棋规的落子，已取消导入。')
       h.push(p.board)
+      if(inspect)loss.push(p.captured)
     }
     const board=h.at(-1)
     const groups=a=>{
@@ -97,6 +114,9 @@ const Travel=(()=>{
       }
     }
     if(o.shore)r.shore=shore(o.shore,r)
+    // A validated board history can be used once for the compact index.
+    // Never accept a summary from the file or retain a game's board history.
+    if(inspect&&mode==='go'&&r.finished)inspect(r,h,loss)
     return r
   }
   function journal(F,B,b,who){
@@ -136,15 +156,20 @@ const Travel=(()=>{
     return r&&r.who===role&&r.mode==='go'&&!r.imported&&!r.two&&r.n===m.n&&
       m.ply%2===r.color%2&&r.moves[m.ply-1]===m.point
   }
-  async function validate(F,B,data,tick){
-    check(obj(data).format===format,'请选择「留一手」导出的棋册备份文件。')
+  function prefix(r,page){
+    return !!r&&r.id===page.id&&r.mode===page.mode&&r.n===page.n&&r.who===page.who&&
+      r.color===page.color&&!!r.two===!!page.two&&!!r.imported===!!page.imported&&
+      page.moves.every((p,i)=>r.moves[i]===p)
+  }
+  async function validate(F,B,data,tick,inspect){
+    check([format,packed].includes(obj(data).format),'请选择「留一手」导出的棋册备份文件。')
     const games=[],ids=new Map()
     const all=list(data.games,100000)
     let plies=0
     for(const item of all){
       plies+=list(item.moves,5000).length
-      check(plies<=6000000,'这份备份过大，请分批恢复。')
-      const r=record(F,B,item)
+      check(plies<=6000000,'棋谱合计超过六百万手的单次恢复上限，请保留原资料。')
+      const r=record(F,B,item,inspect)
       check(!ids.has(r.id));ids.set(r.id,r);games.push(r)
       if(tick&&games.length%16===0)await tick(games.length,all.length)
     }
@@ -153,13 +178,17 @@ const Travel=(()=>{
     const books={}
     for(const role of roles){
       const b=books[role]=journal(F,B,obj(data.books)[role],role)
+      for(const p of [b.page,b.legacy])if(p&&ids.has(p.id)){
+        const full=ids.get(p.id)
+        check(full.finished&&prefix(full,p),'收藏片段和同编号棋谱的手顺不同，已取消操作。')
+      }
       for(const m of b.kept||[]){
         const r=ids.get(m.id)||[b.page,b.legacy].find(p=>p?.id===m.id&&p.moves.length===m.ply)
-        check(matches(r,m,role),'有收藏无法对应到棋谱，已取消导入。')
+        check(matches(r,m,role)&&(!ids.has(m.id)||r.finished),'有收藏无法对应到棋谱，已取消导入。')
       }
     }
     return {format,games,active,books}
   }
-  return {format,roles,validate,matches}
+  return {format,roles,validate,matches,prefix,maxBytes,file}
 })()
 if(typeof module!=='undefined')module.exports=Travel

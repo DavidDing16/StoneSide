@@ -148,14 +148,18 @@ function openShelf(legacy,index,alert){
     try{if(db)return await fetchFrom('games','get',id)||old.get(id)}catch{unreadable=true}
     return old.get(id)
   }
-  async function insert(rows){
+  async function insert(rows,describe=index,progress){
     await tail
     if(!db||unreadable||pending.size)throw Error('存储不可用。请先备份本机资料，换用允许本地存储的浏览器。')
     const entries=[]
     for(const r of rows){
-      entries.push([r,index(r)])
-      if(entries.length%16===0)await new Promise(ok=>setTimeout(ok,0))
+      entries.push([r,describe(r)])
+      if(entries.length%128===0&&entries.length<rows.length){
+        progress?.(entries.length,rows.length)
+        await new Promise(ok=>setTimeout(ok,0))
+      }
     }
+    progress?.(entries.length,rows.length)
     if(entries.length)await write(entries,'add')
   }
   return {put,get,all,insert,warn,ready:()=>tail}
