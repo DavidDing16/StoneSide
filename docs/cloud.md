@@ -28,6 +28,8 @@ python3 ops/verify.py out/cloud/site http://127.0.0.1:3000 preview
 3. 在 [GitHub Environments](https://github.com/DavidDing16/StoneSide/settings/environments) 点 New environment，创建 `stoneside-preview`。Deployment branches and tags 选 Selected branches and tags，仅添加 Branch `dev/cloud-migration`。确认只有可信人员能向此分支推送。多人协作时用分支规则限制写入，或开启 Required reviewers 并审阅工作流及部署脚本。Environment secrets → Add environment secret 分别保存 `CLOUDFLARE_ACCOUNT_ID` 和 `CLOUDFLARE_API_TOKEN`。不要作为所有分支可读的仓库密钥。
 4. 在 [Actions Variables](https://github.com/DavidDing16/StoneSide/settings/variables/actions) 点 New repository variable，把 `STONESIDE_PREVIEW` 设为 `true`。保留正式开关未设置。让 Codex 推送新的可信提交触发预览。首次合并前 GitHub 未必显示手动运行按钮。Actions 摘要给出本次唯一链接，复用同一项目，分支别名为 dev-cloud-migration。只有远端探测通过才交付链接。
 
+工作流固定 GitHub 官方 Actions 的完整提交号，注释记录对应发行版本。升级时核对上游签名、输入输出、Node 运行时和产物格式，先在可信开发分支跑到 Windows 与手机预览通过。网页和助手都来自同一次运行。
+
 普通推送及 pull_request 仅运行无部署凭据的构建测试。工作流不使用 pull_request_target，不签出外部 PR 代码执行特权操作。部署仅接受同一次运行的制品。预览只上传静态文件，不打包 Functions 和 D1 配置。响应头 connect-src 限同源，阻止正式反馈和统计请求。试玩页会在打开反馈时说明当前不发送数据，分享按钮只复制当前的 Cloudflare 试玩地址，不展示主站二维码。主站与备用站仍分享主站。预览会阻止连接 Windows 本机助手。独立地址可能公开可见，不放隐私资料。
 
 ## 验收通过后才启用正式发布
