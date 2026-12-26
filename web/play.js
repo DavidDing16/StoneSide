@@ -462,7 +462,7 @@ async function hint(){
 }
 async function startCount(){
   const g=game;invalidate();const token=serial
-  delete g.proposal
+  delete g.proposal;delete g.reviewGroups
   g.failed=false;g.status='count';busy='标记死子';g.dead=[];update();saveSlot()
   try{
     const r=await engine('dead',g)

@@ -1,0 +1,17 @@
+source,position,size,plies,color,anchor,stones,sgf,estimate,suggest,reader,probe,reference_lead,suggested_lead,isolated_delta
+kgs1702,cbc467904c7f38,19,340,W,M2,1,1,1,0,ko,L2 then M2 blocked,-28.5,-44.5,-15
+kgs1702,cbc467904c7f38,19,340,W,J1,1,1,1,0,ko,K1 then J1 blocked,-28.5,-44.5,-15
+kgs1702,12ea002f36b9cd,19,314,W,B1,1,1,1,0,ko,A1 then B1 blocked,-3.5,-9.5,-6
+kgs1702,927dafd7eff96b,19,309,B,J16,1,1,1,0,ko,K16 then J16 blocked,27.5,66.5,39
+kgs1702,ccf9655a2b5f64,19,329,W,C15,1,1,1,0,ko,C16 then C15 blocked,23.5,-12.5,-36
+kgs1702,c13c443ae42ea8,19,295,W,N6,1,1,1,0,ko,N7 then N6 blocked,5.5,-16.5,-22
+kgs1702,342b7e4757bd46,19,246,W,P16,1,1,1,0,ko,O16 then P16 blocked,-12.5,-27.5,-15
+kgs1702,f99a0f50445710,19,294,W,S19,3,1,1,0,shared,with R19 via T19 R17,5.5,-2.5,-8
+kgs1703,cbf6822abc0f11,19,315,W,T2,1,1,1,0,shared,with R3 via S2 T1 / T5 takes 4 -> 5 liberties,16.5,12.5,-4
+kgs1703,0f6aed3fbdef37,19,205,W,B19,3,1,0,0,wall,,-6.5,-14.5,-8
+kgs1703,4be390173329ad,19,315,B,A16,1,1,1,0,ko,A17 then A16 blocked,-36.5,-25.5,11
+kgs1703,f2494e7b5a8afa,19,255,W,S6,2,0,1,1,wall,,7.5,13.5,6
+kgs1703,a636aaaf976510,19,280,W,S18,1,1,1,0,shared,with R19 via T18 S17 / P19 takes 6 -> 6 liberties,-8.5,-12.5,-4
+kgs1703,60907d366d5131,19,286,B,R12,1,1,1,0,ko,R11 then R12 blocked,-54.5,1.5,31
+kgs1703,60907d366d5131,19,286,B,P11,22,1,0,0,size,,-54.5,1.5,54
+kgs1703,eff40ffc36a53f,19,353,W,E5,1,1,1,0,ko,E4 then E5 blocked,-21.5,-40.5,-19

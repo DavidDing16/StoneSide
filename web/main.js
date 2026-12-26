@@ -127,7 +127,7 @@ function dispatch(act){
     case 'askCount':return modal('现在数棋？','<p>可以先查看死子和点目，再决定是否续弈。</p><div class="row">'+btn('取消','','close','minor')+btn('数棋','mark','count','primary')+'</div>')
     case 'count':closeModal();return startCount()
     case 'unmark':game.dead=[];saveSlot();return update()
-    case 'keep':game.countFrom=game.moves.length;delete game.proposal;game.status='play';game.dead=[];msg='';saveSlot();update();return nextAI()
+    case 'keep':game.countFrom=game.moves.length;delete game.proposal;delete game.reviewGroups;game.status='play';game.dead=[];msg='';saveSlot();update();return nextAI()
     case 'score':return Life.confirm()
     case 'life':return Life.action(k,v)
     case 'askResign':return modal('认输？','<p>'+colorName(game.two?whoTurn(game):game.color)+'棋将中盘认输，棋谱自动保留。</p><div class="row">'+btn('继续下','','close','minor')+btn('确认认输','','resign','primary')+'</div>')

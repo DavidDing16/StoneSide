@@ -88,8 +88,14 @@ const Life=(()=>{
     return pending.filter(c=>!c.guard)
   }
   function suggest(F,g,dead){
+    delete g.reviewGroups
     if(!Array.isArray(dead)||!dead.length){g.proposal=[];return []}
-    const safe=check(F,g,chains(F,g.h.at(-1),g.h),dead)
+    const groups=chains(F,g.h.at(-1),g.h),safe=check(F,g,groups,dead)
+    // Remember where the engine and local checks differed, even when the
+    // player later toggles a string. Store one canonical point per string.
+    const initial=new Set(dead)
+    const held=groups.filter(c=>!safe.includes(c)&&c.stones.some(p=>initial.has(p)))
+    if(held.length)g.reviewGroups=held.map(c=>c.at)
     g.proposal=safe.flatMap(c=>c.stones)
     return g.proposal.slice()
   }
@@ -182,7 +188,7 @@ const Life=(()=>{
   function summary(g){
     const s=F.score(boardNow(g),g.dead)
     return '<div class="lifeBrief"><b class="gold">'+points(s)+'</b><br>'+(busy?'正在估算死子…':
-      '已贴目 · 红叉 '+s.dead.length+' 子<br>点棋子切换整串<span>，核对结果可看死活</span>')+'</div>'
+      '已贴目 · 红叉 '+s.dead.length+' 子<br>'+(g.reviewGroups?.length?g.reviewGroups.length+' 串有分歧，请核对':'点棋子切换整串<span>，核对结果可看死活</span>'))+'</div>'
   }
 
   let panel
@@ -191,17 +197,30 @@ const Life=(()=>{
   function confirm(){
     if(!ready())return
     const b=boardNow(game)
-    panel={b,groups:chains(F,b,game.h),all:!game.dead.length}
+    const groups=chains(F,b,game.h),held=groups.filter(c=>game.reviewGroups?.includes(c.at))
+    panel={b,groups,held,tab:held.length?'held':game.dead.length?'marked':'all'}
     list()
   }
+  // Compare both readings of the disputed strings only. All unrelated
+  // manual edits must be identical. Neither calculation changes the board.
+  function contrast(){
+    const {held,b}=panel
+    const disputed=new Set(held.flatMap(c=>c.stones))
+    const rest=game.dead.filter(i=>!disputed.has(i))
+    const keep=F.score(b,rest),take=F.score(b,[...rest,...disputed])
+    const lead=s=>colorName(s.winner)+'领先 '+s.margin+' 目'
+    return '<p class="lifeCompare">引擎建议取下这 '+held.length+' 串，局部检查有不同意见。<br>'+
+      '全保留，'+lead(keep)+'。全取下，'+lead(take)+'。'+
+      (keep.winner!==take.winner?'<br><b class="gold">两种标法会改变胜负。</b>':'')+'</p>'
+  }
   function list(focus=-1){
-    const {b,groups,all}=panel,s=F.score(b,game.dead),dead=new Set(s.dead)
-    check(F,game,groups,s.dead)
+    const {b,groups,held,tab}=panel,s=F.score(b,game.dead),dead=new Set(s.dead)
+    check(F,game,groups,[...s.dead,...held.map(c=>c.at)])
     const out=groups.filter(c=>dead.has(c.at)),conflict=out.some(c=>c.alive||c.guard)
     const removed=color=>s.dead.filter(i=>b[i]===color).length
-    const tabs=(t,k,on)=>command(t,k,'','aria-pressed="'+on+'"')
+    const tabs=(t,k)=>command(t,k,'','aria-pressed="'+(tab===k)+'"')
     const proposed=Array.isArray(game.proposal),neutral=s.owner.filter(x=>!x).length
-    const text=(all?groups:out).map(c=>{
+    const text=(tab==='all'?groups:tab==='held'?held:out).map(c=>{
       const marked=dead.has(c.at),flag=c.alive?'两眼可活':{ko:'核对劫争',shared:'核对双活',snap:'可能反提',reply:'有做活变化',limit:'试算未尽',pass:'尚未定型'}[c.guard]||
         (game.proposal?.includes(c.at)?'原建议取下':'待核对')
       const title='<span>'+name(c)+'<small>'+(marked?'已标死':'保留')+' · '+flag+'</small></span>'+icon('eye')
@@ -211,7 +230,8 @@ const Life=(()=>{
     const restore=proposed?command('恢复建议','restore','link'):''
     modal('核对死子','<div class="lifeScore"><strong>'+points(s)+'</strong><b>'+colorName(s.winner)+'暂胜 '+s.margin+' 目</b></div>'+
       '<small>白含贴目 7.5。标死黑 '+removed(1)+' 子、白 '+removed(2)+' 子。'+(neutral?'另有 '+neutral+' 点未归属。':'')+'</small>'+
-      '<div class="lifeTabs">'+tabs('已标死 '+out.length,'marked',!all)+tabs('全部 '+groups.length,'all',all)+restore+'</div>'+
+      '<div class="lifeTabs">'+(held.length?tabs('分歧 '+held.length,'held'):'')+tabs('已标死 '+out.length,'marked')+tabs('全部 '+groups.length,'all')+restore+'</div>'+
+      (tab==='held'?contrast():'')+
       '<div class="lifeList">'+(text||'<small>'+(groups.length?'未标死子。选「全部」可以逐串查看。':'棋盘上还没有落子。')+'</small>')+'</div>'+
       '<p class="'+(conflict?'gold':'')+'">'+(conflict?'可活或有争议的棋被标死，请先核对。':proposed?'点棋串看死活。引擎标记仅供参考，双活、劫争或边界未定时建议续弈。':'本局没有自动建议。请点棋串逐一核对，或回棋盘手动标记。')+'</p>'+
       '<div class="row">'+command('续弈','resume')+btn('回棋盘','','close','minor')+command('确认终局','end','primary')+'</div>','lifeCheck')
@@ -285,17 +305,28 @@ const Life=(()=>{
       game.dead=game.dead.includes(c.at)?game.dead.filter(p=>!c.stones.includes(p)):game.dead.concat(c.stones)
       saveSlot();update();return list(c.at)
     }
-    if(k==='marked'||k==='all'){panel.all=k==='all';return list()}
+    if(k==='marked'||k==='all'||k==='held'&&panel.held.length){panel.tab=k;return list()}
     if(k==='restore'&&Array.isArray(game.proposal)){
+      const held=game.reviewGroups||[]
       game.dead=suggest(F,game,game.proposal)
+      // A new, stricter check can withhold more strings, never silently
+      // promote one that had been withheld before the manual edit.
+      if(held.length)game.reviewGroups=[...new Set([...held,...(game.reviewGroups||[])])]
+      panel.held=groups.filter(x=>game.reviewGroups?.includes(x.at))
       saveSlot();update();return list()
     }
-    if(k==='end'&&groups.some(x=>(x.alive||x.guard)&&game.dead.includes(x.at)))
-      return modal('请再核对死子','<p>有可活或待核对的棋被标死。继续结算会按当前标记拿掉它们。</p>'+
-        '<div class="row">'+command('重新核对','marked','primary')+command('仍按标记结算','force')+'</div>')
+    if(k==='end'){
+      const risk=groups.some(x=>(x.alive||x.guard)&&game.dead.includes(x.at))
+      if(risk||panel.held.length){
+        const score=F.score(b,game.dead)
+        return modal('请再核对死子',(panel.held.length?contrast():'')+
+          '<p>'+(risk?'有可活或待核对的棋被标死。':'')+'按当前标记，'+colorName(score.winner)+'胜 '+score.margin+' 目。</p>'+
+          '<div class="row">'+command('重新核对',risk?'marked':'held','primary')+command('仍按标记结算','force')+'</div>')
+      }
+    }
     if(k==='end'||k==='force'){
       game.dead=F.score(b,game.dead).dead
-      delete game.proposal
+      delete game.proposal;delete game.reviewGroups
       panel=null;closeModal();scoreFinal()
     }
   }

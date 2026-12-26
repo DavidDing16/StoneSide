@@ -2,10 +2,16 @@
 .lifeScore{flex-wrap:wrap;margin-bottom:6px}
 .lifeScore strong{font-size:20px}
 .lifeScore b,.lifeRead svg{color:var(--gold)}
-.lifeTabs{justify-content:flex-start;border-bottom:1px solid var(--line);margin-top:14px}
+.lifeTabs{flex-wrap:wrap;justify-content:flex-start;border-bottom:1px solid var(--line);margin-top:14px}
 .lifeTabs button,.lifeList button{font-size:14px;min-height:44px;padding:5px}
 .lifeTabs [aria-pressed=true]{color:var(--gold);box-shadow:inset 0 -2px var(--gold)}
 .lifeTabs .link{margin-left:auto}
+.lifeCompare{font-size:15px;margin:10px 0}
+@media(max-width:440px){
+ .lifeTabs{gap:3px}
+ .lifeTabs button{font-size:13px;letter-spacing:0;padding-inline:2px}
+ .lifeCompare{font-size:14px}
+}
 .lifeList{max-height:min(33dvh,320px);overflow:auto;scrollbar-width:thin}
 .lifeList>div{border-bottom:1px solid var(--line);padding:4px}
 .lifeList>small{margin:15px 0}
@@ -38,4 +44,11 @@
  dialog.lifeStudy{width:min(95vw,calc(65dvh + 360px))}
  .lifeStudy .ownershipGrid{grid-template-columns:1fr minmax(240px,49%)}
  .lifeStudy .ownershipGrid .slab{width:min(100%,68dvh)}
+}
+@media(max-height:610px) and (max-width:420px){
+ .lifeCheck #sheetBody{padding:0 10px 10px}
+ .lifeCheck .dialogHead{padding:4px 0;margin-bottom:6px}
+ .lifeCheck .lifeTabs{margin-top:4px}
+ .lifeCheck p{line-height:1.45;margin:6px 0;font-size:14px}
+ .lifeList>div{padding:2px}
 }

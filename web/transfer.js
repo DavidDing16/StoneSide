@@ -88,7 +88,14 @@ const Travel=(()=>{
     }
     r.dead=groups(o.dead||[])
     if(r.scoreDone)check(r.finished&&!r.imported&&mode==='go'&&F.score(board,r.dead).winner===r.winner)
-    if(r.status==='count'&&o.proposal)r.proposal=groups(o.proposal)
+    if(r.status==='count'&&o.proposal){
+      r.proposal=groups(o.proposal)
+      if(o.reviewGroups){
+        const ids=list(o.reviewGroups,n*n).map(i=>int(i,0,n*n-1))
+        check(new Set(ids).size===ids.length&&ids.every(i=>board[i]&&!r.proposal.includes(i)&&Math.min(...F.group(board,i).stones)===i))
+        r.reviewGroups=ids
+      }
+    }
     if(o.shore)r.shore=shore(o.shore,r)
     return r
   }

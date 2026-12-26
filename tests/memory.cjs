@@ -112,6 +112,13 @@ async function transfer(){
   assert(!valid.games[0].h&&!valid.games[0].loss)
   assert.equal(valid.books.snow.kept[0].note,'<b>啊</b>')
   assert.deepEqual(await Travel.validate(F,B,valid),valid)
+  const active=game([80,71,70,0,78],{id:'pending',finished:false,status:'count',dead:[0],proposal:[0],reviewGroups:[80]})
+  const counted=await Travel.validate(F,B,{...backup,active})
+  assert.deepEqual(counted.active.reviewGroups,[80])
+  assert.deepEqual(counted.active.proposal,[0])
+  for(const reviewGroups of [[0],[80,80],[-1],[81],['80'],[79]]){
+    await assert.rejects(()=>Travel.validate(F,B,{...backup,active:{...active,reviewGroups}}))
+  }
   const changes=[
     a=>a.format='wrong',a=>a.games.push(a.games[0]),a=>a.active=a.games[0],a=>a.games[0].moves[1]=39,
     a=>a.games[0].moves[2]=-8,a=>a.games[0].moves[2]=1.5,a=>a.games[0].moves[2]=81,a=>a.games[0].n=1000,

@@ -127,6 +127,20 @@ assert(!marks.includes(0))
 marks.pop()
 assert.equal(g.proposal.length,10,'the engine snapshot must not track edits')
 assert.deepEqual(proposals(g.h[0],null),[])
+assert.deepEqual(g.reviewGroups,[0])
+// An engine suggestion can disagree with a ko warning. Keep one anchor,
+// including when an estimator supplies a single point from a larger string.
+const conflict={h:[F.empty(9)]}
+for(const [i,m] of [80,71,70,0,78].entries()){
+  const r=F.play(conflict.h.at(-1),m,i%2+1,conflict.h)
+  assert(r.ok)
+  conflict.h.push(r.board)
+}
+assert.deepEqual(Life.suggest(F,conflict,[80,0,80]),[0])
+assert.deepEqual(conflict.reviewGroups,[80])
+assert.equal(Life.solve(F,conflict,80).why,'ko')
+assert.deepEqual(Life.suggest(F,conflict,[]),[])
+assert(!conflict.reviewGroups)
 
 // Independent oracle. Exhaust every legal board coloring without zero-liberty
 // strings on 3x3. The defender always passes. The attacking stone count

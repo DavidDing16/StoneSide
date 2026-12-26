@@ -73,6 +73,7 @@ def check(browser, url, w, h, output):
     js("stopWarmup();opt.mute=true;opt.motion=false")
     js(SAMPLE)
     assert js("game.dead.length===1&&game.dead[0]===73&&game.proposal.join()==='73'")
+    assert js("game.reviewGroups.join()==='0,10'&&read('active').reviewGroups.join()==='0,10'")
     capture('count')
     click('unmark')
     assert js('!game.dead.length&&game.proposal.length===1')
@@ -80,12 +81,19 @@ def check(browser, url, w, h, output):
     assert js("game.dead.length===18")
     click('score')
     assert js("sheet.open&&!game.finished&&game.status==='count'")
+    assert page.locator('[data-act="life:held"][aria-pressed="true"]').count() == 1
+    assert page.locator('.lifeRead').count() == 2
+    assert '全保留' in page.inner_text('.lifeCompare') and '全取下' in page.inner_text('.lifeCompare')
     capture('list')
     assert '有做活变化' in page.inner_text('.lifeList')
     click('life:toggle:10')
     assert js("!game.dead.length&&!read('active').dead.length")
     click('life:restore')
-    assert js("game.dead.join()==='73'")
+    assert js("game.dead.join()==='73'&&game.reviewGroups.join()==='0,10'")
+    click('life:marked')
+    assert page.locator('.lifeRead').count() == 1
+    click('life:held')
+    assert page.locator('.lifeRead').count() == 2
     click('life:all')
     click('life:view:10')
     click('life:first:1')
@@ -116,9 +124,40 @@ def check(browser, url, w, h, output):
     click('life:toggle:0')
     expected = js("F.score(boardNow(game),game.dead).margin")
     click('life:end')
-    assert js("game.finished&&game.scoreDone&&!game.proposal&&game.dead.join()==='73'")
+    assert js("!game.finished&&sheet.open")
+    assert '按当前标记' in page.inner_text('#sheetBody')
+    click('life:held')
+    assert js("game.dead.join()==='73'")
+    click('life:end')
+    capture('decide')
+    click('life:force')
+    assert js("game.finished&&game.scoreDone&&!game.proposal&&!game.reviewGroups&&game.dead.join()==='73'")
     assert str(expected) in js('game.result')
 
+    if w == 390:
+        # A disputed ko with the real built-in estimator, reloaded
+        # before the decision. The player can see the variation and resume.
+        js('''() => {
+          const g=newGame({n:9,mode:'go',color:1,two:true,level:'1'})
+          for(const p of [80,71,70,67,78,59,0,51,9,52])if(!apply(g,p).ok)throw Error('illegal')
+          enter(g,'start2');tryPoint(-1);tryPoint(-1)
+        }''')
+        page.wait_for_function("game.status==='count'&&!busy&&Array.isArray(game.proposal)")
+        assert js("read('active').reviewGroups.join()==='80'&&game.dead.join()==='70,78'")
+        js('home()')
+        page.reload()
+        js("stopWarmup();opt.mute=true;opt.motion=false")
+        click('continue')
+        click('score')
+        assert page.locator('.lifeRead').count()==1
+        assert '核对劫争' in page.inner_text('.lifeList')
+        assert js("game.dead.join()==='70,78'")
+        capture('ko')
+        click('life:view:80')
+        assert '劫争' in page.inner_text('#lifeNote')
+        click('life:back')
+        click('life:resume')
+        assert js("!game.proposal&&!game.reviewGroups&&game.status==='play'&&!game.dead.length")
     # Double pass uses the real bundled engine. A resumed count must keep both
     # the original proposal and manual marks without touching the played moves.
     js("""() => {
