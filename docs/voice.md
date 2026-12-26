@@ -2,7 +2,7 @@
 
 三位棋伴各有 205 句预制普通话配音，全部为 AI 合成。游戏只播放内置 MP3，运行时不读取密钥。逐句模型、音色、时长和成品校验值见[配音清单](recordings.csv)。
 
-- 白汐保留原有配音。基础台词在 `snow.json`，98 条补充在 `baixi.json`。
+- 白汐全套采用千问龙安灵心 Plus。0.6 重录了 106 句旧版 Marin，保留原有 99 句同音色录音和全部台词。基础台词在 `snow.json`，98 条补充在 `baixi.json`。
 - 双星采用千问龙华，声音清亮轻快，带一点得意。大肥鱼采用千问龙安灵希，轻软慵懒，略带鼻音。两人的台词分别在 `gem.json` 和 `deep.json`，共用棋局事件编号，各自选择表演情绪和台词。
 - 0.5 的定式对白每位棋伴 33 句，白汐用千问龙安灵心 Plus。双星和大肥鱼录音时使用 `qwen-audio-3.1-tts-flash`，MP3 单声道 24 kHz。[音色列表](https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list)按模型分组。先听问候、挂角、点三三和妙手，检查人名、棋语和情绪差别，再批量录制。
 
@@ -11,6 +11,14 @@
 1. 在 `assets/voice/角色ID.json` 中修改对应情绪和字幕。在 `tools/mandarin/readings.json` 中同步原句与逐字读音。每个汉字和标点各占一项，空格分隔，轻声记为 5，儿化尾记为 r5。新音节在 `sound.json` 补音素。
 2. 结合语境校对多音字，例如「还给我」用 huan2，「还在」用 hai2。「好棋」记 hao3 qi2，「好不好」记 hao3 bu5 hao3。围棋的「长一手」记 chang2，读作 cháng。「薄荷又长高了」记 zhang3。三声相连时，旧版离线合成脚本对前一个三声做变调。云端语音需要另行复听。
 3. 在空的试音目录生成并听过后，把选定的成品放到 `assets/voice/角色ID/台词ID.mp3`。运行 `python -B tests/pronunciation.py` 和 `python -B tools/build.py`。构建时会校对字幕、注音长度和音频是否齐全。
+
+## 白汐试音
+
+执行 `python -B tools/baixi_voice.py hello goExtend` 查看离线计划。仅在获得费用授权后加 `--live`，读取北京百炼 HTTP 机密 `DASHSCOPE_API_KEY`，网域为 `dashscope.aliyuncs.com`。不要把密钥放入前端、命令参数或代码。只在制作环境调用，构建、验证、预览和发布均不需要它。
+
+`--all` 选择基础台词中除 hello2 以外的 106 句。按情绪提供表演提示，用 hot_fix 校正人名、长、应、数等发音。已生成的文件会跳过。用量记录和 24 kHz 单声道 MP3 都留在 `out/voice/baixi/`。本地字符上限只用于限制批次，实际费用以服务账单为准。
+
+本轮先录问候和棋语，再试听全部录音。对语速异常的三句重新试音，将选定 MP3 的增益按约 1.5 dB 一档调到接近 −21 LUFS，保留至少 3 dB 真峰值余量，解码确认采样数没有变化。选片后同步更新录音清单，`tests/pronunciation.py` 校验整套文件、角色、音色和 SHA-256。
 
 ## GPT 试音
 

@@ -1,6 +1,8 @@
 """Check the delivered script, Mandarin guides, recordings and optional cloud request format."""
 from pathlib import Path
 import base64
+import csv
+import hashlib
 import io
 import sys
 import unittest
@@ -61,6 +63,24 @@ class Pronunciation(unittest.TestCase):
                 self.assertEqual(text, book[key][1])
                 self.assertTrue(0 <= start < end)
         print(total, 'clips,', hao, 'hao3,', sum(map(len, studio.values())), 'pitch adjustments')
+
+    def test_recording_manifest(self):
+        folder = ROOT / 'assets/voice'
+        with (ROOT/'docs/recordings.csv').open(encoding='utf-8-sig') as f:
+            rows = list(csv.DictReader(f))
+        clips = {(d if d != 'baixi' else 'snow', path.stem): path
+                 for d in ('snow', 'baixi', 'gem', 'deep')
+                 for path in (folder/d).glob('*.mp3')}
+        self.assertEqual(len(clips), len(rows))
+        for row in rows:
+            with self.subTest(role=row['character'], cue=row['cue']):
+                clip = clips.pop((row['character'], row['cue']))
+                self.assertEqual(hashlib.sha256(clip.read_bytes()).hexdigest(), row['sha256'])
+                self.assertGreater(float(row['seconds']), 0)
+                if row['character'] == 'snow':
+                    self.assertEqual(row['model'], 'qwen-audio-3.1-tts-plus')
+                    self.assertEqual(row['voice'], 'longanlingxin_v3.1')
+        self.assertFalse(clips)
 
     def test_auditions(self):
         jobs = list(plan(CAST, None))
