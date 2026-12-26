@@ -1,0 +1,41 @@
+.lifeScore,.lifeTabs,.lifeList>div,.lifeRead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lifeScore{flex-wrap:wrap;margin-bottom:6px}
+.lifeScore strong{font-size:20px}
+.lifeScore b,.lifeRead svg{color:var(--gold)}
+.lifeTabs{justify-content:flex-start;border-bottom:1px solid var(--line);margin-top:14px}
+.lifeTabs button,.lifeList button{font-size:14px;min-height:44px;padding:5px}
+.lifeTabs [aria-pressed=true]{color:var(--gold);box-shadow:inset 0 -2px var(--gold)}
+.lifeTabs .link{margin-left:auto}
+.lifeList{max-height:min(33dvh,320px);overflow:auto;scrollbar-width:thin}
+.lifeList>div{border-bottom:1px solid var(--line);padding:4px}
+.lifeList>small{margin:15px 0}
+.lifeRead{text-align:left;flex:1}
+.lifeList .minor{padding-inline:12px}
+.lifeCheck .row,.lifeStudy .row{gap:8px;margin-top:8px}
+.lifeCheck .row button,.lifeStudy .row button{font-size:15px;padding:9px 4px;letter-spacing:0}
+.lifeStudy [aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.lifeStudy .slab{cursor:default}
+.lifeStudy #lifeSteps[hidden]{display:none}
+#lifeNote p{margin:6px 0}
+@media(max-height:600px){.lifeCheck .dialogHead{padding:8px 0;margin-bottom:10px}.lifeCheck p{margin:8px 0}}
+.lifeBrief{line-height:1.45}
+@media(max-width:760px),(max-height:620px){
+ .lifeBrief span{display:none}
+ .lifeBrief{font-size:13px}
+}
+@media(max-height:720px){
+ .lifeStudy #sheetBody{padding:0 12px 10px}
+ .lifeStudy .dialogHead{padding:3px 0;margin-bottom:8px}
+ .lifeStudy .ownershipGrid{gap:10px}
+ .lifeStudy .ownershipGrid .slab{width:min(100%,max(180px,90dvh - 290px))}
+ .lifeStudy .ownershipCard{gap:2px}
+ .lifeStudy .ownershipCard h3{font-size:16px}
+ .lifeStudy .row{margin-top:0}
+ .lifeStudy .row button{min-height:41px;padding:4px}
+ #lifeNote p{font-size:14px;margin:2px 0}
+}
+@media(max-height:620px) and (min-aspect-ratio:1.05){
+ dialog.lifeStudy{width:min(95vw,calc(65dvh + 360px))}
+ .lifeStudy .ownershipGrid{grid-template-columns:1fr minmax(240px,49%)}
+ .lifeStudy .ownershipGrid .slab{width:min(100%,68dvh)}
+}
