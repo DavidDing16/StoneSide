@@ -32,10 +32,12 @@ with ThreadingHTTPServer(("127.0.0.1", 0), partial(Static, directory=sys.argv[1]
         page.on("response", lambda r: errors.append(r.url) if not r.ok else None)
         page.goto(url)
         assert page.evaluate("!reportUsage && startCfg.level==='human5'")
-        page.evaluate("""() => {
+        role = 'ye' if mobile else 'snow'
+        page.evaluate("""who => {
             opt.mute=true
-            enter(newGame({n:19,mode:'go',who:'snow',color:1,two:false,level:'human5'}),'startB')
-        }""")
+            enter(newGame({n:19,mode:'go',who,color:1,two:false,level:'human5'}),'startB')
+        }""", role)
+        assert page.evaluate("comp()") == role
         # After 12 quiet seconds the dialog offers a retry while the worker
         # is still initializing. Only a dropped worker is a terminal failure.
         page.wait_for_function("readyRank || (!rankWorker && document.querySelector('#rankRetry:not([hidden])'))", timeout=120000)

@@ -25,7 +25,7 @@ const Suitcase=(()=>{
   function menu(){
     incoming=null
     modal('把棋册带走','<p>主站、备用站和试玩站各自保存。下载一份备份，在另一台设备打开「我的棋谱 → 备份与恢复」，就能带着这些棋继续下。</p>'+
-      '<small>文件含完整棋谱、当前棋局、三位棋伴的记忆、落款和留言，未加密。请保存在自己信任的地方。无需联网。</small>'+
+      '<small>文件含完整棋谱、当前棋局、六位棋伴的记忆、落款和留言，未加密。请保存在自己信任的地方。无需联网。</small>'+
       (Shelf.warn()?'<p role="alert" class="gold">'+Shelf.warn()+'</p>':'')+
       '<div class="row">'+button('下载备份','export','primary')+button('选择备份','file')+'</div>'+
       '<small id="localProtection" role="status"></small>'+
@@ -66,7 +66,7 @@ const Suitcase=(()=>{
       a.href=URL.createObjectURL(blob)
       a.download='留一手-棋册-'+Keepsake.dateKey()+'.json'
       a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
-      modal('备份已生成','<p>包含 '+games.length+' 盘棋谱'+(active?'、当前棋局':'')+'和三本棋册。请在下载目录确认文件保存成功。</p>'+
+      modal('备份已生成','<p>包含 '+games.length+' 盘棋谱'+(active?'、当前棋局':'')+'和六本棋册。请在下载目录确认文件保存成功。</p>'+
         (Shelf.warn()?'<p class="gold">仅含可以读取的资料。'+Shelf.warn()+'</p>':'')+back())
     }catch(e){if(el.isConnected&&sheet.open)problem('备份尚未完成','请保留本机资料。'+e.message)}
   }

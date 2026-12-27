@@ -1,0 +1,361 @@
+
+/* The classroom borrows the current landscape, never the live game board. */
+#school {
+  --ss-gap: clamp(12px, 2.1dvh, 24px);
+  --ss-trim: clamp(18px, 4vw, 68px);
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #073345 center / cover no-repeat;
+  animation: none;
+  overscroll-behavior: contain;
+}
+#school::backdrop {background: #071e2b; backdrop-filter: none}
+#school p {margin: 0}
+#school button {touch-action: manipulation}
+.ss-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 320px;
+  padding: env(safe-area-inset-top)
+           max(var(--ss-trim),env(safe-area-inset-right))
+           max(var(--ss-gap),env(safe-area-inset-bottom))
+           max(var(--ss-trim),env(safe-area-inset-left));
+  background:
+    linear-gradient(180deg,#021827cf,#021f338c 15%,#08263347 43%,#031f31de 100%),
+    linear-gradient(120deg,#03263687,transparent 85%);
+  isolation: isolate;
+}
+.ss-bar,.ss-brand,.ss-select,.ss-name,.ss-goal,.ss-steps {display:flex; align-items:center}
+.ss-bar {
+  width: min(100%,1380px);
+  margin: 0 auto;
+  min-height: clamp(66px,9dvh,94px);
+  gap: clamp(10px,1vw,18px);
+  color: var(--gold);
+  text-shadow: 0 1px 5px #021820;
+}
+.ss-brand {gap: .5em; font: 600 18px var(--serif); letter-spacing: .12em}
+.ss-brand svg {width: 1.5em; height: 1.5em}
+.ss-brand:after {content: ''; width: 1px; height: 1.1em; background: #ffd69e6b; margin-left: .5em}
+.ss-select {
+  position: relative;
+  gap: .3em;
+  min-width: 0;
+  min-height: 44px;
+  margin-right: auto;
+  color: var(--ivory);
+  font: 700 clamp(19px,1.75vw,25px)/1.3 var(--serif);
+}
+.ss-select:hover {color: var(--gold)}
+.ss-select:focus-within {outline: 2px solid var(--gold); outline-offset: 3px}
+.ss-select svg {width: .9em; transform: rotate(90deg); color: var(--gold)}
+.ss-select select {position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px}
+.ss-select option {background: var(--sea); color: var(--ivory)}
+.ss-count {font: 600 18px/1 Georgia,serif; font-variant-numeric: tabular-nums; white-space: nowrap; margin-right: .65em}
+.ss-session:empty {display:none}
+.ss-session {font-size: 13px; color: var(--ivory)}
+#school .tool {width: 44px; height: 44px}
+.ss-stage {
+  flex: 1;
+  width: min(100%,1160px);
+  margin: 0 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0,1.25fr) minmax(0,1fr);
+  grid-template-rows: auto minmax(0,1fr) auto;
+  grid-template-areas: 'table steps' 'table mentor' 'table actions';
+  gap: var(--ss-gap) clamp(20px,5vw,88px);
+  padding-block: clamp(8px,3dvh,38px);
+  align-content: center;
+}
+.ss-table {
+  grid-area: table;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr);
+  gap: var(--ss-gap);
+  min-height: 0;
+  padding-bottom: 10px;
+}
+.ss-goal {
+  justify-content: center;
+  align-self: center;
+  gap: .8em;
+  text-shadow: 0 1px 4px #012233,0 1px 12px #012233,0 0 20px #011822;
+}
+.ss-goal span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: .48em;
+  font-size: clamp(14px,1.25vw,18px);
+  color: var(--gold);
+  white-space: nowrap;
+}
+.ss-goal span:before {
+  content: '';
+  width: 1.15em;
+  height: 1.15em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 24%,#71778b,#222734 40%,#08090e 68%,#20232b);
+  box-shadow: 0 0 0 1px #ffdd97b5,0 2px 4px #041422;
+}
+.ss-goal span:after {content:''; height: .95em; width: 1px; background: #ffdda676; margin-left:.42em}
+.ss-goal h3 {font-size: clamp(19px,1.85vw,27px); line-height: 1.35; text-wrap: balance}
+.ss-fit {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.ss-board {
+  position: relative;
+  width: min(100%,65dvh);
+  width: min(100cqw,100cqh);
+  aspect-ratio: 1;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px #f8d390,0 4px 0 3px #6a3a1d,0 6px 0 3px #311905,0 15px 40px #03151b99;
+  color-scheme: only light;
+  forced-color-adjust: none;
+}
+.ss-board canvas {display: block; width:100%; height:100%; border-radius:inherit; pointer-events:none}
+.ss-grid {position:absolute; display:grid; grid-template-rows:repeat(5,1fr)}
+.ss-grid [role=row] {display:grid; grid-template-columns:repeat(5,1fr)}
+.ss-grid button {
+  display: grid;
+  grid-template: 1fr / 1fr;
+  gap: 0;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  color: #ffebad;
+}
+.ss-grid button[aria-disabled=true] {cursor:default}
+#school .ss-grid button:active {transform:none}
+#school[data-input=pointer] .ss-grid button:focus {outline:none}
+.ss-grid button:focus-visible {outline: 3px solid #204ba0; outline-offset:-2px; box-shadow:inset 0 0 0 4px #fff6cd}
+.ss-grid button[data-mark]:after {content:''; grid-area:1/1; border-radius:50%; aspect-ratio:1}
+.ss-grid button[data-mark=star]:after {
+  width: 52%;
+  background:#08535d;
+  box-shadow:0 0 0 2px #fff3d2,0 0 8px #ab571880;
+  animation:ss-shine 1.8s ease-in-out infinite;
+}
+.ss-grid button[data-mark=liberty]:after {width:23%; background:#00645e; box-shadow:0 0 0 2px #fff3d2}
+.ss-grid svg {z-index:1; grid-area:1/1; width:35%; height:35%; fill:currentColor}
+@media (hover:hover) {
+  .ss-grid button[data-mark=""][data-stone="0"][aria-disabled=false]:hover:after {width:82%; background:#17243366}
+}
+#schoolKeys {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+
+/* Each stop is a real button. A hollow check means the learner used a hint. */
+.ss-steps {grid-area:steps; justify-content:center; gap:clamp(20px,3.3vw,52px); isolation:isolate}
+.ss-steps button {
+  height: 44px;
+  min-width: 44px;
+  padding: 0 .5em;
+  color: #fff1d8;
+  border-radius: 24px;
+  border: 1px solid #ffe1ab93;
+  background: #092a3ada;
+  font: 600 19px/1 var(--serif);
+}
+.ss-steps button:first-child {padding-inline:1em; font-size:16px}
+.ss-steps button + button:before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 1px);
+  width: clamp(20px,3.3vw,52px);
+  height: 1px;
+  box-shadow: 0 1px 3px #082a35;
+  background: #ffe3aba1;
+  pointer-events: none;
+}
+.ss-steps button[aria-current=step] {background:var(--gold); color:var(--ink); border-color:#fff0c2; box-shadow:0 0 0 4px #ffdb9a2b}
+.ss-steps button:hover {border-color: var(--gold)}
+.ss-steps button[data-done="0"] i {display: none}
+.ss-steps i {
+  position:absolute;
+  display:grid;
+  place-items:center;
+  right:-4px;
+  bottom:-3px;
+  width:19px;
+  height:19px;
+  color:#fff;
+  border:1px solid #ffde98;
+  background:#094954;
+  border-radius:50%;
+}
+.ss-steps [data-done="2"] i {background: #71ebcf; color:#04343e; border-color:#defff1}
+.ss-steps i svg {width:75%; height:75%; stroke-width:3}
+.ss-mentor {grid-area:mentor; min-height:0; display:flex; flex-direction:column; justify-content:flex-end; align-items:center}
+.ss-art {
+  min-height:0;
+  flex:1;
+  width: min(100%,350px);
+  position:relative;
+  pointer-events:none;
+  isolation:isolate;
+  background:radial-gradient(ellipse at 50% 54%,#fff3c448,transparent 67%);
+}
+.ss-art:after {content:''; position:absolute; inset:auto 14% 0; height:7%; z-index:-1; background:radial-gradient(ellipse,#0a1d29a6,transparent 70%)}
+.ss-art img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center bottom;
+  filter: drop-shadow(0 5px 8px #00203066);
+}
+.ss-art i {
+  position:absolute;
+  top:21%;
+  right:9%;
+  color:var(--gold);
+  text-shadow:0 0 6px #04313b;
+  opacity:.82;
+}
+.ss-art i:nth-of-type(2) {left:11%; top:43%; right:auto; font-size:12px; animation-delay:.2s}
+.ss-art i:nth-of-type(3) {right:12%; top:67%; font-size:10px; animation-delay:.5s}
+#school[data-mood=good] .ss-art i {animation: ss-glints .95s ease-out both}
+#school[data-mood=good] .ss-art i:nth-of-type(2){animation-delay:.18s}
+#school[data-mood=good] .ss-art i:nth-of-type(3){animation-delay:.34s}
+#school[data-celebrate=lesson] .ss-art i{animation-name:ss-spark}
+#school[data-celebrate=chapter] .ss-art i{animation:ss-spark .72s ease-out 2 both}
+#school[data-celebrate=chapter] .ss-art{background:radial-gradient(ellipse at 50% 54%,#ffdb86aa,transparent 71%)}
+@keyframes ss-spark {
+  0% {transform:translateY(18px) scale(.4); opacity:0}
+  40% {transform:translateY(-6px) rotate(30deg) scale(1.35); opacity:1}
+  100% {transform:rotate(90deg); opacity:.95}
+}
+#school[data-mood=retry] .ss-art i {opacity:.3}
+.ss-art i svg {fill:#fece64}
+.ss-speech {
+  width:100%;
+  background:linear-gradient(128deg,#0b4052f5,#082433f2 86%);
+  box-shadow:0 10px 36px #00202b55;
+  border:1px solid #ffdb9977;
+  border-radius:12px;
+  padding:clamp(15px,1.6vw,24px) clamp(18px,1.8vw,28px);
+}
+.ss-name {gap:.6em; color:var(--gold); font-size:clamp(16px,1.35vw,22px); line-height:1.4; margin-bottom:6px}
+.ss-name b {white-space:nowrap}
+.ss-name span {font: 14px/1.4 var(--body); color:var(--muted)}
+#school .ss-speech p {font:clamp(16px,1.35vw,20px)/1.65 var(--body); min-height:4.95em; text-wrap:pretty}
+.ss-actions {
+  grid-area:actions;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-content:start;
+  gap:var(--ss-gap);
+}
+.ss-actions button {font-size:clamp(16px,1.3vw,19px); min-height:50px; padding:8px 6px}
+.ss-actions p {grid-column:1 / -1; color:var(--ivory); text-shadow:0 1px 4px #021e2e,0 2px 10px #00121c; line-height:1.45; text-align:center}
+.ss-actions p:empty {display:none}
+#school:lang(en) :is(.ss-brand,.ss-goal h3,.ss-steps button) {letter-spacing:normal}
+@keyframes ss-glints {
+  0% {transform:translateY(12px); opacity:.1}
+  45% {transform:translateY(0); opacity:1; filter:drop-shadow(0 0 4px #ffc45e)}
+  100% {transform:translateY(-8px); opacity:.78}
+}
+@keyframes ss-shine {50% {box-shadow:0 0 0 2px #fffaea,0 0 0 8px #fff2bb61,0 0 20px #ffefa8}}
+@media(max-width:940px), (max-height:650px) {
+  #school {--ss-gap:12px; --ss-trim:20px}
+  .ss-stage {gap:var(--ss-gap) 26px; padding-block:6px}
+  .ss-bar {min-height:58px}
+  .ss-brand {font-size:16px}
+  .ss-goal {gap:.5em}
+  .ss-speech {padding:12px 14px}
+  #school .ss-speech p {font-size:16px; line-height:1.5; min-height:4.5em}
+  .ss-actions button {font-size:15px; min-height:46px; gap:5px; padding:6px 3px; letter-spacing:normal}
+  #school .ss-actions p {font-size:13px}
+}
+@media(max-width:760px) and (min-height:551px), (max-aspect-ratio:4/5) {
+  #school {--ss-trim:clamp(12px,4vw,30px); --ss-gap:clamp(7px,1.4dvh,18px)}
+  .ss-shell {min-height:550px}
+  .ss-stage {
+    width: min(100%,590px);
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:'steps' 'mentor' 'table' 'actions';
+    grid-template-rows:auto auto minmax(0,1fr) auto;
+    padding:0;
+  }
+  .ss-brand {display:none}
+  .ss-bar {gap:7px; min-height:clamp(54px,7dvh,72px)}
+  #school .tool {width:40px; height:40px}
+  .ss-count {font-size:16px; margin-right:.15em}
+  .ss-select {font-size:clamp(16px,4.6vw,21px)}
+  .ss-steps {gap:clamp(22px,7vw,56px)}
+  .ss-steps button + button:before {width:clamp(22px,7vw,56px)}
+  .ss-mentor {flex-direction:row; align-items:center; gap:4px}
+  .ss-speech {width:auto; flex:1; padding:10px 12px}
+  .ss-art {width:clamp(92px,28vw,168px); flex:none; aspect-ratio:1}
+  .ss-art i:first-of-type {right:0; top:8%; font-size:11px}
+  .ss-art i:nth-of-type(2) {left:0; font-size:8px}
+  .ss-art i:nth-of-type(3) {display:none}
+  .ss-name {font-size:16px; gap:.35em; margin-bottom:3px}
+  .ss-name span {font-size:12px}
+  #school .ss-speech p {font-size:clamp(15px,3.6vw,18px); min-height:4.5em}
+  .ss-table {gap:var(--ss-gap); padding-bottom:10px}
+  .ss-goal h3 {font-size:clamp(17px,4.4vw,21px)}
+  .ss-actions button {font-size:16px; min-height:46px}
+}
+@media(max-width:380px), (max-height:680px) and (max-width:760px) {
+  #school {--ss-trim:12px; --ss-gap:7px}
+  .ss-bar {gap:5px; min-height:48px}
+  .ss-name {font-size:15px}
+  .ss-speech {padding:8px 10px}
+  #school .ss-speech p {font-size:14px; line-height:1.4; min-height:4.2em}
+  .ss-actions button {font-size:14px}
+  .ss-goal h3 {font-size:16px}
+  .ss-steps button {min-width:38px; height:38px; font-size:16px}
+  .ss-steps button:first-child {font-size:14px}
+  #school .tool {width:36px; height:36px}
+  .ss-count {font-size:14px}
+  .ss-art {width:clamp(75px,24vw,100px)}
+}
+@media(max-height:550px) and (min-aspect-ratio:4/5) {
+  #school {--ss-trim:15px; --ss-gap:7px}
+  .ss-stage {padding-block:0; grid-template-columns:minmax(0,1fr) minmax(0,1.08fr); column-gap:18px}
+  .ss-bar {min-height:46px; gap:6px}
+  .ss-select {font-size:17px}
+  #school .tool {width:36px; height:36px}
+  .ss-count {font-size:15px}
+  .ss-table {gap:6px}
+  .ss-goal span {font-size:12px}
+  .ss-goal h3 {font-size:16px}
+  .ss-steps button {min-width:36px; height:36px; font-size:16px}
+  .ss-steps button:first-child {font-size:14px}
+  .ss-speech {padding:7px 10px}
+  .ss-name {font-size:15px; margin-bottom:2px; gap:.4em}
+  .ss-name span {font-size:12px}
+  #school .ss-speech p {font-size:14px; min-height:0; line-height:1.45}
+  .ss-actions {gap:6px}
+  .ss-actions button {font-size:14px; min-height:40px; padding:4px}
+  #school .ss-actions p {font-size:12px; line-height:1.3}
+  .ss-art {width:52%}
+}
+@media(max-height:388px) and (min-aspect-ratio:4/5) {
+  .ss-mentor {flex-direction:row; align-items:center}
+  .ss-speech {width:auto; flex:1; padding:7px}
+  .ss-art {width:26%; flex:none; aspect-ratio:1}
+  .ss-art i {display:none}
+  .ss-name {font-size:14px}
+  .ss-name span {font-size:11px}
+  #school .ss-speech p {font-size:13px; line-height:1.35}
+  .ss-actions button {font-size:13px; min-height:36px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #school *,#school *:after {animation:none!important; transition:none!important}
+}

@@ -40,7 +40,7 @@ async function prepareSpeech(role,cue){
 voice.addEventListener('play',()=>{if(liveStage)prepareSpeech(liveStage.role,spoken)})
 function perform(role,exp){
   if(liveStage&&role!==liveStage.role)stopMotion()
-  if(role!=='snow')trimSheet()
+  if(role!=='snow'){sleeveSheet(role);lidSheet(role)}
   if(!liveStage){
     const canvas=document.createElement('canvas')
     canvas.className='portraitFrame keyArt liveStage'
@@ -110,6 +110,9 @@ function animatePortrait(ms){
   if(!s)return
   s.frame=requestAnimationFrame(animatePortrait)
   if(!s.atlas.naturalWidth||document.hidden||ms-s.last<31)return
+  // A full-screen lesson hides this portrait. Draw a new actor once behind
+  // a sheet, then spare mobile devices the cost of painting a blurred layer.
+  if((typeof School!=='undefined'&&School.active)||(s.last&&typeof sheet!=='undefined'&&sheet.open))return
   const dt=Math.min(.06,(ms-s.last)/1000),t=(ms-s.start)/1000,a=(ms-s.beat)/1000
   s.last=ms
   const pulse=(when,span)=>Math.exp(-(((a-when)/span)**2))
@@ -180,6 +183,26 @@ function animatePortrait(ms){
   }
   const power=s.exp==='brilliant' ? 1 : s.exp==='streak' ? .85 : s.exp==='admire' ? .69 : 0
   if(power&&a<4)admiration(s,pose,a,power)
+  // Five independent wrist rhythms. A quick fist bump contrasts with a
+  // long, quiet lift of the pencil when reading out a variation.
+  const cue=wink+smile+poised+power
+  if(s.role==='yan'){
+    pose.gesture=joint('fan',(wink+smile*.47+power*.35)*pulse(.91,.63)+.28*think,6.6)
+    pose.tilt+=.062*pose.gesture
+    pose.nod+=joint('bow',16*(poised+warm+power)*pulse(.78,.33),8)
+  }else if(s.role==='ye'){
+    pose.gesture=joint('bump',cue*(pulse(.44,.27)+.36*pulse(.94,.12)),13)
+    pose.nod-=joint('jump',18*cue*pulse(.32,.24),13)
+    pose.lean+=12*pose.gesture
+  }else if(s.role==='zhou'){
+    pose.gesture=joint('pencil',.77*(think+read+trace)+.86*(reflect+wink)*pulse(1,.91)+.38*power*pulse(.6,.48),5)
+    pose.nod+=joint('listen',11*(.63*smile+poised+wink)*pulse(.59,.46),8)
+    pose.tilt-=.045*pose.gesture
+  }else if(s.role==='deep'){
+    pose.gesture=joint('tea',.46*pose.doze+.68*pose.lift+.16*think,4.9)
+  }else if(s.role==='gem'){
+    pose.gesture=joint('pendant',.42*pose.tapping+.32*think+.51*cue*pulse(.4,.37),9)
+  }
   if(s.role==='snow')drawSnow(s.ctx,pose)
   else drawCompanion(s.ctx,s.role,s.atlas,pose)
 }

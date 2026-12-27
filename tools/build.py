@@ -1,6 +1,10 @@
 """Build the complete offline game from local files using the standard library."""
 from pathlib import Path
 import sys,base64,json,re,shutil,hashlib
+if __package__:
+    from .i18n import language_bundle
+else:
+    from i18n import language_bundle
 root=Path(__file__).resolve().parents[1]
 def read(p):return p.read_text(encoding='utf8')
 def bundle(f):
@@ -22,27 +26,35 @@ def build(dst,online=False,human_model=None,*,human_assets=None):
         return target.relative_to(dst.parent).as_posix()
     web=root/'web'
     a=root/'assets'
-    cast=json.loads(read(a/'voice/cast.json'))
-    art_keys=set('logo bay bus cafe dawn fringe grove park room teaStand baixiStory gemStory deepStory liveSnow'.split())
+    # cast.json is the original offline synthesis mapping. The audition
+    # cast has captions for every cue but a limited, explicit set of MP3s.
+    full=json.loads(read(a/'voice/cast.json'))
+    pilots=json.loads(read(a/'voice/pilots.json'))
+    cast=[*full,*pilots]
+    art_keys=set('logo bay bus cafe dawn grove park room teaStand baixiStory gemStory deepStory liveSnow'.split())
     for role in cast:
-        art_keys.update(('key'+role,'new'+role))
-        if role!='snow':art_keys.add('live'+role)
+        art_keys.update(prefix+role for prefix in ('mini','good','retry','key','new'))
+        if role!='snow':art_keys.update(('live'+role,'arm'+role,'lid'+role,role+'Story'))
     assets={key:resource(a/'art'/(key+'.webp')) for key in sorted(art_keys)}
     for f in sorted((a/'sound').rglob('*')):
         if f.is_file():
             prefix='key' if f.parent.name=='piano' else 'bgm' if f.suffix=='.mp3' else ''
             assets[prefix+f.stem]=resource(f)
     guides=json.loads(read(root/'tools/mandarin/readings.json'))
+    guides.update(json.loads(read(root/'tools/mandarin/men.json')))
     voices={}
     for role in cast:
         assert role in assets or 'live'+role in assets or (role=='snow' and all(k in assets for k in ['keysnow','newsnow','liveSnow']))
         book=json.loads(read(a/'voice'/(role+'.json')))
+        recorded=set(pilots[role]) if role in pilots else set(book)
+        if not recorded <= set(book) or recorded!={p.stem for p in (a/'voice'/role).glob('*.mp3')}:
+            raise ValueError('Check recording set for '+role)
         if set(book)!=set(guides[role]):raise ValueError('Check pronunciation keys for '+role)
         for code,entry in book.items():
             ref,syllables=guides[role][code]
             if ref!=entry[1] or len(ref)!=len(syllables.split()):
                 raise ValueError('Check Mandarin pronunciation for '+role+'/'+code)
-            entry.append(resource(a/'voice'/role/(code+'.mp3')))
+            if code in recorded:entry.append(resource(a/'voice'/role/(code+'.mp3')))
         voices[role]=book
     extra=json.loads(read(a/'voice/baixi.json'))
     for code,(pose,line) in extra.items():
@@ -50,9 +62,11 @@ def build(dst,online=False,human_model=None,*,human_assets=None):
         voices['snow'][code]=[pose,line,resource(a/'voice/baixi'/(code+'.mp3'))]
     for role,book in voices.items():
         if set(book)!=set(voices['snow']):raise ValueError('Incomplete reactions for '+role)
+        if role in pilots and (len(pilots[role])!=5 or len(set(pilots[role]))!=5):
+            raise ValueError('Expected five distinct samples for '+role)
     js=lambda obj:json.dumps(obj,ensure_ascii=False,separators=(',',':'))
     css='stage play book final portraits desktop baixi life album'.split()
-    scripts='stage cast motion portraits board play reading companion corner events joseki baixi-core baixi book review sgf theatre chase tesuji variations life keepsake archive transfer souvenir album suitcase main'.split()
+    scripts='stage cast motion portraits board play reading companion corner events joseki baixi-core men baixi book review sgf theatre chase tesuji variations life keepsake archive transfer souvenir album suitcase main'.split()
     if online:
         # Only the worker needs the 8 MB inference payload. Keep the rules and
         # ladder reader on the UI thread for immediate board interactions.
@@ -93,13 +107,30 @@ def build(dst,online=False,human_model=None,*,human_assets=None):
         if online and '`' not in code and '\\\n' not in code:
             code=re.sub(r'^ +','',code,flags=re.M)
         return code
-    page=read(web/'stage.html').replace('/*STYLE*/','\n'.join(read(web/(n+'.css')) for n in css))
+    # Keep the web entry small. Offline releases still use one self-contained file.
+    def external(name, extension, content):
+        data=content.encode('utf-8')
+        stamp=hashlib.sha256(data).hexdigest()[:12]
+        rel=Path('assets/ui')/(name+'.'+stamp+'.'+extension)
+        path=dst.parent/rel
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_bytes(data)
+        return rel.as_posix()
+    styles='\n'.join(read(web/(n+'.css')) for n in css+['welcome','school'])
+    lesson=source('school')
+    if online:
+        styles='<link rel="stylesheet" href="'+external('table','css',styles)+'">'
+        lesson='<script src="'+external('lessons','js',lesson)+'"></script>\n'
+    else:
+        styles='<style>'+styles+'</style>'
+        lesson=script(lesson,'lessons')
+    page=read(web/'stage.html').replace('<style>/*STYLE*/</style>',styles)
     page=page.replace('<!--BUNDLE-->',script(read(root/'rules/baygo.js'),'short')+
         script(core,'full')+
-        script(mode+'const art='+js(assets)+';\nconst voices='+js(voices)+';','local')+
-        script('\n'.join(map(source,scripts)),'game'))
+        script(mode+'const art='+js(assets)+';\nconst voices='+js(voices)+';\nconst voicePilots='+js(pilots)+';','local')+
+        language_bundle(dst,online)+lesson+script('\n'.join(map(source,scripts)),'game'))
     # Keep the browser artifact identical on Windows and Linux.
     dst.write_text(page,encoding='utf8',newline='\n')
-    print(dst.name,len(page),'characters,',len(voices),'companions,',sum(map(len,voices.values())),'clips')
+    print(dst.name,len(page),'characters,',len(voices),'companions,',sum(len(line)==3 for book in voices.values() for line in book.values()),'recordings')
 if __name__=='__main__':build(Path(sys.argv[1]) if sys.argv[1:] else root/'out/留一手.html')
 

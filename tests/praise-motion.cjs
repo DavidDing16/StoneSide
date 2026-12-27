@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const js=k=>fs.readFileSync(__dirname+'/../web/'+k+'.js','utf8')
 let pose
 const ctx=vm.createContext({
-  Image:class{},trimSheet(){},voice:{addEventListener(){}},document:{hidden:false},
+  Image:class{},sleeveSheet(){},lidSheet(){},voice:{addEventListener(){}},document:{hidden:false},
   screen:'game',game:{n:19,moves:[60,288]},activeVoice:0,requestAnimationFrame(){},
   drawCompanion(c,k,img,p){pose=p},performance:{now:()=>0}
 })
@@ -14,7 +14,7 @@ vm.runInContext(js('cast')+'\n'+js('motion')+`
     perform(role,praiseExpression(key)||'think')
     return liveStage
   }`,ctx)
-for(const [role,tempo] of [['snow',1],['gem',.87],['deep',1.18]]){
+for(const [role,tempo] of [['snow',1],['gem',.87],['deep',1.18],['yan',1],['ye',1],['zhou',1]]){
   for(const [key,kind] of [['bxGood1','admire'],['bxFine2','brilliant'],['bxTop','streak'],['bxRun2','streak']]){
     const state=ctx.start(role,key)
     assert.equal(state.praisePoint,60)
@@ -28,6 +28,7 @@ for(const [role,tempo] of [['snow',1],['gem',.87],['deep',1.18]]){
     assert((end.light??0)<.01)
     if(role==='gem')assert(bright.flick[0]<-.06)
     if(role==='deep')assert(bright.lift>.3)
+    if(['yan','ye','zhou'].includes(role))assert(bright.gesture>0)
     if(role==='snow')assert(bright.arm>.05)
   }
   for(const key of ['bxHmm','caught1','bxRun','bxTake','hello','bxPlan']){
@@ -35,4 +36,4 @@ for(const [role,tempo] of [['snow',1],['gem',.87],['deep',1.18]]){
     assert.equal(pose.light,undefined)
   }
 }
-console.log('Three roles, gaze, eye glint, head, ears, tail, hand, two nods and neutral cues passed.')
+console.log('Six roles, gaze, eye glint, head, ears, tail, hand, two nods and neutral cues passed.')

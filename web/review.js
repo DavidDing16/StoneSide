@@ -81,8 +81,8 @@ function plotScan(){
   const xy=(v,i)=>[i*w/n,h/2-v.blackLead*(h/2-19)/bound]
   g.clearRect(0,0,w,h)
   g.lineWidth=1;g.strokeStyle='#b4e4dc66';g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke()
-  g.fillStyle='#6adbd4';g.font='22px sans-serif';g.fillText('黑领先',8,29)
-  g.fillStyle='#ffcb8a';g.fillText('白领先',8,h-10)
+  g.fillStyle='#6adbd4';g.font='22px sans-serif';g.fillText(typeof I18n==='undefined'?'黑领先':I18n.t('黑领先'),8,29)
+  g.fillStyle='#ffcb8a';g.fillText(typeof I18n==='undefined'?'白领先':I18n.t('白领先'),8,h-10)
   let grad=g.createLinearGradient(0,0,0,h)
   grad.addColorStop(.495,'#6adbd4');grad.addColorStop(.505,'#ffcb8a')
   g.lineJoin='round';g.strokeStyle=grad;g.lineWidth=4;g.beginPath()

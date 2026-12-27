@@ -25,11 +25,13 @@ const Album=(()=>{
     if(filter==='two'&&!c.two||filter==='sgf'&&!c.imported)return false
     if(Object.hasOwn(people,filter)&&(c.two||c.imported||c.who!==filter))return false
     const hay=[c.date,c.day,c.n+'路',owner(c),c.result||'未完',c.mode==='quick'?'一吃棋':'围棋',c.length+'手'].join(' ')
-    return query.trim().split(/\s+/).every(s=>hay.includes(s))
+    const searchable=typeof I18n==='undefined'||I18n.lang==='zh-Hans'?hay:
+      hay+' '+[owner(c),c.result||'未完',c.mode==='quick'?'一吃棋':'围棋',c.n+' 路',c.length+' 手'].map(I18n.t).join(' ')
+    return query.trim().toLowerCase().split(/\s+/).every(s=>searchable.toLowerCase().includes(s))
   }
   function recordLink(c,i,title,subtitle,mark){
     const j=links.push({c,i,mark})-1
-    return button('<span><b>'+esc(title)+'</b><small>'+esc(subtitle)+'</small></span>'+icon('fwd'),'','visit:'+j,'tile folioRow')
+    return button('<span><b'+(mark?.note===title?' translate="no"':'')+'>'+esc(title)+'</b><small>'+esc(subtitle)+'</small></span>'+icon('fwd'),'','visit:'+j,'tile folioRow')
   }
   function listing(){
     links=[]
@@ -46,7 +48,7 @@ const Album=(()=>{
       listing()
       return
     }
-    const opts={all:'所有棋谱',snow:'白汐',gem:'双星',deep:'大肥鱼',half:'半目之差',open:'未完',end:'已完',sgf:'导入',two:'同屏'}
+    const opts={all:'所有棋谱',...Object.fromEntries(Object.entries(people).map(([k,r])=>[k,r[0]])),half:'半目之差',open:'未完',end:'已完',sgf:'导入',two:'同屏'}
     const tools='<div class="folioBar">'+btn('导入 SGF','book','openFile','minor')+button('备份与恢复','save','travel')+'</div>'+
       '<input hidden type="file" id="sgfInput" accept=".sgf"><small>只存本浏览器，不按盘数删除。换设备或清理数据前请先备份。</small>'
     modal('我的棋谱',tools+btn('棋形小课 · 征子与手筋','eye','reading:demo','link')+(Shelf.warn()?'<p class="gold" role="alert">'+Shelf.warn()+'</p>':'')+
@@ -66,9 +68,9 @@ const Album=(()=>{
     const dates=s.since?'从 '+s.since+' 算起':'等你亲手落下第一颗子'
     const info=s.days?'相识第 <strong>'+s.days+'</strong> 天':'相识的日子'
     const count='一起下完 <strong>'+s.rounds+'</strong> 盘'
-    const artKey={snow:'park',gem:'dawn',deep:'teaStand'}[role]
+    const artKey={snow:'park',gem:'dawn',deep:'teaStand',yan:'grove',ye:'park',zhou:'room'}[role]
     let body='<div class="folioCover" style="background-image:linear-gradient(90deg,#062536e6,#06253680),url('+art[artKey]+')">'+
-      '<small>'+esc(b.name||'执棋人')+'　与　'+name+'</small><div>'+info+'<br>'+count+'</div><small>'+dates+'</small></div>'
+      '<small>'+(b.name?'<span translate="no">'+esc(b.name)+'</span>':'执棋人')+'　与　'+name+'</small><div>'+info+'<br>'+count+'</div><small>'+dates+'</small></div>'
     const letter=Keepsake.letter(F,role,s,b)
     if(letter)body+='<blockquote class="folioLetter">'+esc(letter)+'<cite>'+name+'</cite></blockquote>'
     if(s.rounds>s.list.length)body+='<small>旧棋册还记得总盘数。目前有 '+s.list.length+' 盘可重开，早期缺失的棋谱只留下了计数。</small>'
@@ -117,7 +119,7 @@ const Album=(()=>{
   }
   function favorites(b){
     const marks=Baixi.marks(b)
-    if(!marks.length)return '<p>一手好棋，或是想和她再下一次的地方，都值得留下。</p><small>和棋伴下完一盘围棋，点「留一手」。复盘时也能拖到自己的一手，写下当时的心情。</small>'
+    if(!marks.length)return '<p>一手好棋，或是想和棋伴再下一次的地方，都值得留下。</p><small>和棋伴下完一盘围棋，点「留一手」。复盘时也能拖到自己的一手，写下当时的心情。</small>'
     const rows=slice(marks,6).map((m,j)=>{
       const k=page*6+j,title='第 '+m.ply+' 手 · '+F.coord(m.n,m.point)
       return '<div class="paperMark">'+recordLink(m,m.ply,j&&m.note?m.note:title,[m.date,j&&m.note?title:m.n+' 路'].join('　'),m)+
@@ -245,7 +247,7 @@ const Album=(()=>{
     const choose=(snow,gem,deep)=>({snow,gem,deep})[who]
     if(startCfg.n===19&&f){
       const label=f[0].memory.opening
-      node.textContent=choose('最近常见你从'+label+'开局。今天呢？','我猜第一手还是'+label+'。猜对了吗？','你常下的'+label+'，今天也给你留着。')
+      node.textContent=menLetters[who]?.invite.replace('{move}',label)||choose('最近常见你从'+label+'开局。今天呢？','我猜第一手还是'+label+'。猜对了吗？','你常下的'+label+'，今天也给你留着。')
     }else if(c?.memory.margin===.5)node.textContent='上一盘只差半目。今天再来一盘？'
     else if(b.page)node.textContent='你留下的 '+F.coord(b.page.n,b.page.moves.at(-1))+'，还在这一页。'
     else if(s.rounds)node.textContent='下一盘，就是我们一起下完的第 '+(s.rounds+1)+' 盘。'

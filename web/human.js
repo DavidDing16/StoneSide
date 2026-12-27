@@ -27,7 +27,7 @@ function rankLanes(){
 }
 function canWarm(){
   const c=navigator.connection
-  return !document.hidden&&!readyRank&&!rankWorker&&!warmRank&&screen==='cover'&&
+  return !(typeof School!=='undefined'&&School.active)&&!document.hidden&&!readyRank&&!rankWorker&&!warmRank&&screen==='cover'&&
     humanMode(startCfg)&&!c?.saveData&&!['slow-2g','2g'].includes(c?.effectiveType)
 }
 function scheduleWarmup(){
@@ -83,7 +83,7 @@ function humanMove(g){
     const id=++moveNumber
     rankTask={id,resolve,reject}
     rankWorker.postMessage({id,moves:g.moves.slice(),rank:Number(g.level.slice(5)),calibrate:true,
-      style:opt.style?comp():'plain',sym:Math.floor(Math.random()*8)})
+      style:opt.style?companionStyle(comp()):'plain',sym:Math.floor(Math.random()*8)})
   })
 }
 function prepareRank(g){

@@ -1,0 +1,31 @@
+/* Keep learning and playing on the same baseline, even above a saved match. */
+.homeChoices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.22fr);gap:clamp(9px,1vw,18px);width:100%;margin:auto}
+.homeChoices button{min-width:0;width:100%;font:600 clamp(17px,1.45vw,26px)/1.4 var(--serif);padding:1.6vh .45em;letter-spacing:.12em;gap:.53em;border-radius:4px}
+.homeChoices .studyStart{color:var(--ivory);border:1px solid #eacc94de;background:linear-gradient(120deg,#103c45e8,#0c2e39db);box-shadow:inset 0 0 0 3px #12393d,inset 0 0 0 4px #efce9261,0 5px 14px #021d2e3d}
+.studyStart svg{color:var(--gold);width:1.21em;height:1.21em}
+.homeChoices .studyStart:hover{background:#194954}
+.homeChoices .pair{flex-shrink:0}
+.homeChoices button:focus-visible{outline:3px solid #fff8da;outline-offset:4px}
+:root:not(:lang(zh)) .homeChoices button{font-size:clamp(15px,1.22vw,23px);letter-spacing:0}
+@media(max-aspect-ratio:1/1){
+  .homeChoices{width:min(90%,480px)}
+  .homeChoices button{font-size:clamp(16px,4.4vw,21px);padding:12px 5px;letter-spacing:.045em}
+}
+@media(max-width:380px),(max-height:490px) and (min-aspect-ratio:1.0001){
+  .homeChoices button{font-size:15px;letter-spacing:0;gap:.34em;padding:9px 4px}
+  .homeChoices:has([data-act=continue]) .pair{display:none}
+}
+@media(max-width:680px) and (min-aspect-ratio:1.0001){
+  .homeChoices .pair,.studyStart svg{display:none}
+  .homeChoices{gap:6px}
+}
+/* A short phone still needs room for a two-line greeting above both actions. */
+@media(max-aspect-ratio:1/1){
+  :root body[data-screen=cover] #talk{bottom:calc(max(2%,155px - 19dvh) + env(safe-area-inset-bottom))}
+  body[data-screen=cover]:has(.menu #starInvite) #talk{bottom:calc(max(2%,155px - 19dvh) + 36px + 1.5vh + env(safe-area-inset-bottom))}
+}
+@media(max-aspect-ratio:1/1) and (max-height:720px){
+  body[data-screen=cover] #subtitle{font-size:14px;line-height:1.42}
+  body[data-screen=cover] #talk{padding-block:8px}
+  .homeChoices button{min-height:46px;padding-block:9px}
+}

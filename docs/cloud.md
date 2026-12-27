@@ -2,6 +2,12 @@
 
 Cloudflare 主站已发布 v0.6.0，GitHub Pages 备用站仍为 v0.5.0。迁移分支 `dev/cloud-migration`，正式分支 `main`。验收前只允许静态预览。仓库管理者可直接说「在开发分支做这个改动，跑桌面、手机和真实 Human SL 测试，给我独立试玩地址，先不发布」。验收后再指明批准的提交和版本。
 
+## 六人和第一章开发试玩
+
+- 当前试玩保留 0.6.0 正式基线，另标「开发试玩」。六位棋伴、三课九练、五种文字为本分支变更。见 [课堂设计](school.md)、[人物评审](trio-art.md)、[男声试听](men.md)、[备份兼容](memory.md)。只推送受保护的试玩分支。不得将试听验收视为正式发布许可。
+- `tools/build.py` 在网页包内生成 `assets/ui/` 和 `assets/i18n/` 的指纹样式与脚本，保持入口小于 500000 字节。离线包内嵌同一套文件。构建中必须核对预制音频清单。重用旧目录时须确保无过期指纹文件，发布用 `ops/web.py` 的干净目录。
+- `ops/check.sh` 包含三课规则穷举、触屏和键盘、六位课堂语音、备份版本和多语切换测试。部署后可运行 `cache/venv/bin/python -B tests/classroom.py out/cloud/site https://dev-cloud-migration.stoneside.pages.dev/` 复核课堂和一吃棋。此检查禁用所有写请求，不能接受主站地址。
+
 ## 0.6.0 主站发布记录
 
 2026-12-27 UTC，负责人验收后指定只更新 Cloudflare。main 快进到 `b560d94`，[主分支测试](https://github.com/DavidDing16/StoneSide/actions/runs/52081923548)通过。按本次单独授权，使用受保护的试玩环境在 GitHub 内完成[一次性部署](https://github.com/DavidDing16/StoneSide/actions/runs/52082335589)，临时工作流已移除。未启用双站自动发布，本次授权不延续。后续自动发布须另行配置正式环境。

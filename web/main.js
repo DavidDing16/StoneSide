@@ -17,7 +17,7 @@ function badge(){
   if(el)el.title=(localEngine?(srv?srv.engine:'本机 KataGo'):rankURL?'浏览器 · Human SL 与轻量引擎':'便携版 · 内置轻量引擎')
 }
 function settings(){
-  let content='<div class="prefsBody"><div>'+(online?(screen==='cover'?btn('对弈引擎','wave','bridge:settings','tile'):''):localEngine?btn('KataGo 设置','gear','config:settings','tile'):'')
+  let content='<div class="prefsBody"><div>'+I18n.picker()+(online?(screen==='cover'?btn('对弈引擎','wave','bridge:settings','tile'):''):localEngine?btn('KataGo 设置','gear','config:settings','tile'):'')
   for(const [k,l] of [['voice','语音'],['bgm','音乐'],['fx','落子声']])content+=control(l,'<input type="range" aria-label="'+l+'" data-vol="'+k+'" min="0" max="100" value="'+opt[k]+'">')
   for(const [k,l] of [['natural','自然肤色'],['style','棋伴专属棋风'],['quiet','少说几句'],['quickBaixi',pal()+'快速应手'],...(compactBoard.matches?[]:[['confirm','点两次确认落子']]),['coords','显示棋盘坐标'],['num','显示手数'],['drift','流萤']])content+=control(l,btn(opt[k]?'开':'关','','toggle:'+k,'switch '+(opt[k]?'on':''),'aria-pressed="'+opt[k]+'"'))
   content+='<small>19 路人类棋风与本机对弈中，'+pal()+'占角和明显应手时会快下，复杂局面会想 3～5 秒。开启快速应手后会尽快落子，部分评价可能来不及说。</small>'
@@ -26,7 +26,7 @@ function settings(){
   modal('偏好设置',content+'<small>手机对局先点棋盘，再点「确认落子」或再点原处。悔棋、提示与停一手在「更多」里。语音为 AI 合成。</small><div class="row">'+(screen==='cover'?btn('留声簿','music','music','minor'):'')+btn('关于','book','about','minor')+btn('完成','mark','close','primary')+'</div>','preferences')
 }
 function about(){
-  modal('留一手 · StoneSide 三人篇','<p>白汐、双星和大肥鱼各有自己的棋册和动态立绘。开局前可换棋伴，续弈和复盘保留原棋伴。点人物可以聊天，点对白旁的喇叭可以重听。普通话对白由 AI 预先合成。</p><p>'+esc(localEngine?(srv?.engine||'KataGo')+' · 本机运行。'+(srv?.note||''):rankURL?'19 路默认由浏览器运行 KataGo Human SL。对弈时可从「更多」切换段位或轻量引擎。复盘和形势判断可选本机助手。':'轻量引擎在浏览器内计算。连接本机助手并加载人类模型后，可选择段位和棋风。')+'</p><small>'+(online?'本站按日匿名汇总打开次数、开局数、前台停留及对弈时长，不记录玩家标识或棋谱。':'')+'音乐《留白》《晚风》《劫》《月光》为本作原创。棋谱只存于当前浏览器。OneMove Contributors · MIT。模型与素材详见随附说明。</small><div class="row">'+btn('返回设置','prev','settings','minor')+btn('入座','mark','close','primary')+'</div>')
+  modal('留一手 · StoneSide','<p>六位棋伴各有自己的棋册和动态立绘。男声每人先试听五句，其余台词暂用字幕。初次学棋可从「学围棋」开始。</p><p>'+esc(localEngine?(srv?.engine||'KataGo')+' · 本机运行。'+(srv?.note||''):rankURL?'19 路默认由浏览器运行 KataGo Human SL。对弈时可从「更多」切换段位或轻量引擎。复盘和形势判断可选本机助手。':'轻量引擎在浏览器内计算。连接本机助手并加载人类模型后，可选择段位和棋风。')+'</p><small>'+(online?'本站按日匿名汇总打开次数、开局数、前台停留及对弈时长，不记录玩家标识或棋谱。':'')+'音乐《留白》《晚风》《劫》《月光》为本作原创。棋谱只存于当前浏览器。OneMove Contributors · MIT。模型与素材详见随附说明。</small><div class="row">'+btn('返回设置','prev','settings','minor')+btn('入座','mark','close','primary')+'</div>')
 }
 function help(){
   modal('落子与终局','<h3>围棋</h3><p>黑先白后，落子在交叉点。紧挨棋子的上下左右空点是气。同色相连共享气。最后一口气被堵，就把整块棋提走。禁止自杀和全局同形。</p><p>双方连续停一手进入数棋。检查红叉，点棋块可调整死活。中国规则，黑贴 7.5 目，空与活子都计入。也可以在「更多」里直接商定数棋。</p><h3>一吃棋</h3><p>九路快棋，先提到对方任意一颗棋子即胜。</p><small>键盘可用方向键选点、回车落子。手数小圆圈标记最后一手。</small><div class="row">'+btn('知道了','mark','setup','primary')+'</div>')
@@ -41,7 +41,7 @@ function album(){
   modal('留声簿','<p>对弈时默认播放《留白》。偏好设置里可以单独调低音乐。</p>'+
     tracks.map(([key,title,desc,length])=>'<button class="tile track" data-act="song:'+key+'">'+
       icon(musicKey===key&&!music.paused?'pause':'play')+'<span><b>'+title+'</b><small>'+desc+'</small></span>'+length+'</button>').join('')+
-    btn('听她说话 · 台词集','sound','theatre','tile')+btn('用棋子弹一首','music','keys','tile'))
+    btn('听棋伴说话 · 台词集','sound','theatre','tile')+btn('用棋子弹一首','music','keys','tile'))
 }
 function keyboard(){
   hush();music.pause()
@@ -65,6 +65,26 @@ function home(){
   hush();if(screen==='game')saveSlot()
   if(screen==='review'&&review.from==='current')return leaveReview()
   cover(true);badge()
+}
+// A lesson never replaces a live game or writes to its journal. Start from the
+// usual setup dialog so the player can see their opponent and any saved game.
+const lessonVoice=new Audio()
+window.schoolVoice=cue=>{
+  lessonVoice.pause()
+  if(cue==='stop'||!/^(?:right|wrong)[123]$/.test(cue)||opt.mute||!opt.voice||opt.quiet)return
+  const url=voiceBook()[cue]?.[2]
+  if(!url)return
+  lessonVoice.volume=opt.voice/100
+  lessonVoice.src=url
+  lessonVoice.play().catch(()=>{})
+}
+window.schoolMatch=()=>{
+  const previous=startCfg
+  startCfg={...previous,n:9,mode:'quick',level:'1',color:1,two:false}
+  setup()
+  sheet.addEventListener('close',()=>{
+    if(screen==='cover')startCfg=previous
+  },{once:true})
 }
 function dispatch(act){
   const [a,k,v]=act.split(':')
@@ -102,6 +122,13 @@ function dispatch(act){
     case 'close':closeModal();return
     case 'help':return help()
     case 'connect':return connect()
+    case 'school':
+      if(screen==='cover'){
+        hush()
+        if(rankURL)stopWarmup()
+        School.open()
+      }
+      return
     case 'setup':return setup()
     case 'continue':return resume(slot)
     case 'pick':return chooseOpt(k,v)

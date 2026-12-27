@@ -6,7 +6,7 @@ function feedbackPanel(){
   if(!feedbackDraft)feedbackDraft={topic:'棋力与棋风',message:'',contact:'',id:crypto.randomUUID()}
   modal('反馈建议',
     '<div id="feedbackBox"><label>想聊哪方面<select id="topic">'+
-    ['棋力与棋风','棋伴与语音','使用问题','其他建议'].map(t=>'<option'+(feedbackDraft.topic===t?' selected':'')+'>'+t+'</option>').join('')+
+    ['棋力与棋风','棋伴与语音','使用问题','其他建议'].map(t=>'<option value="'+t+'"'+(feedbackDraft.topic===t?' selected':'')+'>'+t+'</option>').join('')+
     '</select></label><label>想对作者说的话<textarea id="message" maxlength="1000" rows="5" placeholder="比如选了几段、哪一手让你觉得奇怪，或希望增加什么功能…"></textarea></label>'+
     '<label>联系方式（选填）<input id="contact" maxlength="100" placeholder="邮箱或微信号，方便作者回复"></label>'+
     '<small>内容只发给作者，附带版本号，不会自动上传棋谱。</small>'+
@@ -92,7 +92,7 @@ function showStarInvite(){
 const previewInvite=/^https:\/\/[a-z0-9-]+\.stoneside\.pages\.dev$/.test(location.origin)
 const inviteLink=previewInvite?location.origin+'/':'https://stoneside.pages.dev/'
 const inviteTitle='留一手 · 来下一盘围棋吧'
-const inviteCopy='最近在玩《留一手》，想请你也来试一盘。\n白汐、双星、大肥鱼，615 条普通话配音，落子时还会聊上几句。19 路用 KataGo Human SL 模拟人类棋风，1D 到 9D 随你挑。\n手机、电脑打开就能下，免安装。你觉得哪位棋伴最像真人？'
+const inviteCopy='最近在玩《留一手》，想请你也来试一盘。\n白汐、双星、大肥鱼、沈砚、陆野、闻舟，六位棋伴陪你学围棋。三课九练，从吃子开始。19 路用 KataGo Human SL 模拟人类棋风，1D 到 9D 随你挑。\n手机、电脑打开就能下，免安装。你最想和谁下第一盘？'
 const inviteQR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJQAAACUAQAAAABdRz15AAAD1UlEQVRIDV3BQbVsWRBCwY2CxMHxL+s6AAX0+6tnFaHxqxq/qvGrGr+q8asav6rxqxq/qvGrGr+q8asav6rxqxq/qvGrGr+qIbgy/ggu1RBcGX8El2oIrow/gks1BFfGH8GlGg4OIObgVMPBAcQcnGo4OICYg1MNBwcQc3Cq4R7fKT7okWq4x3eKD3qkGu7xneKDHqmGe3yn+KBHquEedLrgHqmGe9DpgnukGu5BpwvukWq4B50uuEeq4R6drhf3SDXco9P14h6phnt0ul7cI9Vwj07Xi3ukGg4mIpyDUw0HExHOwamGg4kI5+BUw8FEhHNwqiE4/le4VENw/K9wqYbg+F/hUg3B8b/CpRr/mPjjhT/V+MfEHy/8qcY/Jv544U81/jHxxwt/quG4RyGGOdVw3KMQw5xqOO5RiGFONRz3KMQwpxr+XtAFR3Cphr8XdMERXKrh7wVdcASXavh7QRccwaUajjtBHr041XDcCfLoxamG406QRy9ONRx3gjx6caqByCvxcPNSDUReiYebl2og8ko83LxUA5FX4uHmpRommrvi0aMaJpq74tGjGiaau+LRoxommrvi0aMaWs+fDz7DpRpaz58PPsOlGlrPnw8+w6UaWs+fDz7DpRouHET3vR6phgsH0X2vR6rhwkF03+uRarhwEN33eqQa5cXf+XvB30s1you/8/eCv5dqlBd/5+8Ffy/VKC/+zt8L/l6q4fT1CuHoUQ2nr1cIR49qOH29Qjh6VMPp6xXC0aMa7mrGH5GXarirGX9EXqrhrmb8EXmphrua8UfkpRrUR+P540yqQX00nj/OpBrUR+P540yqQX00nj/OpBqY7+o4j/SlGpjv6jiP9KUamO/qOI/0pRqY7+o4j/SlGuKIWF9hTjXEEbG+wpxqiCNifYU51RBHxPoKc6rxj9ZXLo5TjX+0vnJxnGr8o/WVi+NU4x+tr1wcpxqCa17co0eqIbjmxT16pBqCa17co0eqIbjmxT16pBoO/jh/j/h7qYaDP87fI/5equHgj/P3iL+Xajj44/w94u+lGu7BZ65AXqrhHnzmCuSlGu7BZ65AXqrhHnzmCuSlGu7xefQ116Ma7vF59DXXoxru8Xn0NdejGu7xefQ116Ma7hGtp1x9qYZ7ROspV1+q4R7ResrVl2q4R7SecvWlGg7+TlxM81INB38nLqZ5qYaDvxMX07xUw8HfiYtpXqohuI4/jr+jGoLr+OP4O6ohuI4/jr+jGoLr+OP4O6rxqxq/qvGrGr+q8asav6rxqxq/qvGrGr+q8asav6rxqxq/qvGrGr/6H3+Nq4IJG/gqAAAAAElFTkSuQmCC'
 function sharePanel(){
   const qr=previewInvite?'':'<figure><img width="148" height="148" alt="留一手试玩二维码" src="'+inviteQR+'"><figcaption>扫码就能下棋</figcaption></figure>'
@@ -105,10 +105,11 @@ function sharePanel(){
 async function shareInvite(mode){
   const status=$('#inviteStatus'),box=$('#inviteText')
   if(!status||!box)return
-  const text=mode==='link'?inviteLink:inviteCopy+'\n'+inviteLink
+  const copy=typeof I18n==='undefined'?inviteCopy:I18n.t(inviteCopy)
+  const text=mode==='link'?inviteLink:copy+'\n'+inviteLink
   try{
     if(mode==='system'){
-      await navigator.share({title:inviteTitle,text:inviteCopy,url:inviteLink})
+      await navigator.share({title:typeof I18n==='undefined'?inviteTitle:I18n.t(inviteTitle),text:copy,url:inviteLink})
       return
     }
     await navigator.clipboard.writeText(text)

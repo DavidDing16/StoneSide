@@ -64,12 +64,34 @@ class Pronunciation(unittest.TestCase):
                 self.assertTrue(0 <= start < end)
         print(total, 'clips,', hao, 'hao3,', sum(map(len, studio.values())), 'pitch adjustments')
 
+    def test_pilots(self):
+        voice = ROOT / 'assets/voice'
+        guides = read(ROOT/'tools/mandarin/men.json')
+        pilots = read(voice/'pilots.json')
+        self.assertEqual(set(pilots), {'yan','ye','zhou'})
+        self.assertEqual(guides.keys(), pilots.keys())
+        for role, cues in pilots.items():
+            self.assertEqual(cues,['hello','tap2','right1','wrong1','bxKeep'])
+            self.assertEqual(set(cues),{p.stem for p in (voice/role).glob('*.mp3')})
+            book = read(voice / (role+'.json'))
+            self.assertEqual(book.keys(), read(voice/'gem.json').keys())
+            self.assertEqual(book.keys(), guides[role].keys())
+            for key,(_,text) in book.items():
+                line,units = guides[role][key]
+                self.assertEqual(line,text)
+                self.assertEqual(len(units.split()),len(text),(role,key))
+                for ch,unit in zip(text,units.split()):
+                    if '\u4e00' <= ch <= '\u9fff':
+                        self.assertRegex(unit,'^[a-z]+[1-5]$',(role,key,ch))
+                    else:
+                        self.assertEqual(unit,ch)
+
     def test_recording_manifest(self):
         folder = ROOT / 'assets/voice'
         with (ROOT/'docs/recordings.csv').open(encoding='utf-8-sig') as f:
             rows = list(csv.DictReader(f))
         clips = {(d if d != 'baixi' else 'snow', path.stem): path
-                 for d in ('snow', 'baixi', 'gem', 'deep')
+                 for d in ('snow', 'baixi', 'gem', 'deep', 'yan', 'ye', 'zhou')
                  for path in (folder/d).glob('*.mp3')}
         self.assertEqual(len(clips), len(rows))
         for row in rows:
@@ -77,6 +99,10 @@ class Pronunciation(unittest.TestCase):
                 clip = clips.pop((row['character'], row['cue']))
                 self.assertEqual(hashlib.sha256(clip.read_bytes()).hexdigest(), row['sha256'])
                 self.assertGreater(float(row['seconds']), 0)
+                male = {'yan':'longjin_v3.1','ye':'longanyang_v3.1','zhou':'longxiaocheng_v3.1'}
+                if row['character'] in male:
+                    self.assertEqual(row['model'],'qwen-audio-3.1-tts-flash')
+                    self.assertEqual(row['voice'],male[row['character']])
                 if row['character'] == 'snow':
                     self.assertEqual(row['model'], 'qwen-audio-3.1-tts-plus')
                     self.assertEqual(row['voice'], 'longanlingxin_v3.1')

@@ -9,11 +9,17 @@
 3. 仓库根目录执行 `bash ops/setup.sh`、`bash ops/check.sh`。本地静态试玩执行 `python3 ops/serve.py`，另一个终端执行 `python3 ops/verify.py out/cloud/site http://127.0.0.1:3000 preview`。只提供实际验证过的外部试玩地址。清楚区分浏览器模拟、真机、Windows 测试和正式站检查。
 4. 每次修改记录行为、验收证据和剩余风险。技术决策写明动机、替代方案的限制和回滚方法。只在明确批准版本时更新版本号、更新说明、README、版本断言和相关清单。助手协议、来源或安装逻辑变化须重建并检查安装包。不要自动发布桌面 Release。
 
+## 当前开发试玩
+
+- 新版只发受保护的 `dev/cloud-migration` 预览。站内「开发试玩」与基线 v0.6.0 并列显示。正式发布前需用户重新确认范围与版本。移除试玩标签前一起更新版本说明及译文。不要复用早期真人风格、同人造型和旧安装包截图。旧版记忆、续局和协议兼容仍需测试。
+- 只开放第一章三课九练。下一章需项目负责人体验后确认。先读 [教学设计与复审](docs/school.md)。题目必须能按棋规验证正反例。课堂进度和棋谱分开。新增棋伴参考 [角色验收](docs/trio-art.md) 和 [男棋伴](docs/men.md)，人设、形象、动作各项由独立模拟玩家复审，8 分为本轮下限。
+- 六人各 205 条文字，三位男生各五句普通话试音。只播放 `assets/voice/pilots.json` 的现有录音，其他男声对白保持字幕，不补合成。付费试听授权已使用，未授权多语配音。文本词典位于 `assets/i18n/`。新文案、动态描述和读屏标签要同步五种文字，玩家署名、留言、SGF 内容不翻译。校验词典、切换与刷新、断网、缩小屏幕和真实播放。
+
 ## 模块与不可破坏的约定
 
 - tools/build.py 拼接 web/stage.html、CSS、脚本和相对指纹资源。保持 GitHub Pages 的 /StoneSide/ 子路径可用。rules/ 处理棋规与轻量推理，web/play.js 负责对局、异步应手与撤销，board.js 负责绘制和手机恢复，review.js 与 sgf.js 处理复盘与导入导出。
 - 19 路默认 Human SL 5D。web/human.js 预取并复用 Worker，human_worker.js 校验分块、缓存、激活 SIMD。rules/human/ 将策略权重转为 FP16。轻量 B10 校准、分析，9/13 路使用便携引擎。engine/helper.py 仅在玩家主动连接时桥接本机引擎，保持来源及本机管理权限边界。参阅 rules/human/README.md、RANKS.md。
-- 三位棋伴共享事件与规则。白汐 snow 重取势，双星 gem 爱脱先，大肥鱼 deep 重联络。棋风只微调相近候选，保留关闭选项。段位表征历史选点分布，不能承诺平台实战胜率。棋册、落款和习惯按浏览器、站点、棋伴分开。留意旧角色续局与悔棋回退。
+- 开发版六位棋伴共享事件与规则。白汐 snow 重取势，双星 gem 爱脱先，大肥鱼 deep 重联络。沈砚 yan、陆野 ye、闻舟 zhou 分别复用前三种已校准棋风，剧情与棋册独立。六人备份用 album-3/4，兼容导入三人版 album-1/2。棋风只微调相近候选，保留关闭选项。段位表征历史选点分布，不能承诺平台实战胜率。棋册、落款和习惯按浏览器、站点、棋伴分开。留意旧角色续局与悔棋回退。
 - reading.js、events.js、corner.js、joseki.js 识别棋形与局部手顺。命中只说明形状或顺序。baixi-core.js 与 baixi.js 综合搜索证据、段位概率、实际回应和语音时机。证据不足就跳过。回归见 docs/reading.md、docs/joseki.md 与 studio/baixi/README.md。
 - 同行录见 docs/memory.md。archive.js 管理本站 IndexedDB，旧 games 数组只读，取消按盘数淘汰。keepsake.js 只从能追溯到实战手数的证据生成摘要。album.js 展示，transfer.js 与 suitcase.js 校验并迁移，souvenir.js 负责可离线翻阅的 HTML。勿自动上传玩家数据，勿用导入或假想变例填充成长记录。清空棋册必须保留原谱且不可在下次启动时复活旧记忆。覆盖旧版迁移、跨角色、配额、未完续局和备份恢复。
 - 复盘棋形见 docs/reading-06.md 与 studio/chase、studio/tesuji、studio/life。chase.js 读连续打吃和短手筋，tesuji.js 检查边上连续落点和气数，variations.js 单独重放，life.js 保护可证活棋并支持手动核对。保留全局同形和历史，区分实战、推演和拿掉引征子的对照，局部结果不能替代全局评价。原谱缓存仅放 .proof，日常测试无需下载研究语料。网页版 index.html 必须小于 500000 字节。

@@ -58,6 +58,8 @@ version = re.search(r"const releaseVersion='(v\d+\.\d+\.\d+)'", index)[1]
 assert version in Path("web/stage.js").read_text(encoding="utf8")
 for pattern in (r'assets/art/[^"]+?\.webp', r'assets/voice/[^"]+?\.mp3', r'assets/sound/[^"]+?\.mp3'):
     get(re.search(pattern, index)[0])
+for asset in re.findall(r'(?:href|src)="(assets/(?:ui|i18n)/[a-z]+\.[a-f0-9]{12}\.(?:css|js))"', index):
+    get(asset)
 for path in sorted((site / "human").iterdir()):
     data = get("human/" + path.name)
     assert hashlib.sha256(data).hexdigest()[:16] == path.name.split(".")[1]

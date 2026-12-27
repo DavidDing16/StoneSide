@@ -270,6 +270,11 @@ async function check(){
       assert(fs.statSync(path.join(dir,clip[2])).size>8000)
       for(const [role,book] of Object.entries(voices))if(role!=='snow'){
         assert.deepEqual(book[key].slice(0,2),require('../assets/voice/'+role+'.json')[key])
+        const pilot=require('../assets/voice/pilots.json')[role]
+        if(pilot&&!pilot.includes(key)){
+          assert.equal(book[key].length,2,'Subtitle only: '+role+'/'+key)
+          continue
+        }
         assert(book[key][2].startsWith('assets/voice/'+role+'/'))
         assert(fs.statSync(path.join(dir,book[key][2])).size>2000)
       }

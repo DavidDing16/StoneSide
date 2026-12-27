@@ -7,7 +7,7 @@ site=out/cloud/site
 for f in tests/*.cjs tests/*.mjs; do
   echo "$f"
   case "$f" in
-    */baixi-eval.cjs|*/baixi-home.cjs|*/human_prefetch.cjs|*/qin.cjs|*/community.mjs) node "$f" "$site";;
+    */cast-assets.cjs|*/baixi-eval.cjs|*/baixi-home.cjs|*/human_prefetch.cjs|*/qin.cjs|*/community.mjs) node "$f" "$site";;
     *) node "$f";;
   esac
 done
@@ -19,7 +19,7 @@ for f in discovery engine_test gpt_voice_test pronunciation mobile-board; do
 done
 python -B tools/build.py
 python -B ops/offline.py
-for f in mobile-colors joseki-ui trio album-ui; do
+for f in mobile-colors joseki-ui trio album-ui school-ui classroom i18n-ui; do
   python -B "tests/$f.py" "$site"
 done
 python -B studio/life/ui.py "$site"

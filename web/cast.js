@@ -1,8 +1,14 @@
 const people={
   snow:['白汐','白瓷龙女','从容 · 取势'],
-  gem:['双星','追星猫娘','灵巧 · 爱脱先'],
-  deep:['大肥鱼','瞌睡鲸','软糯 · 先连络']
+  gem:['双星','观星猞猁','灵巧 · 爱脱先'],
+  deep:['大肥鱼','听潮锦鲤','软糯 · 先连络'],
+  yan:['沈砚','修书人','温雅 · 取势'],
+  ye:['陆野','攀岩教练','爽快 · 抢先'],
+  zhou:['闻舟','提琴匠','沉稳 · 联络']
 }
+// Share the three calibrated strength-preserving policy nudges with old
+// desktop helpers. Names, stories and memories always use the actual actor.
+function companionStyle(k){return ({yan:'snow',ye:'gem',zhou:'deep'})[k]||k}
 function voiceBook(){return voices[comp()]}
 function seated(){return screen==='game'||screen==='review'||screen==='story'||screen==='coda'}
 function comp(){
@@ -13,14 +19,14 @@ function comp(){
 const pal=()=>people[comp()][0]
 function refreshName(){
   const name=pal()
-  if($('#tagline'))$('#tagline').textContent=({snow:'与龙同弈',gem:'星落棋盘',deep:'听潮落子'})[comp()]
+  if($('#tagline'))$('#tagline').textContent=({snow:'与龙同弈',gem:'星落棋盘',deep:'听潮落子',yan:'落子成书',ye:'登高望远',zhou:'弦外有声'})[comp()]
   $('.who b').innerText=name.split('').join(' ')
   $('#figure').setAttribute('aria-label','和'+name+'说话')
   $('#figure').title='和'+name+'说话'
   $('#companion').setAttribute('aria-label','棋伴'+name)
   if($('.seal'))$('.seal').innerHTML=name.split('').join('<br>')
   if($('#homeDiary'))$('#homeDiary').innerHTML=icon('book')+name+'的棋册'
-  if($('#startLabel')&&!slot?.moves?.length)$('#startLabel').innerText='和'+name+'对弈'
+  if($('#startLabel')&&!slot?.moves?.length)$('#startLabel').innerText='下围棋'
 }
 function edition(){return 'cel'}
 // Keep a stable, short URL for each embedded atlas. Only decode a sheet when it is first used.
@@ -62,7 +68,7 @@ function showFace(exp){
   const k=comp(),group=edition(k)
   clearTimeout(settleFace)
   if(group==='cel'&&exp==='lan')exp='hero'
-  if(((group==='cel'&&exp!=='hero')||(group==='lens'&&exp!=='lan'))&&screen!=='theatre'){
+  if(exp!=='hero'&&screen!=='theatre'){
     const place=screen
     settleFace=setTimeout(()=>{if(screen===place&&comp()===k&&edition()===group)showFace('lan')},4900)
   }
@@ -84,11 +90,6 @@ function showFace(exp){
   sprite.className='shotCell'
   paintCell(sprite,k,group,exp)
   content.append(sprite)
-  if(group==='lens'){
-    const badge=document.createElement('span')
-    badge.className='lensBadge';badge.textContent='模拟镜头'
-    content.append(badge)
-  }
   if(body.dataset.series!==group||portrait.dataset.person!==k)portrait.replaceChildren()
   else if(old){old.classList.add('past');setTimeout(()=>old.remove(),225)}
   body.dataset.series=group
@@ -99,21 +100,21 @@ let moodIndex=0
 function castMenu(){
   if(seated())return
   moodIndex=0
-  const list=Object.keys(people)
+  const list=Object.keys(people),pilot=voicePilots[comp()]
   const tabs='<span>选择棋伴</span>'+btn('动态立绘 · '+(motionEnabled()?'开':'关'),'','motion','motionChoice','aria-pressed="'+motionEnabled()+'"')
   const cards=list.map(k=>{
     const [name,tag,timbre]=people[k],active=k===comp()
-    return '<button data-act="who:'+k+'" class="castCard '+(active?'on':'')+'" aria-pressed="'+active+'" aria-label="'+name+'，'+tag+'"><i class="faceTile"><i></i></i><span><strong>'+name+'</strong> '+tag+'<small>'+timbre+'</small></span>'+(active?icon('mark'):'')+'</button>'
+    return '<button type="button" data-act="who:'+k+'" class="castCard '+(active?'on':'')+'" aria-pressed="'+active+'" aria-label="'+name+'，'+tag+'"><i class="faceTile"><i></i></i><span><strong>'+name+'</strong> '+tag+'<small>'+timbre+'</small></span>'+(active?icon('mark'):'')+'</button>'
   }).join('')
   modal('今夜和谁下棋','<div class="seriesTabs">'+tabs+'</div><div class="castList drawn">'+cards+'</div><div id="quote">'+voiceBook().hello[1]+'</div><div class="row">'+
-    btn('试听','sound','sample','minor')+btn(motionEnabled()?'试动作':'看表情','','mood','minor')+btn('就选她','mark','close','primary')+'</div>','wardrobe')
+    btn(pilot?'试听五句':'试听','sound',pilot?'theatre':'sample','minor')+btn(motionEnabled()?'试动作':'看表情','','mood','minor')+btn('就选这位','mark','close','primary')+'</div>','wardrobe')
   $$('.faceTile i').forEach((el,i)=>paintCell(el,list[i],'cel','hero'))
 }
 function previewMood(){
   if(edition()==='cel'&&motionEnabled()){
     closeModal()
     say('tap2')
-    if(comp()!=='snow')showFace(comp()==='gem'?'wink':'reflect')
+    if(comp()==='deep'||comp()==='zhou')showFace('reflect')
     return
   }
   const k=comp(),seq=expressions(k,edition()),el=$('.castCard.on .faceTile i')

@@ -1,41 +1,46 @@
-# 三位棋伴 · 立绘和配音记录
+# 六位棋伴的画面和动作
 
-内置图像生成工具，以项目中双星与大肥鱼的分层立绘作为参考。主立绘同时用作表情与剧情插图的参考。
+白汐保留原有白瓷龙女立绘。双星、大肥鱼保留对白、音色和记忆编号，重新设计轮廓、服装、道具、眼神、手势和剧情图。沈砚、陆野、闻舟采用独立设计。六人均为虚构成年棋伴。设定和试音另见[男棋伴](men.md)。
 
-## 主立绘
+![游戏里的选人界面](companions.jpg)
 
-### assets/art/keygem.webp
+## 先看棋盘，再看棋伴
 
-Use the reference image as a character design reference only for an original adult fantasy Go companion in StoneSide. Turn these separated animation pieces into ONE assembled, exquisite hand-painted premium Chinese anime gacha illustration. Transparent square 1:1 PNG cutout. One centered waist-up facing viewer in a subtle three-quarter pose, filling the frame, complete silhouette of head and ears fully inside with 4% air above. Chin halfway down image, waist exits bottom edge, richly detailed individual luminous flowing strands, subtle rim lighting, delicate iridescent gems, expressive eyes with layered reflections, gentle blush, elegant detailed fully clothed high collar. No text, no logos, no background, no border, no duplicate parts, no sheet, no stickers. Shuangxing, playful twin-star astronomer. Violet-periwinkle cat ears, double buns and long purple hair, sparkling mismatched eyes (pink eye on viewer left and honey-gold on viewer right), faceted twin star pin. She beams at you with a bright, mischievous open smile, right hand holding one small round black Go stone between two fingers beside her cheek. Deep violet and ivory, gold-edged star motifs and layered airy sleeves.
+对局要让出落点和提子位置。思考时视线落向棋盘，想清楚再抬眼。好棋反应用小动作传达，连续好棋才点两次头。棋伴不会用庆祝动作透露还没算完的结果。
 
-### assets/art/keydeep.webp
+| 棋伴 | 一眼能认出的细节 | 动作检查 |
+| --- | --- | --- |
+| 白汐 | 瓷白龙角、白发、手边一枚棋子 | 视线朝向落点，执子颜色随座次变化 |
+| 双星 | 玳瑁色猞猁耳、观星铜仪、琥珀与锈红 | 读棋时两耳错拍，指尖抬起，头和发束稍后停下 |
+| 大肥鱼 | 墨绿短发、橙色锦鲤鳍、茶铺的瓷杯 | 先垂眼，再低头捧杯，抬头时尾鳍跟上 |
+| 沈砚 | 玉冠束发、松色鹤氅、山水折扇 | 举扇掩笑和颔首，颈部同下颌衔接 |
+| 陆野 | 橙色冲锋衣、绳扣、攀岩护指 | 快速碰拳后轻轻回弹，手臂与衣领衔接 |
+| 闻舟 | 鬓边银发、金丝眼镜、红铅笔和提琴 | 提笔停顿，先听再点头，镜框不随眼皮消失 |
 
-Use the reference image as a character design reference only for an original adult fantasy Go companion in StoneSide. Turn these separated animation pieces into ONE assembled, exquisite hand-painted premium Chinese anime gacha illustration. Transparent square 1:1 PNG cutout. One centered waist-up facing viewer in a subtle three-quarter pose, filling the frame, complete silhouette of head and ears fully inside with 4% air above. Chin halfway down image, waist exits bottom edge, richly detailed individual luminous flowing strands, subtle rim lighting, delicate iridescent gems, expressive eyes with layered reflections, gentle blush, elegant detailed fully clothed high collar. No text, no logos, no background, no border, no duplicate parts, no sheet, no stickers. Big Fish, sleepy blue whale keeper. Navy hair fading to cornflower blue wavy tips, long fin ears drooping outwards, bright blue bow clip, white frill headband, soft blue eyes half open, tiny contented catlike smile. Small yawn she is trying to suppress. She leans her cheek into one loosely cupped hand. Navy and white frilled sailor dress, soft puffy sleeves and a blue jewel at the neck. Her single blue whale tail curls up behind her shoulder, flukes visible.
+可切换到静态立绘。课堂另用透明 Q 版图。点错先给玩家思考的时间，通过后再亮起星光。角色反馈须配合文字和棋盘标记，关掉声音、动态效果或看不清颜色时仍能学会。
 
-## 表情
+## 文件和渲染
 
-### assets/art/newgem.webp
+- 使用项目原有的 Canvas 2D 多层绘制，未接入 Live2D Cubism SDK，也没有导出可在 Cubism 编辑的模型。避免给整个角色套统一的缩放动画。每个关节的目标、速度与阻尼在 `web/motion.js` 里独立计算。
+- 白汐的 `liveSnow.webp` 继续走 `drawSnow`。五位新造型各用 `live角色.webp`、`arm角色.webp`、`lid角色.webp` 三份透明资源，分别提供基础分层、独立的手和道具、与睁眼图配准的闭眼笔触。`web/portraits.js` 记录骨点、轮廓、遮挡顺序、眼睛和嘴的位置。不要复制同一套坐标到不同角色。
+- 用实际 MP3 每 20 毫秒的能量及高频变化控制口型。切换棋伴或播放纯字幕时，停掉原句，防止声音串人。课堂全屏显示时暂停背后的大立绘。浏览器减少动态偏好默认为静态，玩家可在选人页切换。
+- 角色编号按 `web/cast.js` 定义。新立绘更新后用 `cache/venv/bin/python -B tools/portrait_export.py` 在 Chromium 重绘五人的 `key角色.webp` 和 `new角色.webp`。检查静态版六个表情与选人小图。故事三联图用 `角色Story.webp`，白汐保留 `baixiStory.webp`。课堂待机、成功、再试依次用 `mini`、`good`、`retry` 前缀。
+- 头像、动态立绘和剧情图都有独立资源。更新图后检查冷启动、切换、低速网络、移动横竖屏、闭眼、发声、动作结束时的脸部。用 `tests/praise-motion.cjs`、`tests/trio.py`、`tests/portraits.py`、`tests/classroom.py` 覆盖动态和静态路径。
 
-Create the actual six-cell transparent sprite atlas for the SAME original adult Go companion shown in the reference. Landscape 3:2 image. Arrange precisely THREE equal columns and TWO equal rows with SIX tightly framed equal square bust portraits, one per cell. No separators, no borders, no text or backgrounds, true alpha transparency. Do not let any element cross a cell boundary. Maintain her individual facial identity, colors, costume and details. Premium luminous Chinese anime watercolor RPG artwork. See her from the waist up in each, chins at cell center. All six are distinct, in order left to right. Top row: (1) relaxed neutral mouth closed, (2) thoughtfully looking down one hand at chin calculating a Go move, (3) surprised with eyes wide and tiny o-shaped mouth. Bottom row: (4) delighted open laugh, eyes closed, (5) pouty cheeks mildly grumpy, (6) playful wink with one eye closed. Keep her cat ears and viewer left eye magenta, viewer right eye gold.
+## 试玩评审记录
 
-### assets/art/newdeep.webp
+2026-12-27，模拟玩家单独查看五位新设及修订角色，在 1440×1024 和 390×844 的 Chromium 画面中试问候、手势、闭眼、读棋、夸赞和配音。采用 10 分制，人设、形象、动态三项分别达到 8 分再合入试玩。评分是模拟玩家的主观意见，不代表真实用户评分。
 
-Create the actual six-cell transparent sprite atlas for the SAME original adult Go companion shown in the reference. Landscape 3:2 image. Arrange precisely THREE equal columns and TWO equal rows with SIX tightly framed equal square bust portraits, one per cell. No separators, no borders, no text or backgrounds, true alpha transparency. Do not let any element cross a cell boundary. Maintain her individual facial identity, colors, costume and details. Premium luminous Chinese anime watercolor RPG artwork. See her from the waist up in each, chins at cell center. All six are distinct, in order left to right. Top row: (1) relaxed neutral mouth closed, (2) thoughtfully looking down one hand at chin calculating a Go move, (3) surprised with eyes wide and tiny o-shaped mouth. Bottom row: (4) delighted open laugh, eyes closed, (5) pouty cheeks mildly grumpy, (6) playful wink with one eye closed. Soft sleepy whale girl with blue fin ears.
+| 棋伴 | 人设 | 形象 | 第一轮动态 | 修改后动态 |
+| --- | ---: | ---: | ---: | ---: |
+| 双星 | 8.9 | 9.1 | 8.2 | 8.6 |
+| 大肥鱼 | 9.0 | 9.2 | 7.4 | 8.7 |
+| 沈砚 | 9.3 | 9.1 | 7.6 | 8.7 |
+| 陆野 | 8.8 | 8.8 | 8.3 | 8.5 |
+| 闻舟 | 9.2 | 9.1 | 8.3 | 8.6 |
 
-## 剧情
+第一轮大肥鱼的闭眼像蒙了一层色块，沈砚转头时颈部有硬边，两项退回。修改为配准的闭眼笔触并修正下颌和衣领的衔接，复测五人均通过。放大慢放仍需留意半闭眼时眉缘重叠。真机帧率、外放和长时间观感留给后续实测。
 
-### assets/art/gemStory.webp
+## 发行范围
 
-Create a cinematic anime visual novel story triptych for the original young adult Go companion from reference. Portrait 3:4 canvas, exactly THREE horizontal panoramic strips STACKED vertically of equal height edge-to-edge. Each panel full bleed ratio 9:4. NO gaps, dividers, lettering or words, NO speech bubbles. Each is a different shot in the same location with the same woman. Faithfully match the face, hair ornaments, ears, clothes and colors. Exquisite atmospheric hand-painted anime illustrations, richly detailed yet tranquil, starlight, warm lights, emotional storytelling. A rooftop observatory. Top panel: she points joyfully at a pair of stars in the milky way, looking back over her shoulder. Middle: top-down still life of an open notebook with a hand-drawn constellation traced in golden dots beside a wooden bowl of black and white Go stones, faceted four-point star hairpin and a purple cat paw stamp, no human. Bottom: extreme close-up of her playful smile, pink eye on viewer left and golden eye on viewer right catching two distinct star reflections, violet cat ears, sky behind.
-
-### assets/art/deepStory.webp
-
-Create a cinematic anime visual novel story triptych for the original young adult Go companion from reference. Portrait 3:4 canvas, exactly THREE horizontal panoramic strips STACKED vertically of equal height edge-to-edge. Each panel full bleed ratio 9:4. NO gaps, dividers, lettering or words, NO speech bubbles. Each is a different shot in the same location with the same woman. Faithfully match the face, hair ornaments, ears, clothes and colors. Exquisite atmospheric hand-painted anime illustrations, richly detailed yet tranquil, starlight, warm lights, emotional storytelling. A lantern-lit seaside café overlooking a calm blue sea. Top panel: she holds a single blue porcelain teacup to her ear, listens with a sweet sleepy smile, blue fin ears visible. Middle panel: close-up still life of an open wordless notebook, a tiny paper whale bookmark, blue teacup and two round go stones, soft reflected blue ripples, no human. Bottom panel: she leans over the cafe table sheepishly blushing while offering half a round biscuit, a second cup in front of her, beautiful daybreak by the sea.
-
-## 配音
-
-千问 Flash，24 kHz 单声道 MP3。对白见 `assets/voice/gem.json` 与 `assets/voice/deep.json`。每条录音按对应表情追加语气提示，近距离自然聊天，发音清楚，不用播音腔，不要喊叫。
-
-- 双星使用 `longhua_v3.1`。年轻成年女生，普通话，双星是一位活泼机灵的猫耳棋友。声线清亮有弹性，带一点小得意，说话轻快，句尾灵巧有变化。
-
-- 大肥鱼使用 `longanlingxi_v3.1`。年轻成年女生，普通话，大肥鱼是一位爱打盹的鲸鱼棋友。声线软萌，慵懒没什么力气，带着轻柔而清楚的鼻音，像刚睡醒，语速稍慢，尾音轻轻拖一点。
+本分支移除旧五人组的角色图、语音和旧截图。旧棋谱遇到已下线角色时保留棋局，交由当前有效棋伴接续。Windows 助手的旧棋风编号仅用来和旧客户端通话。历史提交和历史下载包没有重写。准备商业发行时，按[素材说明](../legal/NOTICE.md)核对历史制品、名称和标识、形象相似性、合成音色与素材的再分发条件、模型及第三方许可。画面评审通过不等于完成商业授权审查。

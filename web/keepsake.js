@@ -119,10 +119,19 @@ const Keepsake=(()=>{
     return {list,first,since,days,rounds,games,favorite,fights,contacts,loss,cuts,samples,
       checked:count('sampled'),losses:count('losses'),half:list.filter(c=>c.memory.margin===.5)}
   }
-  // Written notes are separate from the 205 recorded lines. Refer only to
+  // Written notes are separate from spoken lines. Refer only to
   // an actual move or a self-selected keepsake. Never infer the player's mood.
   function letter(F,role,s,b){
     const first=s.first,last=s.list[0],p=b.page
+    const letters=typeof menLetters==='undefined'?null:menLetters[role]
+    if(letters){
+      if(p)return letters[b.kept?.[0]?.note?'marked':'keep'].replace('{n}',p.moves.length)
+        .replace('{coord}',F.coord(p.n,p.moves.at(-1)))
+      if(!first)return ''
+      if(s.half.length)return letters.half
+      if(last.memory.ladder)return letters.ladder
+      return letters.first.replace('{coord}',F.coord(first.n,first.memory.point))
+    }
     const choose=(snow,gem,deep)=>({snow,gem,deep})[role]
     if(p){
       const move='第 '+p.moves.length+' 手，'+F.coord(p.n,p.moves.at(-1))

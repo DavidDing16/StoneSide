@@ -1,4 +1,4 @@
-"""Three live companions, artwork, independent journals and a legacy save on local preview."""
+"""Six live companions, artwork, independent journals and a legacy save on local preview."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -9,6 +9,37 @@ from playwright.sync_api import sync_playwright
 class Files(SimpleHTTPRequestHandler):
     def log_message(self,*args):
         pass
+
+def compact_layout(page):
+    page.evaluate("opt.motion=false;opt.drift=false;cover();stopWarmup()")
+    style=page.add_style_tag(content='*{animation:none!important;transition:none!important}')
+    for w,h in [(320,568),(414,736),(568,320),(768,1024)]:
+        page.set_viewport_size(dict(width=w,height=h))
+        for locale in ['zh-Hans','zh-Hant','en','ja','ko']:
+            faults=page.evaluate("""async lang=>{
+              const faults=[]
+              I18n.select(lang)
+              for(const role of Object.keys(people)){
+                setCompanion(role)
+                await Promise.resolve()
+                const greeting=$('#talk').getBoundingClientRect(),menu=$('.menu').getBoundingClientRect()
+                if(greeting.right>menu.left && menu.right>greeting.left &&
+                  greeting.bottom>menu.top && menu.bottom>greeting.top)faults.push([role,'overlap'])
+                castMenu()
+                await Promise.resolve()
+                if(sheet.scrollHeight>sheet.clientHeight+3)faults.push([role,'scroll'])
+                for(const el of $$('.castCard>span')){
+                  const text=el.getBoundingClientRect(),card=el.parentElement.getBoundingClientRect()
+                  if(text.top<card.top-2||text.bottom>card.bottom+2)faults.push([role,'caption'])
+                }
+                closeModal()
+              }
+              return faults
+            }""",locale)
+            assert not faults,(w,h,locale,faults)
+    style.evaluate('s=>s.remove()')
+    print('PASS small phones and tablet, six cards, five languages, all actions visible')
+
 
 def test(browser,url,output,w,h):
     page=browser.new_page(viewport=dict(width=w,height=h),is_mobile=w<500,has_touch=w<500)
@@ -23,10 +54,10 @@ def test(browser,url,output,w,h):
         page.wait_for_timeout(350)
         if output:page.screenshot(path=output/(str(w)+'-'+name+'.png'))
     page.evaluate("stopWarmup();opt.mute=true;opt.motion=true")
-    assert page.evaluate("Object.keys(voices).join(',')==='snow,gem,deep' && Object.values(voices).every(b=>Object.keys(b).length===205)")
-    for role,name in [('gem','双星'),('deep','大肥鱼'),('snow','白汐')]:
+    assert page.evaluate("Object.keys(voices).join(',')==='snow,gem,deep,yan,ye,zhou' && Object.values(voices).every(b=>Object.keys(b).length===205)")
+    for role,name in [('gem','双星'),('deep','大肥鱼'),('yan','沈砚'),('ye','陆野'),('zhou','闻舟'),('snow','白汐')]:
         click('cast')
-        assert page.locator('.castCard').count()==3
+        assert page.locator('.castCard').count()==6
         click('who:'+role)
         if role=='deep':capture('cast')
         click('close')
@@ -41,9 +72,10 @@ def test(browser,url,output,w,h):
         page.locator('dialog .dialogHead button').first.click()
         page.evaluate("""role=>{
           enter(newGame({n:19,mode:'go',who:role,color:1,two:false,level:'1'}),'startB')
-          showFace(role==='deep'?'reflect':'trace')
+          showFace(({deep:'reflect',yan:'wink',ye:'grin'})[role]||'trace')
         }""",role)
-        page.wait_for_function("comp()==='snow'||(comp()==='gem'?liveStage.joints.tap?.x>.02:liveStage.joints.doze?.x>.1)")
+        page.wait_for_function('''liveStage?.role===comp() && (comp()==='snow'||
+          liveStage.joints[({gem:'tap',deep:'doze',yan:'fan',ye:'bump',zhou:'pencil'})[comp()]]?.x>.02)''')
         capture(role+'-play')
         assert page.evaluate("Baixi.active(game) && liveStage.role===game.who")
         page.evaluate("""()=>{
@@ -57,9 +89,9 @@ def test(browser,url,output,w,h):
         click('tide:signed')
         click('close')
         page.evaluate('cover()')
-    assert page.evaluate("""()=>['gem04','deep04','baixi03'].every((id,i)=>{
+    assert page.evaluate("""()=>['gem04','deep04','yanJournal','yeJournal','zhouJournal','baixi03'].every((id,i)=>{
       const entry=read(id,{})
-      return entry.wind && entry.page.who===['gem','deep','snow'][i] && entry.name===people[entry.page.who][0]
+      return entry.wind && entry.page.who===['gem','deep','yan','ye','zhou','snow'][i] && entry.name===people[entry.page.who][0]
     })""")
     page.evaluate("""()=>{
         opt.who='claude';cover()
@@ -67,8 +99,11 @@ def test(browser,url,output,w,h):
         apply(g,60);apply(g,288);resume(pack(g))
     }""")
     assert page.evaluate("game.moves.join(',')==='60,288' && comp()==='snow' && game.who==='snow'")
+    if w==390:
+        page.evaluate('slot=null;cover()')
+        compact_layout(page)
     assert not errors,errors
-    print('PASS',w,h,'three portraits, stages, journals, review and legacy continuation')
+    print('PASS',w,h,'six portraits, stages, journals, review and legacy continuation')
     page.close()
 
 if __name__=='__main__':

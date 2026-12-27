@@ -1,0 +1,2468 @@
+{
+ "yan": {
+  "hello": [
+   "在下沈砚。窗边光好，请坐。",
+   "zai4 xia4 shen3 yan4 。 chuang1 bian1 guang1 hao3 ， qing3 zuo4 。"
+  ],
+  "hello2": [
+   "我借来了一弯月亮。猜猜，藏在哪儿？",
+   "wo3 jie4 lai2 le5 yi4 wan1 yue4 liang5 。 cai1 cai5 ， cang2 zai4 na3 r5 ？"
+  ],
+  "hello3": [
+   "正好，墨也干了。来一局？",
+   "zheng4 hao3 ， mo4 ye3 gan1 le5 。 lai2 yi4 ju2 ？"
+  ],
+  "night": [
+   "灯芯挑好了。可要再添一盏？",
+   "deng1 xin1 tiao3 hao3 le5 。 ke3 yao4 zai4 tian1 yi4 zhan3 ？"
+  ],
+  "day": [
+   "今日有风，正好晒书。",
+   "jin1 ri4 you3 feng1 ， zheng4 hao3 shai4 shu1 。"
+  ],
+  "again": [
+   "还有一页空白，够咱们再下一盘。",
+   "hai2 you3 yi2 ye4 kong1 bai2 ， gou4 zan2 men5 zai4 xia4 yi4 pan2 。"
+  ],
+  "resume": [
+   "竹签夹在这里。我们接着下。",
+   "zhu2 qian1 jia1 zai4 zhe4 li3 。 wo3 men5 jie1 zhe5 xia4 。"
+  ],
+  "startB": [
+   "请执黑，第一手归你。",
+   "qing3 zhi2 hei1 ， di4 yi1 shou3 gui1 ni3 。"
+  ],
+  "startW": [
+   "那我执黑，先行一步。",
+   "na4 wo3 zhi2 hei1 ， xian1 xing2 yi2 bu4 。"
+  ],
+  "startF": [
+   "这一局，先吃到棋子就赢了。",
+   "zhe4 yi4 ju2 ， xian1 chi1 dao4 qi2 zi3 jiu4 ying2 le5 。"
+  ],
+  "start2": [
+   "二位请。我在一旁观棋。",
+   "er4 wei4 qing3 。 wo3 zai4 yi4 pang2 guan1 qi2 。"
+  ],
+  "startL": [
+   "随心下就好，棋谱上没写的也成。",
+   "sui2 xin1 xia4 jiu4 hao3 ， qi2 pu3 shang4 mei2 xie3 de5 ye3 cheng2 。"
+  ],
+  "startH": [
+   "容我收了扇子，专心对弈。",
+   "rong2 wo3 shou1 le5 shan4 zi5 ， zhuan1 xin1 dui4 yi4 。"
+  ],
+  "lo": [
+   "先占一角，好。",
+   "xian1 zhan4 yi4 jiao3 ， hao3 。"
+  ],
+  "center": [
+   "天元起手，好大的气魄。",
+   "tian1 yuan2 qi3 shou3 ， hao3 da4 de5 qi4 po4 。"
+  ],
+  "star": [
+   "星位。朝外走倒是方便。",
+   "xing1 wei4 。 chao2 wai4 zou3 dao4 shi4 fang1 bian4 。"
+  ],
+  "near": [
+   "挨得近，倒像在说悄悄话。",
+   "ai1 de5 jin4 ， dao4 xiang4 zai4 shuo1 qiao1 qiao1 hua4 。"
+  ],
+  "far": [
+   "这么远，扇子都指不到了。",
+   "zhe4 me5 yuan3 ， shan4 zi5 dou1 zhi3 bu2 dao4 le5 。"
+  ],
+  "catch1": [
+   "这一子，归你了。",
+   "zhe4 yi4 zi3 ， gui1 ni3 le5 。"
+  ],
+  "catch2": [
+   "哎，我这颗子。",
+   "ai1 ， wo3 zhe4 ke1 zi3 。"
+  ],
+  "catch3": [
+   "少了一颗，盘上倒宽敞了。",
+   "shao3 le5 yi4 ke1 ， pan2 shang4 dao4 kuan1 chang5 le5 。"
+  ],
+  "multi": [
+   "这么些子，得用手心接了。",
+   "zhe4 me5 xie1 zi3 ， dei3 yong4 shou3 xin1 jie1 le5 。"
+  ],
+  "got1": [
+   "这一颗，我收下了。",
+   "zhe4 yi4 ke1 ， wo3 shou1 xia4 le5 。"
+  ],
+  "got2": [
+   "好，提一子。",
+   "hao3 ， ti2 yi4 zi3 。"
+  ],
+  "got3": [
+   "小小一枚，落在我手里了。",
+   "xiao3 xiao3 yi4 mei2 ， luo4 zai4 wo3 shou3 li3 le5 。"
+  ],
+  "many": [
+   "一把棋子，倒也沉甸甸的。",
+   "yi4 ba3 qi2 zi3 ， dao4 ye3 chen2 dian4 dian4 de5 。"
+  ],
+  "risk1": [
+   "只余一气了，我得当心。",
+   "zhi3 yu2 yi2 qi4 le5 ， wo3 dei3 dang1 xin1 。"
+  ],
+  "risk2": [
+   "被你打吃了。救不救呢？",
+   "bei4 ni3 da3 chi1 le5 。 jiu4 bu5 jiu4 ne5 ？"
+  ],
+  "risk3": [
+   "我这边的气，得仔细算算。",
+   "wo3 zhe4 bian1 de5 qi4 ， dei3 zi3 xi4 suan4 suan5 。"
+  ],
+  "atari1": [
+   "这边打吃，请留意。",
+   "zhe4 bian1 da3 chi1 ， qing3 liu2 yi4 。"
+  ],
+  "atari2": [
+   "你这边只剩一口气了。",
+   "ni3 zhe4 bian1 zhi3 sheng4 yi4 kou3 qi4 le5 。"
+  ],
+  "atari3": [
+   "打吃。你打算如何取舍？",
+   "da3 chi1 。 ni3 da3 suan4 ru2 he2 qu3 she3 ？"
+  ],
+  "escape": [
+   "暂时出了围。",
+   "zan4 shi2 chu1 le5 wei2 。"
+  ],
+  "save": [
+   "你这一手，解了围。",
+   "ni3 zhe4 yi4 shou3 ， jie3 le5 wei2 。"
+  ],
+  "ko": [
+   "劫不能立刻提回，先去别处看看。",
+   "jie2 bu4 neng2 li4 ke4 ti2 hui2 ， xian1 qu4 bie2 chu4 kan4 kan5 。"
+  ],
+  "suicide": [
+   "下在此处没有气，换一处吧。",
+   "xia4 zai4 ci3 chu4 mei2 you3 qi4 ， huan4 yi2 chu4 ba5 。"
+  ],
+  "pass": [
+   "我停一手。请。",
+   "wo3 ting2 yi4 shou3 。 qing3 。"
+  ],
+  "count": [
+   "先看看盘上，哪些是死子？",
+   "xian1 kan4 kan5 pan2 shang4 ， na3 xie1 shi4 si3 zi3 ？"
+  ],
+  "undo1": [
+   "这一笔，揭过去了。",
+   "zhe4 yi4 bi3 ， jie1 guo4 qu4 le5 。"
+  ],
+  "undo2": [
+   "棋子比墨迹好改多了。",
+   "qi2 zi3 bi3 mo4 ji4 hao3 gai3 duo1 le5 。"
+  ],
+  "undo3": [
+   "好，退回这里。",
+   "hao3 ， tui4 hui2 zhe4 li3 。"
+  ],
+  "undo4": [
+   "这一回，想落在哪儿？",
+   "zhe4 yi4 hui2 ， xiang3 luo4 zai4 na3 r5 ？"
+  ],
+  "show": [
+   "换作我，会选这里。",
+   "huan4 zuo4 wo3 ， hui4 xuan3 zhe4 li3 。"
+  ],
+  "hint": [
+   "容我指个地方。",
+   "rong2 wo3 zhi3 ge5 di4 fang5 。"
+  ],
+  "hint2": [
+   "不妨把两边的气都数一遍。",
+   "bu4 fang2 ba3 liang3 bian1 de5 qi4 dou1 shu3 yi2 bian4 。"
+  ],
+  "listen": [
+   "请讲，我听着呢。",
+   "qing3 jiang3 ， wo3 ting1 zhe5 ne5 。"
+  ],
+  "even": [
+   "一时还分不出高下。",
+   "yi4 shi2 hai2 fen1 bu4 chu1 gao1 xia4 。"
+  ],
+  "ahead": [
+   "眼下是你稍占上风。",
+   "yan3 xia4 shi4 ni3 shao1 zhan4 shang4 feng1 。"
+  ],
+  "behind": [
+   "眼下我占些先机。",
+   "yan3 xia4 wo3 zhan4 xie1 xian1 ji1 。"
+  ],
+  "review": [
+   "从头翻一遍，看看转折在哪儿。",
+   "cong2 tou2 fan1 yi2 bian4 ， kan4 kan5 zhuan3 zhe2 zai4 na3 r5 。"
+  ],
+  "branch": [
+   "从这里起，另写一笔。",
+   "cong2 zhe4 li3 qi3 ， ling4 xie3 yi4 bi3 。"
+  ],
+  "lost1": [
+   "这局我输了。多谢赐教。",
+   "zhe4 ju2 wo3 shu1 le5 。 duo1 xie4 ci4 jiao4 。"
+  ],
+  "lost2": [
+   "你赢了。我想再看看这盘棋。",
+   "ni3 ying2 le5 。 wo3 xiang3 zai4 kan4 kan5 zhe4 pan2 qi2 。"
+  ],
+  "lost3": [
+   "甘拜下风。扇子也替我作揖了。",
+   "gan1 bai4 xia4 feng1 。 shan4 zi5 ye3 ti4 wo3 zuo4 yi1 le5 。"
+  ],
+  "won1": [
+   "这局我赢了。下得真痛快。",
+   "zhe4 ju2 wo3 ying2 le5 。 xia4 de5 zhen1 tong4 kuai4 。"
+  ],
+  "won2": [
+   "险胜。到末了，才敢松这口气。",
+   "xian3 sheng4 。 dao4 mo4 liao3 ， cai2 gan3 song1 zhe4 kou3 qi4 。"
+  ],
+  "won3": [
+   "我赢了。容我先笑一回。",
+   "wo3 ying2 le5 。 rong2 wo3 xian1 xiao4 yi4 hui2 。"
+  ],
+  "draw": [
+   "平分秋色，倒也难得。",
+   "ping2 fen1 qiu1 se4 ， dao4 ye3 nan2 de2 。"
+  ],
+  "retry": [
+   "回到这里，再想一手。",
+   "hui2 dao4 zhe4 li3 ， zai4 xiang3 yi4 shou3 。"
+  ],
+  "wrong1": [
+   "无妨，我们再摆一回。",
+   "wu2 fang2 ， wo3 men5 zai4 bai3 yi4 hui2 。"
+  ],
+  "wrong2": [
+   "若我这样应呢？再想想看。",
+   "ruo4 wo3 zhe4 yang4 ying4 ne5 ？ zai4 xiang3 xiang5 kan4 。"
+  ],
+  "wrong3": [
+   "先别收子，换个次序试试？",
+   "xian1 bie2 shou1 zi3 ， huan4 ge5 ci4 xu4 shi4 shi5 ？"
+  ],
+  "right1": [
+   "正是这一手。好眼力。",
+   "zheng4 shi4 zhe4 yi4 shou3 。 hao3 yan3 li5 。"
+  ],
+  "right2": [
+   "解出来了。可愿讲给我听？",
+   "jie3 chu1 lai2 le5 。 ke3 yuan4 jiang3 gei3 wo3 ting1 ？"
+  ],
+  "right3": [
+   "答对了。这一页，添个小圈。",
+   "da2 dui4 le5 。 zhe4 yi2 ye4 ， tian1 ge5 xiao3 quan1 。"
+  ],
+  "idle1": [
+   "你慢慢想。我给书翻个面。",
+   "ni3 man4 man4 xiang3 。 wo3 gei3 shu1 fan1 ge5 mian4 。"
+  ],
+  "idle2": [
+   "方才那片落叶，正好当书签。",
+   "fang1 cai2 na4 pian4 luo4 ye4 ， zheng4 hao3 dang1 shu1 qian1 。"
+  ],
+  "idle3": [
+   "风停了。连纸都静了。",
+   "feng1 ting2 le5 。 lian2 zhi3 dou1 jing4 le5 。"
+  ],
+  "tap1": [
+   "我脸上也沾了墨？",
+   "wo3 lian3 shang4 ye3 zhan1 le5 mo4 ？"
+  ],
+  "tap2": [
+   "扇子借你。替我遮一遮这步臭棋。",
+   "shan4 zi5 jie4 ni3 。 ti4 wo3 zhe1 yi5 zhe1 zhe4 bu4 chou4 qi2 。"
+  ],
+  "tap3": [
+   "别动，袖口有片小纸屑。好了。",
+   "bie2 dong4 ， xiu4 kou3 you3 pian4 xiao3 zhi3 xie4 。 hao3 le5 。"
+  ],
+  "tap4": [
+   "这枚玉冠？戴久了，颇有些沉。",
+   "zhe4 mei2 yu4 guan1 ？ dai4 jiu3 le5 ， po1 you3 xie1 chen2 。"
+  ],
+  "tap5": [
+   "我最爱读的，倒是书边的小字。",
+   "wo3 zui4 ai4 du2 de5 ， dao4 shi4 shu1 bian1 de5 xiao3 zi4 。"
+  ],
+  "tap6": [
+   "再碰一下，我可要笑出声了。",
+   "zai4 peng4 yi2 xia4 ， wo3 ke3 yao4 xiao4 chu1 sheng1 le5 。"
+  ],
+  "tap7": [
+   "这把扇子，赢棋时摇得快些。",
+   "zhe4 ba3 shan4 zi5 ， ying2 qi2 shi2 yao2 de5 kuai4 xie1 。"
+  ],
+  "tap8": [
+   "扇面还空着一半。画点什么好？",
+   "shan4 mian4 hai2 kong4 zhe5 yi2 ban4 。 hua4 dian3 shen2 me5 hao3 ？"
+  ],
+  "tap9": [
+   "头发勾住了？劳驾，替我解一解。",
+   "tou2 fa4 gou1 zhu4 le5 ？ lao2 jia4 ， ti4 wo3 jie3 yi5 jie3 。"
+  ],
+  "tap10": [
+   "你点错了吧？我可不算一颗子。",
+   "ni3 dian3 cuo4 le5 ba5 ？ wo3 ke3 bu2 suan4 yi4 ke1 zi3 。"
+  ],
+  "more": [
+   "还有兴致，再来一局么？",
+   "hai2 you3 xing4 zhi4 ， zai4 lai2 yi4 ju2 me5 ？"
+  ],
+  "local": [
+   "棋谱已收好，随时可翻。",
+   "qi2 pu3 yi3 shou1 hao3 ， sui2 shi2 ke3 fan1 。"
+  ],
+  "slip1": [
+   "方才那手，可还有别的下法？",
+   "fang1 cai2 na4 shou3 ， ke3 hai2 you3 bie2 de5 xia4 fa3 ？"
+  ],
+  "slip2": [
+   "这里，似乎留了点余地给我。",
+   "zhe4 li3 ， si4 hu1 liu2 le5 dian3 yu2 di4 gei3 wo3 。"
+  ],
+  "gift1": [
+   "咦，我也有了施展的地方。",
+   "yi2 ， wo3 ye3 you3 le5 shi1 zhan3 de5 di4 fang5 。"
+  ],
+  "gift2": [
+   "这倒是个意外的机会。",
+   "zhe4 dao4 shi4 ge5 yi4 wai4 de5 ji1 hui4 。"
+  ],
+  "caught1": [
+   "我那处疏漏，叫你看见了。",
+   "wo3 na4 chu4 shu1 lou4 ， jiao4 ni3 kan4 jian4 le5 。"
+  ],
+  "caught2": [
+   "唉，我那一手下早了么？",
+   "ai4 ， wo3 na4 yi4 shou3 xia4 zao3 le5 me5 ？"
+  ],
+  "caught3": [
+   "藏得再深，也瞒不过你。",
+   "cang2 de5 zai4 shen1 ， ye3 man2 bu2 guo4 ni3 。"
+  ],
+  "hard1": [
+   "我这局面，着实费思量。",
+   "wo3 zhe4 ju2 mian4 ， zhuo2 shi2 fei4 si1 liang5 。"
+  ],
+  "hard2": [
+   "不大好办。再往远处看看。",
+   "bu2 da4 hao3 ban4 。 zai4 wang3 yuan3 chu4 kan4 kan5 。"
+  ],
+  "hard3": [
+   "我得寻一条出路。",
+   "wo3 dei3 xun2 yi4 tiao2 chu1 lu4 。"
+  ],
+  "sharp1": [
+   "好一手！看得够准。",
+   "hao3 yi4 shou3 ！ kan4 de5 gou4 zhun3 。"
+  ],
+  "sharp2": [
+   "这一笔，偏落在要紧处。",
+   "zhe4 yi4 bi3 ， pian1 luo4 zai4 yao4 jin3 chu4 。"
+  ],
+  "escape1": [
+   "好险。幸而留了条退路。",
+   "hao3 xian3 。 xing4 er2 liu2 le5 tiao2 tui4 lu4 。"
+  ],
+  "relief1": [
+   "还好，差距小了。",
+   "hai2 hao3 ， cha1 ju4 xiao3 le5 。"
+  ],
+  "close1": [
+   "相差无几。我也不敢分神了。",
+   "xiang1 cha4 wu2 ji3 。 wo3 ye3 bu4 gan3 fen1 shen2 le5 。"
+  ],
+  "turn1": [
+   "这几笔过后，倒是你在前了。",
+   "zhe4 ji3 bi3 guo4 hou4 ， dao4 shi4 ni3 zai4 qian2 le5 。"
+  ],
+  "goFly": [
+   "小飞，笔势轻快。",
+   "xiao3 fei1 ， bi3 shi4 qing1 kuai4 。"
+  ],
+  "goJump": [
+   "一间跳，留白正好一格。",
+   "yi4 jian1 tiao4 ， liu2 bai2 zheng4 hao3 yi4 ge2 。"
+  ],
+  "goExtend": [
+   "贴着我的棋往前走啊。",
+   "tie1 zhe5 wo3 de5 qi2 wang3 qian2 zou3 a5 。"
+  ],
+  "goPoke": [
+   "你这一刺，我便接上。",
+   "ni3 zhe4 yi2 ci4 ， wo3 bian4 jie1 shang4 。"
+  ],
+  "goHane": [
+   "这一扳，后面大有文章。",
+   "zhe4 yi4 ban1 ， hou4 mian4 da4 you3 wen2 zhang1 。"
+  ],
+  "goCorner": [
+   "点三三之后，看看外面的棋势。",
+   "dian3 san1 san1 zhi1 hou4 ， kan4 kan5 wai4 mian4 de5 qi2 shi4 。"
+  ],
+  "goJoseki": [
+   "一边小飞挂，一边小飞应。",
+   "yi4 bian1 xiao3 fei1 gua4 ， yi4 bian1 xiao3 fei1 ying4 。"
+  ],
+  "goTenuki": [
+   "此时脱先，这边可放心得下？",
+   "ci3 shi2 tuo1 xian1 ， zhe4 bian1 ke3 fang4 xin1 de5 xia4 ？"
+  ],
+  "goLinger": [
+   "这一手，或许能先去别处。",
+   "zhe4 yi4 shou3 ， huo4 xu3 neng2 xian1 qu4 bie2 chu4 。"
+  ],
+  "goTrouble": [
+   "我这块棋，恐怕难活。",
+   "wo3 zhe4 kuai4 qi2 ， kong3 pa4 nan2 huo2 。"
+  ],
+  "goTrapped": [
+   "你这块棋，还有做活的路么？",
+   "ni3 zhe4 kuai4 qi2 ， hai2 you3 zuo4 huo2 de5 lu4 me5 ？"
+  ],
+  "bxFree": [
+   "原来你能提子解围。",
+   "yuan2 lai2 ni3 neng2 ti2 zi3 jie3 wei2 。"
+  ],
+  "bxTrade": [
+   "一提，便缓过来了。",
+   "yi4 ti2 ， bian4 huan3 guo4 lai5 le5 。"
+  ],
+  "bxOut": [
+   "这几颗，叫你救出来了。",
+   "zhe4 ji3 ke1 ， jiao4 ni3 jiu4 chu1 lai2 le5 。"
+  ],
+  "bxReturn": [
+   "故地重逢，还是这个劫。",
+   "gu4 di4 chong2 feng2 ， hai2 shi4 zhe4 ge5 jie2 。"
+  ],
+  "bxFollow": [
+   "扳在这边，倒要细看。",
+   "ban1 zai4 zhe4 bian1 ， dao4 yao4 xi4 kan4 。"
+  ],
+  "bxLinkMe": [
+   "我的两边，总算接成一片。",
+   "wo3 de5 liang3 bian1 ， zong3 suan4 jie1 cheng2 yi2 pian4 。"
+  ],
+  "bxLinkYou": [
+   "一笔下去，你的两边就通了。",
+   "yi4 bi3 xia4 qu5 ， ni3 de5 liang3 bian1 jiu4 tong1 le5 。"
+  ],
+  "bxLostNow": [
+   "才落下的子，就被提走了。",
+   "cai2 luo4 xia4 de5 zi3 ， jiu4 bei4 ti2 zou3 le5 。"
+  ],
+  "bxTakeNow": [
+   "你刚放的这颗，我提了。",
+   "ni3 gang1 fang4 de5 zhe4 ke1 ， wo3 ti2 le5 。"
+  ],
+  "bxMirror": [
+   "四角摆齐，颇为工整。",
+   "si4 jiao3 bai3 qi2 ， po1 wei2 gong1 zheng3 。"
+  ],
+  "bxDiagonal": [
+   "咱们各据一对斜角。",
+   "zan2 men5 ge4 ju4 yi2 dui4 xie2 jiao3 。"
+  ],
+  "bxStep": [
+   "你跳出来，我也跟一程。",
+   "ni3 tiao4 chu1 lai2 ， wo3 ye3 gen1 yi4 cheng2 。"
+  ],
+  "bxWing": [
+   "见你小飞，我便应在这里。",
+   "jian4 ni3 xiao3 fei1 ， wo3 bian4 ying4 zai4 zhe4 li3 。"
+  ],
+  "bxTurn2": [
+   "忽然翻到了另一页啊。",
+   "hu1 ran2 fan1 dao4 le5 ling4 yi2 ye4 a5 。"
+  ],
+  "bxPair": [
+   "几颗子，一并交给你了。",
+   "ji3 ke1 zi3 ， yi2 bing4 jiao1 gei3 ni3 le5 。"
+  ],
+  "bxPocket": [
+   "这几颗，正好一小撮。",
+   "zhe4 ji3 ke1 ， zheng4 hao3 yi4 xiao3 cuo1 。"
+  ],
+  "bxInvade": [
+   "点三三。往哪边挡呢？",
+   "dian3 san1 san1 。 wang3 na3 bian1 dang3 ne5 ？"
+  ],
+  "bxAgain": [
+   "又是三三。上一个角还在眼前。",
+   "you4 shi4 san1 san1 。 shang4 yi2 ge5 jiao3 hai2 zai4 yan3 qian2 。"
+  ],
+  "bxApproach": [
+   "原来你来挂这个角。",
+   "yuan2 lai2 ni3 lai2 gua4 zhe4 ge5 jiao3 。"
+  ],
+  "bxHigh": [
+   "挂得高，也照应着外面。",
+   "gua4 de5 gao1 ， ye3 zhao4 ying4 zhe5 wai4 mian4 。"
+  ],
+  "bxHome": [
+   "你先把角守住了。",
+   "ni3 xian1 ba3 jiao3 shou3 zhu4 le5 。"
+  ],
+  "bxKo": [
+   "开劫了，由我先提。",
+   "kai1 jie2 le5 ， you2 wo3 xian1 ti2 。"
+  ],
+  "bxFind": [
+   "我得翻翻，哪里还有劫材？",
+   "wo3 dei3 fan1 fan5 ， na3 li3 hai2 you3 jie2 cai2 ？"
+  ],
+  "bxDouble": [
+   "这一手，打吃了我两处。",
+   "zhe4 yi4 shou3 ， da3 chi1 le5 wo3 liang3 chu4 。"
+  ],
+  "bxJoin": [
+   "此处，先接好。",
+   "ci3 chu4 ， xian1 jie1 hao3 。"
+  ],
+  "bxRun": [
+   "这几颗子，总算喘了口气。",
+   "zhe4 ji3 ke1 zi3 ， zong3 suan4 chuan3 le5 kou3 qi4 。"
+  ],
+  "bxTake": [
+   "我得腾只手来收子了。",
+   "wo3 dei3 teng2 zhi1 shou3 lai2 shou1 zi3 le5 。"
+  ],
+  "bxLoss": [
+   "你这一提，我少了好些棋。",
+   "ni3 zhe4 yi4 ti2 ， wo3 shao3 le5 hao3 xie1 qi2 。"
+  ],
+  "bxWait": [
+   "方才细想的，原来是这里。",
+   "fang1 cai2 xi4 xiang3 de5 ， yuan2 lai2 shi4 zhe4 li3 。"
+  ],
+  "bxTurn": [
+   "你转过来，我也随你到这边。",
+   "ni3 zhuan3 guo4 lai5 ， wo3 ye3 sui2 ni3 dao4 zhe4 bian1 。"
+  ],
+  "bxPoke": [
+   "刺在要紧处，我接上了。",
+   "ci4 zai4 yao4 jin3 chu4 ， wo3 jie1 shang4 le5 。"
+  ],
+  "bxTop": [
+   "连着几手，处处叫我费心。",
+   "lian2 zhe5 ji3 shou3 ， chu4 chu4 jiao4 wo3 fei4 xin1 。"
+  ],
+  "bxSteady": [
+   "今日再同你下，觉得你比先前稳了。",
+   "jin1 ri4 zai4 tong2 ni3 xia4 ， jue2 de5 ni3 bi3 xian1 qian2 wen3 le5 。"
+  ],
+  "bxBack": [
+   "久违了。窗边的座位一直给你留着。",
+   "jiu3 wei2 le5 。 chuang1 bian1 de5 zuo4 wei4 yi4 zhi2 gei3 ni3 liu2 zhe5 。"
+  ],
+  "bxFamiliar": [
+   "你来得正好。坐，茶还温着。",
+   "ni3 lai2 de5 zheng4 hao3 。 zuo4 ， cha2 hai2 wen1 zhe5 。"
+  ],
+  "bxContinue": [
+   "就从这一手接下去吧。",
+   "jiu4 cong2 zhe4 yi4 shou3 jie1 xia4 qu5 ba5 。"
+  ],
+  "bxWaves": [
+   "今日有客来，月亮也来。",
+   "jin1 ri4 you3 ke4 lai2 ， yue4 liang5 ye3 lai2 。"
+  ],
+  "bxTrick": [
+   "失算。这把扇子，藏不住笑。",
+   "shi1 suan4 。 zhe4 ba3 shan4 zi5 ， cang2 bu2 zhu4 xiao4 。"
+  ],
+  "bxEmpty": [
+   "今晨补书，独独舍不得补它。",
+   "jin1 chen2 bu3 shu1 ， du2 du2 she3 bu5 de5 bu3 ta1 。"
+  ],
+  "bxKeep": [
+   "这一手，我替你夹一枚竹签。",
+   "zhe4 yi4 shou3 ， wo3 ti4 ni3 jia1 yi4 mei2 zhu2 qian1 。"
+  ],
+  "bxName": [
+   "如此一来，这页上就有咱们两个人了。",
+   "ru2 ci3 yi4 lai2 ， zhe4 ye4 shang4 jiu4 you3 zan2 men5 liang3 ge4 ren2 le5 。"
+  ],
+  "bxStudy": [
+   "这一处，我想和你另试一笔。",
+   "zhe4 yi2 chu4 ， wo3 xiang3 he2 ni3 ling4 shi4 yi4 bi3 。"
+  ],
+  "bxWind": [
+   "晴天白日，请你赏个月。",
+   "qing2 tian1 bai2 ri4 ， qing3 ni3 shang3 ge5 yue4 。"
+  ],
+  "bxSign": [
+   "可愿落个款？画一颗黑子也好。",
+   "ke3 yuan4 luo4 ge5 kuan3 ？ hua4 yi4 ke1 hei1 zi3 ye3 hao3 。"
+  ],
+  "bxHmm": [
+   "哦？",
+   "o2 ？"
+  ],
+  "bxReally": [
+   "竟是这一手？",
+   "jing4 shi4 zhe4 yi4 shou3 ？"
+  ],
+  "bxPlan": [
+   "这一步，可有后文？",
+   "zhe4 yi2 bu4 ， ke3 you3 hou4 wen2 ？"
+  ],
+  "bxSure": [
+   "当真？",
+   "dang1 zhen1 ？"
+  ],
+  "bxHere": [
+   "会落在这里？",
+   "hui4 luo4 zai4 zhe4 li3 ？"
+  ],
+  "bxMisread": [
+   "等等，是我读岔了？",
+   "deng3 deng3 ， shi4 wo3 du2 cha4 le5 ？"
+  ],
+  "bxGood1": [
+   "这里下得好。请容我细看。",
+   "zhe4 li3 xia4 de5 hao3 。 qing3 rong2 wo3 xi4 kan4 。"
+  ],
+  "bxGood2": [
+   "方才那一手，我很喜欢。",
+   "fang1 cai2 na4 yi4 shou3 ， wo3 hen3 xi3 huan1 。"
+  ],
+  "bxGood3": [
+   "先落在这里，好见地。",
+   "xian1 luo4 zai4 zhe4 li3 ， hao3 jian4 di4 。"
+  ],
+  "bxGood4": [
+   "好。换了我，也想这样下。",
+   "hao3 。 huan4 le5 wo3 ， ye3 xiang3 zhe4 yang4 xia4 。"
+  ],
+  "bxGood5": [
+   "你看得准，这里值得一手。",
+   "ni3 kan4 de5 zhun3 ， zhe4 li3 zhi2 de2 yi4 shou3 。"
+  ],
+  "bxGood6": [
+   "这一手，比我想的还好。",
+   "zhe4 yi4 shou3 ， bi3 wo3 xiang3 de5 hai2 hao3 。"
+  ],
+  "bxFine1": [
+   "妙！我怎就没想到这一笔。",
+   "miao4 ！ wo3 zen3 jiu4 mei2 xiang3 dao4 zhe4 yi4 bi3 。"
+  ],
+  "bxFine2": [
+   "这一手，值得单独留一页。",
+   "zhe4 yi4 shou3 ， zhi2 de2 dan1 du2 liu2 yi2 ye4 。"
+  ],
+  "bxFine3": [
+   "容我再看一眼，实在巧妙。",
+   "rong2 wo3 zai4 kan4 yi4 yan3 ， shi2 zai4 qiao3 miao4 。"
+  ],
+  "bxFine4": [
+   "好一手！我的扇子都忘了摇。",
+   "hao3 yi4 shou3 ！ wo3 de5 shan4 zi5 dou1 wang4 le5 yao2 。"
+  ],
+  "bxFine5": [
+   "你从何处起的巧思？",
+   "ni3 cong2 he2 chu4 qi3 de5 qiao3 si1 ？"
+  ],
+  "bxFine6": [
+   "我抄过许多棋谱。这手，真想抄一回。",
+   "wo3 chao1 guo5 xu3 duo1 qi2 pu3 。 zhe4 shou3 ， zhen1 xiang3 chao1 yi4 hui2 。"
+  ],
+  "bxRun1": [
+   "这几手，竟能一气呵成。",
+   "zhe4 ji3 shou3 ， jing4 neng2 yi2 qi4 he1 cheng2 。"
+  ],
+  "bxRun2": [
+   "几手看下来，越看越有味道。",
+   "ji3 shou3 kan4 xia4 lai2 ， yue4 kan4 yue4 you3 wei4 dao5 。"
+  ],
+  "bxRun3": [
+   "每逢我想松口气，你又来一手好棋。",
+   "mei3 feng2 wo3 xiang3 song1 kou3 qi4 ， ni3 you4 lai2 yi4 shou3 hao3 qi2 。"
+  ],
+  "bxJOneLow": [
+   "一间低夹，离得颇近。",
+   "yi4 jian1 di1 jia1 ， li2 de5 po1 jin4 。"
+  ],
+  "bxJTwoLow": [
+   "二间低夹。中间留得宽些。",
+   "er4 jian1 di1 jia1 。 zhong1 jian1 liu2 de5 kuan1 xie1 。"
+  ],
+  "bxJOneHigh": [
+   "一间高夹，外面也要细看。",
+   "yi4 jian1 gao1 jia1 ， wai4 mian4 ye3 yao4 xi4 kan4 。"
+  ],
+  "bxJTwoHigh": [
+   "二间高夹。让我看一眼全局。",
+   "er4 jian1 gao1 jia1 。 rang4 wo3 kan4 yi4 yan3 quan2 ju2 。"
+  ],
+  "bxJOneLowOften": [
+   "一间低夹。果然又在此处相逢。",
+   "yi4 jian1 di1 jia1 。 guo3 ran2 you4 zai4 ci3 chu4 xiang1 feng2 。"
+  ],
+  "bxJTwoLowOften": [
+   "这二间低夹，咱们摆过几回了。",
+   "zhe4 er4 jian1 di1 jia1 ， zan2 men5 bai3 guo5 ji3 hui2 le5 。"
+  ],
+  "bxJOneHighOften": [
+   "你偏爱一间高夹，我记得。",
+   "ni3 pian1 ai4 yi4 jian1 gao1 jia1 ， wo3 ji4 de5 。"
+  ],
+  "bxJTwoHighOften": [
+   "这手二间高夹，倒是老相识。",
+   "zhe4 shou3 er4 jian1 gao1 jia1 ， dao4 shi4 lao3 xiang1 shi2 。"
+  ],
+  "bxJOneLowNew": [
+   "一间低夹？这倒是新的一笔。",
+   "yi4 jian1 di1 jia1 ？ zhe4 dao4 shi4 xin1 de5 yi4 bi3 。"
+  ],
+  "bxJTwoLowNew": [
+   "二间低夹，我的册子里还没记过。",
+   "er4 jian1 di1 jia1 ， wo3 de5 ce4 zi5 li3 hai2 mei2 ji4 guo5 。"
+  ],
+  "bxJOneHighNew": [
+   "一间高夹。头一回见你这样应。",
+   "yi4 jian1 gao1 jia1 。 tou2 yi4 hui2 jian4 ni3 zhe4 yang4 ying4 。"
+  ],
+  "bxJTwoHighNew": [
+   "哦，今日换作二间高夹了。",
+   "o2 ， jin1 ri4 huan4 zuo4 er4 jian1 gao1 jia1 le5 。"
+  ],
+  "bxJGun": [
+   "拆二落笔，双枪定式就齐了。",
+   "chai1 er4 luo4 bi3 ， shuang1 qiang1 ding4 shi4 jiu4 qi2 le5 。"
+  ],
+  "bxJGunOften": [
+   "到了这里，果然又是双枪。",
+   "dao4 le5 zhe4 li3 ， guo3 ran2 you4 shi4 shuang1 qiang1 。"
+  ],
+  "bxJGunNew": [
+   "咱们的棋谱里，头一回添上双枪。",
+   "zan2 men5 de5 qi2 pu3 li3 ， tou2 yi4 hui2 tian1 shang4 shuang1 qiang1 。"
+  ],
+  "bxJFly": [
+   "这一手小飞，进角了。",
+   "zhe4 yi4 shou3 xiao3 fei1 ， jin4 jiao3 le5 。"
+  ],
+  "bxJGuard": [
+   "你用小尖守住这里。",
+   "ni3 yong4 xiao3 jian1 shou3 zhu4 zhe4 li3 。"
+  ],
+  "bxJAttach": [
+   "高挂之后，你选了托退。",
+   "gao1 gua4 zhi1 hou4 ， ni3 xuan3 le5 tuo1 tui4 。"
+  ],
+  "bxJAvalanche": [
+   "是雪崩的起手。往后可有得算。",
+   "shi4 xue3 beng1 de5 qi3 shou3 。 wang3 hou4 ke3 you3 de5 suan4 。"
+  ],
+  "bxJCorner": [
+   "点三三之后，你选了这一支。",
+   "dian3 san1 san1 zhi1 hou4 ， ni3 xuan3 le5 zhe4 yi4 zhi1 。"
+  ],
+  "bxJPincer": [
+   "夹过以后，又见一番变化。",
+   "jia1 guo4 yi3 hou4 ， you4 jian4 yi4 fan1 bian4 hua4 。"
+  ],
+  "bxJLean": [
+   "自那一靠起，局部的笔墨就浓了。",
+   "zi4 na4 yi2 kao4 qi3 ， ju2 bu4 de5 bi3 mo4 jiu4 nong2 le5 。"
+  ],
+  "bxJChoose": [
+   "这段定式，原来你这样续。",
+   "zhe4 duan4 ding4 shi4 ， yuan2 lai2 ni3 zhe4 yang4 xu4 。"
+  ],
+  "bxJFamiliar": [
+   "这一支，你素来喜欢。",
+   "zhe4 yi4 zhi1 ， ni3 su4 lai2 xi3 huan1 。"
+  ],
+  "bxJRemember": [
+   "这几手定式，我翻过好几回。",
+   "zhe4 ji3 shou3 ding4 shi4 ， wo3 fan1 guo5 hao3 ji3 hui2 。"
+  ],
+  "bxJNew": [
+   "这一支，我还没在咱们的棋谱里见过。",
+   "zhe4 yi4 zhi1 ， wo3 hai2 mei2 zai4 zan2 men5 de5 qi2 pu3 li3 jian4 guo5 。"
+  ],
+  "bxJRare": [
+   "这条变化，你倒是难得一用。",
+   "zhe4 tiao2 bian4 hua4 ， ni3 dao4 shi4 nan2 de2 yi2 yong4 。"
+  ],
+  "bxJSwitch": [
+   "我照旧谱猜，偏偏你换了一手。",
+   "wo3 zhao4 jiu4 pu3 cai1 ， pian1 pian1 ni3 huan4 le5 yi4 shou3 。"
+  ],
+  "bxJJump": [
+   "我来挂角，你就应了一间跳。",
+   "wo3 lai2 gua4 jiao3 ， ni3 jiu4 ying4 le5 yi4 jian1 tiao4 。"
+  ],
+  "bxJKnight": [
+   "小飞守角。外面如何呢？",
+   "xiao3 fei1 shou3 jiao3 。 wai4 mian4 ru2 he2 ne5 ？"
+  ],
+  "bxJDoubt1": [
+   "方才那手定式，容我再推敲推敲。",
+   "fang1 cai2 na4 shou3 ding4 shi4 ， rong2 wo3 zai4 tui1 qiao1 tui1 qiao1 。"
+  ],
+  "bxJDoubt2": [
+   "角上这一段，可愿同我再摆一回？",
+   "jiao3 shang4 zhe4 yi2 duan4 ， ke3 yuan4 tong2 wo3 zai4 bai3 yi4 hui2 ？"
+  ],
+  "bxJDoubt3": [
+   "刚才角上那一笔，似乎有些吃亏。",
+   "gang1 cai2 jiao3 shang4 na4 yi4 bi3 ， si4 hu1 you3 xie1 chi1 kui1 。"
+  ]
+ },
+ "ye": {
+  "hello": [
+   "我叫陆野。来，给你腾个地儿！",
+   "wo3 jiao4 lu4 ye3 。 lai2 ， gei3 ni3 teng2 ge5 di4 r5 ！"
+  ],
+  "hello2": [
+   "猜猜，今天这条线是谁排的？",
+   "cai1 cai5 ， jin1 tian1 zhe4 tiao2 xian4 shi4 shei2 pai2 de5 ？"
+  ],
+  "hello3": [
+   "手热起来了。开一盘？",
+   "shou3 re4 qi3 lai2 le5 。 kai1 yi4 pan2 ？"
+  ],
+  "night": [
+   "这么晚啦？那我把灯挪近点。",
+   "zhe4 me5 wan3 la5 ？ na4 wo3 ba3 deng1 nuo2 jin4 dian3 。"
+  ],
+  "day": [
+   "外头太阳真好，晒得棋子都暖了。",
+   "wai4 tou5 tai4 yang5 zhen1 hao3 ， shai4 de5 qi2 zi3 dou1 nuan3 le5 。"
+  ],
+  "again": [
+   "再来！我想试个新开局。",
+   "zai4 lai2 ！ wo3 xiang3 shi4 ge5 xin1 kai1 ju2 。"
+  ],
+  "resume": [
+   "找到啦！刚才下到这儿。",
+   "zhao3 dao4 la5 ！ gang1 cai2 xia4 dao4 zhe4 r5 。"
+  ],
+  "startB": [
+   "你拿黑棋。头一手，走起！",
+   "ni3 na2 hei1 qi2 。 tou2 yi4 shou3 ， zou3 qi3 ！"
+  ],
+  "startW": [
+   "我拿黑棋，这回我打头阵！",
+   "wo3 na2 hei1 qi2 ， zhe4 hui2 wo3 da3 tou2 zhen4 ！"
+  ],
+  "startF": [
+   "谁先吃到棋子，谁赢。准备好没？",
+   "shei2 xian1 chi1 dao4 qi2 zi3 ， shei2 ying2 。 zhun3 bei4 hao3 mei2 ？"
+  ],
+  "start2": [
+   "你俩来，我给两边都加油！",
+   "ni3 lia3 lai2 ， wo3 gei3 liang3 bian1 dou1 jia1 you2 ！"
+  ],
+  "startL": [
+   "想试哪招，尽管来。",
+   "xiang3 shi4 na3 zhao1 ， jin3 guan3 lai2 。"
+  ],
+  "startH": [
+   "我得拿出真本事了！",
+   "wo3 dei3 na2 chu1 zhen1 ben3 shi5 le5 ！"
+  ],
+  "lo": [
+   "先拿个角，行！",
+   "xian1 na2 ge5 jiao3 ， xing2 ！"
+  ],
+  "center": [
+   "头一手就直冲天元！",
+   "tou2 yi4 shou3 jiu4 zhi2 chong1 tian1 yuan2 ！"
+  ],
+  "star": [
+   "上来就占星位！",
+   "shang4 lai2 jiu4 zhan4 xing1 wei4 ！"
+  ],
+  "near": [
+   "贴过来了！来，搭把手。",
+   "tie1 guo4 lai5 le5 ！ lai2 ， da1 ba3 shou3 。"
+  ],
+  "far": [
+   "跑那头去啦？够远的！",
+   "pao3 na4 tou2 qu4 la5 ？ gou4 yuan3 de5 ！"
+  ],
+  "catch1": [
+   "哎，掉了一颗！",
+   "ai1 ， diao4 le5 yi4 ke1 ！"
+  ],
+  "catch2": [
+   "好，抓到一颗了！",
+   "hao3 ， zhua1 dao4 yi4 ke1 le5 ！"
+  ],
+  "catch3": [
+   "哎呀，手一松就被你拿走了。",
+   "ai1 ya1 ， shou3 yi4 song1 jiu4 bei4 ni3 na2 zou3 le5 。"
+  ],
+  "multi": [
+   "哇，一把抓走这么多！",
+   "wa1 ， yi4 ba3 zhua1 zou3 zhe4 me5 duo1 ！"
+  ],
+  "got1": [
+   "到手一颗！",
+   "dao4 shou3 yi4 ke1 ！"
+  ],
+  "got2": [
+   "逮着这颗了！",
+   "dai3 zhao2 zhe4 ke1 le5 ！"
+  ],
+  "got3": [
+   "我先拿一个，嘿！",
+   "wo3 xian1 na2 yi2 ge5 ， hei1 ！"
+  ],
+  "many": [
+   "嚯，这一下收了不少！",
+   "huo4 ， zhe4 yi2 xia4 shou1 le5 bu4 shao3 ！"
+  ],
+  "risk1": [
+   "糟，剩一口气了。",
+   "zao1 ， sheng4 yi4 kou3 qi4 le5 。"
+  ],
+  "risk2": [
+   "打吃我？这下得想想。",
+   "da3 chi1 wo3 ？ zhe4 xia4 dei3 xiang3 xiang5 。"
+  ],
+  "risk3": [
+   "等我找找，还有哪条路能走。",
+   "deng3 wo3 zhao3 zhao5 ， hai2 you3 na3 tiao2 lu4 neng2 zou3 。"
+  ],
+  "atari1": [
+   "打吃！瞧这边。",
+   "da3 chi1 ！ qiao2 zhe4 bian1 。"
+  ],
+  "atari2": [
+   "这边只剩一气，看到没？",
+   "zhe4 bian1 zhi3 sheng4 yi2 qi4 ， kan4 dao4 mei2 ？"
+  ],
+  "atari3": [
+   "你这边被打吃了。怎么走？",
+   "ni3 zhe4 bian1 bei4 da3 chi1 le5 。 zen3 me5 zou3 ？"
+  ],
+  "escape": [
+   "呼，我溜出来了！",
+   "hu1 ， wo3 liu1 chu1 lai2 le5 ！"
+  ],
+  "save": [
+   "嘿，还真让你跑出来了！",
+   "hei1 ， hai2 zhen1 rang4 ni3 pao3 chu1 lai2 le5 ！"
+  ],
+  "ko": [
+   "打劫得先去别处走一手，再来提。",
+   "da3 jie2 dei3 xian1 qu4 bie2 chu4 zou3 yi4 shou3 ， zai4 lai2 ti2 。"
+  ],
+  "suicide": [
+   "这儿没气，下不了。再瞅瞅！",
+   "zhe4 r5 mei2 qi4 ， xia4 bu5 liao3 。 zai4 chou3 chou5 ！"
+  ],
+  "pass": [
+   "我停一手，你看还有哪儿能下？",
+   "wo3 ting2 yi4 shou3 ， ni3 kan4 hai2 you3 na3 r5 neng2 xia4 ？"
+  ],
+  "count": [
+   "收尾啦。咱俩一起认认死子。",
+   "shou1 wei3 la5 。 zan2 lia3 yi4 qi3 ren4 ren5 si3 zi3 。"
+  ],
+  "undo1": [
+   "退回来了。再试一条路！",
+   "tui4 hui2 lai5 le5 。 zai4 shi4 yi4 tiao2 lu4 ！"
+  ],
+  "undo2": [
+   "要重来？好嘞，接住！",
+   "yao4 chong2 lai2 ？ hao3 lei5 ， jie1 zhu4 ！"
+  ],
+  "undo3": [
+   "往回挪一步。稳了！",
+   "wang3 hui2 nuo2 yi2 bu4 。 wen3 le5 ！"
+  ],
+  "undo4": [
+   "好，刚才那步不算。",
+   "hao3 ， gang1 cai2 na4 bu4 bu2 suan4 。"
+  ],
+  "show": [
+   "我会冲这儿去。",
+   "wo3 hui4 chong1 zhe4 r5 qu4 。"
+  ],
+  "hint": [
+   "嘿，往这边看一眼！",
+   "hei1 ， wang3 zhe4 bian1 kan4 yi4 yan3 ！"
+  ],
+  "hint2": [
+   "一口，两口。咱再数数气。",
+   "yi4 kou3 ， liang3 kou3 。 zan2 zai4 shu3 shu5 qi4 。"
+  ],
+  "listen": [
+   "在呢！你说。",
+   "zai4 ne5 ！ ni3 shuo1 。"
+  ],
+  "even": [
+   "咱俩差不多，在一条线上！",
+   "zan2 lia3 cha4 bu4 duo1 ， zai4 yi4 tiao2 xian4 shang4 ！"
+  ],
+  "ahead": [
+   "你在前边，我得加把劲！",
+   "ni3 zai4 qian2 bian1 ， wo3 dei3 jia1 ba3 jin4 ！"
+  ],
+  "behind": [
+   "我先爬到前头了。接着来！",
+   "wo3 xian1 pa2 dao4 qian2 tou5 le5 。 jie1 zhe5 lai2 ！"
+  ],
+  "review": [
+   "来，往回倒。找找哪儿拐了个弯。",
+   "lai2 ， wang3 hui2 dao4 。 zhao3 zhao5 na3 r5 guai3 le5 ge5 wan1 。"
+  ],
+  "branch": [
+   "岔路口到了！换条路看看。",
+   "cha4 lu4 kou3 dao4 le5 ！ huan4 tiao2 lu4 kan4 kan5 。"
+  ],
+  "lost1": [
+   "我输了！来，击个掌！",
+   "wo3 shu1 le5 ！ lai2 ， ji1 ge5 zhang3 ！"
+  ],
+  "lost2": [
+   "你赢啦！哪步最过瘾？",
+   "ni3 ying2 la5 ！ na3 bu4 zui4 guo4 yin3 ？"
+  ],
+  "lost3": [
+   "服了。我得把这盘好好看一遍。",
+   "fu2 le5 。 wo3 dei3 ba3 zhe4 pan2 hao3 hao3 kan4 yi2 bian4 。"
+  ],
+  "won1": [
+   "我赢啦！来，喝口水。",
+   "wo3 ying2 la5 ！ lai2 ， he1 kou3 shui3 。"
+  ],
+  "won2": [
+   "险胜！我手心全是汗。",
+   "xian3 sheng4 ！ wo3 shou3 xin1 quan2 shi4 han4 。"
+  ],
+  "won3": [
+   "这盘我拿下了！下得真带劲。",
+   "zhe4 pan2 wo3 na2 xia4 le5 ！ xia4 de5 zhen1 dai4 jin4 。"
+  ],
+  "draw": [
+   "平手！咱俩一块儿到顶！",
+   "ping2 shou3 ！ zan2 lia3 yi2 kuai4 r5 dao4 ding3 ！"
+  ],
+  "retry": [
+   "来，回到这个点。",
+   "lai2 ， hui2 dao4 zhe4 ge5 dian3 。"
+  ],
+  "wrong1": [
+   "换条路试试？我陪你。",
+   "huan4 tiao2 lu4 shi4 shi5 ？ wo3 pei2 ni3 。"
+  ],
+  "wrong2": [
+   "看我这手。你还有别的招吗？",
+   "kan4 wo3 zhe4 shou3 。 ni3 hai2 you3 bie2 de5 zhao1 ma5 ？"
+  ],
+  "wrong3": [
+   "这回没成。来，再试一次！",
+   "zhe4 hui2 mei2 cheng2 。 lai2 ， zai4 shi4 yi2 ci4 ！"
+  ],
+  "right1": [
+   "对！来，碰个拳！",
+   "dui4 ！ lai2 ， peng4 ge5 quan2 ！"
+  ],
+  "right2": [
+   "漂亮！你找着啦！",
+   "piao4 liang5 ！ ni3 zhao3 zhao2 la5 ！"
+  ],
+  "right3": [
+   "答对喽！我就爱这一手！",
+   "da2 dui4 lou5 ！ wo3 jiu4 ai4 zhe4 yi4 shou3 ！"
+  ],
+  "idle1": [
+   "你慢慢想，我松松肩膀。",
+   "ni3 man4 man4 xiang3 ， wo3 song1 song5 jian1 bang3 。"
+  ],
+  "idle2": [
+   "啊，刚才那朵云长得像只鞋。",
+   "a1 ， gang1 cai2 na4 duo3 yun2 zhang3 de5 xiang4 zhi1 xie2 。"
+  ],
+  "idle3": [
+   "不急啊。我在这儿坐得挺舒服。",
+   "bu4 ji2 a5 。 wo3 zai4 zhe4 r5 zuo4 de5 ting3 shu1 fu5 。"
+  ],
+  "tap1": [
+   "手上沾镁粉了？来，毛巾给你。",
+   "shou3 shang4 zhan1 mei3 fen3 le5 ？ lai2 ， mao2 jin1 gei3 ni3 。"
+  ],
+  "tap2": [
+   "听，咔哒一声。安全扣合上了。",
+   "ting1 ， ka1 da1 yi4 sheng1 。 an1 quan2 kou4 he2 shang4 le5 。"
+  ],
+  "tap3": [
+   "我头一回上墙，在半腰挂了十分钟。",
+   "wo3 tou2 yi4 hui2 shang4 qiang2 ， zai4 ban4 yao1 gua4 le5 shi2 fen1 zhong1 。"
+  ],
+  "tap4": [
+   "袖口磨白了？那块儿是我最爱的岩点蹭的。",
+   "xiu4 kou3 mo2 bai2 le5 ？ na4 kuai4 r5 shi4 wo3 zui4 ai4 de5 yan2 dian3 ceng4 de5 。"
+  ],
+  "tap5": [
+   "嘿，比比手掌？我手指可不算长。",
+   "hei1 ， bi3 bi5 shou3 zhang3 ？ wo3 shou3 zhi3 ke3 bu2 suan4 chang2 。"
+  ],
+  "tap6": [
+   "吓我一跳！我以为你要跟我击掌呢。",
+   "xia4 wo3 yi2 tiao4 ！ wo3 yi3 wei2 ni3 yao4 gen1 wo3 ji1 zhang3 ne5 。"
+  ],
+  "tap7": [
+   "这头发天生就翘。拿帽子也压不住。",
+   "zhe4 tou2 fa4 tian1 sheng1 jiu4 qiao4 。 na2 mao4 zi5 ye3 ya1 bu2 zhu4 。"
+  ],
+  "tap8": [
+   "新路线还没名字，要不你给起一个？",
+   "xin1 lu4 xian4 hai2 mei2 ming2 zi5 ， yao4 bu4 ni3 gei3 qi3 yi2 ge5 ？"
+  ],
+  "tap9": [
+   "今天这条线，咱俩谁先试？",
+   "jin1 tian1 zhe4 tiao2 xian4 ， zan2 lia3 shei2 xian1 shi4 ？"
+  ],
+  "tap10": [
+   "换只手来一下？两边都练练。",
+   "huan4 zhi1 shou3 lai2 yi2 xia4 ？ liang3 bian1 dou1 lian4 lian4 。"
+  ],
+  "more": [
+   "休息好了？要不要再来？",
+   "xiu1 xi5 hao3 le5 ？ yao4 bu5 yao4 zai4 lai2 ？"
+  ],
+  "local": [
+   "棋谱存好了，想看就翻！",
+   "qi2 pu3 cun2 hao3 le5 ， xiang3 kan4 jiu4 fan1 ！"
+  ],
+  "slip1": [
+   "咦，这儿好像有空子。",
+   "yi2 ， zhe4 r5 hao3 xiang4 you3 kong4 zi5 。"
+  ],
+  "slip2": [
+   "等下，我好像找到条近路。",
+   "deng3 xia4 ， wo3 hao3 xiang4 zhao3 dao4 tiao2 jin4 lu4 。"
+  ],
+  "gift1": [
+   "嘿，机会来了，我上！",
+   "hei1 ， ji1 hui4 lai2 le5 ， wo3 shang4 ！"
+  ],
+  "gift2": [
+   "啊哈！这回轮到我发力了。",
+   "a1 ha1 ！ zhe4 hui2 lun2 dao4 wo3 fa1 li4 le5 。"
+  ],
+  "caught1": [
+   "被你逮住了！我刚还在偷着乐呢。",
+   "bei4 ni3 dai3 zhu4 le5 ！ wo3 gang1 hai2 zai4 tou1 zhe5 le4 ne5 。"
+  ],
+  "caught2": [
+   "哎，我这步没踩实。",
+   "ai1 ， wo3 zhe4 bu4 mei2 cai3 shi2 。"
+  ],
+  "caught3": [
+   "那点儿小缝，你都瞅见了！",
+   "na4 dian3 r5 xiao3 feng4 ， ni3 dou1 chou3 jian4 le5 ！"
+  ],
+  "hard1": [
+   "有点难爬。我得换个思路。",
+   "you3 dian3 nan2 pa2 。 wo3 dei3 huan4 ge5 si1 lu4 。"
+  ],
+  "hard2": [
+   "嘶，往哪儿走才追得上？",
+   "si1 ， wang3 na3 r5 zou3 cai2 zhui1 de5 shang4 ？"
+  ],
+  "hard3": [
+   "我落后了。先找个能使劲的点。",
+   "wo3 luo4 hou4 le5 。 xian1 zhao3 ge5 neng2 shi3 jin4 de5 dian3 。"
+  ],
+  "sharp1": [
+   "哇，这个点抓得真准！",
+   "wa1 ， zhe4 ge5 dian3 zhua1 de5 zhen1 zhun3 ！"
+  ],
+  "sharp2": [
+   "好快！一下就摸到要紧的地方了。",
+   "hao3 kuai4 ！ yi2 xia4 jiu4 mo1 dao4 yao4 jin3 de5 di4 fang5 le5 。"
+  ],
+  "escape1": [
+   "哎呀，刚才差点儿没站稳。",
+   "ai1 ya1 ， gang1 cai2 cha4 dian3 r5 mei2 zhan4 wen3 。"
+  ],
+  "relief1": [
+   "呼，追上来一点了！",
+   "hu1 ， zhui1 shang4 lai2 yi4 dian3 le5 ！"
+  ],
+  "close1": [
+   "离这么近，伸手就够得着。",
+   "li2 zhe4 me5 jin4 ， shen1 shou3 jiu4 gou4 de5 zhao2 。"
+  ],
+  "turn1": [
+   "嘿，刚还在我旁边，这就超了！",
+   "hei1 ， gang1 hai2 zai4 wo3 pang2 bian1 ， zhe4 jiu4 chao1 le5 ！"
+  ],
+  "goFly": [
+   "小飞，跨得挺轻巧嘛！",
+   "xiao3 fei1 ， kua4 de5 ting3 qing1 qiao3 ma5 ！"
+  ],
+  "goJump": [
+   "跳一格！落脚点在这儿。",
+   "tiao4 yi4 ge2 ！ luo4 jiao3 dian3 zai4 zhe4 r5 。"
+  ],
+  "goExtend": [
+   "贴着我的棋往前冲啊！",
+   "tie1 zhe5 wo3 de5 qi2 wang3 qian2 chong1 a5 ！"
+  ],
+  "goPoke": [
+   "嘿，这一刺，瞄准断点了！",
+   "hei1 ， zhe4 yi2 ci4 ， miao2 zhun3 duan4 dian3 le5 ！"
+  ],
+  "goHane": [
+   "这么一扳，后头呢？",
+   "zhe4 me5 yi4 ban1 ， hou4 tou5 ne5 ？"
+  ],
+  "goCorner": [
+   "星位点三三，挡了再爬！",
+   "xing1 wei4 dian3 san1 san1 ， dang3 le5 zai4 pa2 ！"
+  ],
+  "goJoseki": [
+   "小飞对小飞，这步子够齐！",
+   "xiao3 fei1 dui4 xiao3 fei1 ， zhe4 bu4 zi5 gou4 qi2 ！"
+  ],
+  "goTenuki": [
+   "这会儿就脱先？这边还得留神。",
+   "zhe4 hui4 r5 jiu4 tuo1 xian1 ？ zhe4 bian1 hai2 dei3 liu2 shen2 。"
+  ],
+  "goLinger": [
+   "要是刚才抢先去别处呢？",
+   "yao4 shi4 gang1 cai2 qiang3 xian1 qu4 bie2 chu4 ne5 ？"
+  ],
+  "goTrouble": [
+   "坏了，我这块好像不好活。",
+   "huai4 le5 ， wo3 zhe4 kuai4 hao3 xiang4 bu4 hao3 huo2 。"
+  ],
+  "goTrapped": [
+   "你这块有点悬，还有路吗？",
+   "ni3 zhe4 kuai4 you3 dian3 xuan2 ， hai2 you3 lu4 ma5 ？"
+  ],
+  "bxFree": [
+   "还能靠提子冲出来，行啊！",
+   "hai2 neng2 kao4 ti2 zi3 chong1 chu1 lai2 ， xing2 a5 ！"
+  ],
+  "bxTrade": [
+   "提完这一下，呼，能喘气了。",
+   "ti2 wan2 zhe4 yi2 xia4 ， hu1 ， neng2 chuan3 qi4 le5 。"
+  ],
+  "bxOut": [
+   "哎，你把这几颗救出来了！",
+   "ai1 ， ni3 ba3 zhe4 ji3 ke1 jiu4 chu1 lai2 le5 ！"
+  ],
+  "bxReturn": [
+   "绕回来啦，还是刚才那个劫！",
+   "rao4 hui2 lai5 la5 ， hai2 shi4 gang1 cai2 na4 ge5 jie2 ！"
+  ],
+  "bxFollow": [
+   "扳这头啊？我跟上。",
+   "ban1 zhe4 tou2 a5 ？ wo3 gen1 shang4 。"
+  ],
+  "bxLinkMe": [
+   "我这两边搭上了！",
+   "wo3 zhe4 liang3 bian1 da1 shang4 le5 ！"
+  ],
+  "bxLinkYou": [
+   "你这一接，路就通了！",
+   "ni3 zhe4 yi4 jie1 ， lu4 jiu4 tong1 le5 ！"
+  ],
+  "bxLostNow": [
+   "我刚放下就被你吃啦？",
+   "wo3 gang1 fang4 xia4 jiu4 bei4 ni3 chi1 la5 ？"
+  ],
+  "bxTakeNow": [
+   "这颗刚到，就让我抓住了。",
+   "zhe4 ke1 gang1 dao4 ， jiu4 rang4 wo3 zhua1 zhu4 le5 。"
+  ],
+  "bxMirror": [
+   "四个角，咱俩一人一边！",
+   "si4 ge5 jiao3 ， zan2 lia3 yi4 ren2 yi4 bian1 ！"
+  ],
+  "bxDiagonal": [
+   "占对角啊！那可得跑远点。",
+   "zhan4 dui4 jiao3 a5 ！ na4 ke3 dei3 pao3 yuan3 dian3 。"
+  ],
+  "bxStep": [
+   "你一跳，我就贴过来。",
+   "ni3 yi2 tiao4 ， wo3 jiu4 tie1 guo4 lai5 。"
+  ],
+  "bxWing": [
+   "小飞过来了，我在这儿接应。",
+   "xiao3 fei1 guo4 lai5 le5 ， wo3 zai4 zhe4 r5 jie1 ying4 。"
+  ],
+  "bxTurn2": [
+   "一转眼，跑那头去了！",
+   "yi4 zhuan3 yan3 ， pao3 na4 tou2 qu4 le5 ！"
+  ],
+  "bxPair": [
+   "得，你一下拿走了好几颗。",
+   "de2 ， ni3 yi2 xia4 na2 zou3 le5 hao3 ji3 ke1 。"
+  ],
+  "bxPocket": [
+   "这几颗，装我兜里正好！",
+   "zhe4 ji3 ke1 ， zhuang1 wo3 dou1 li3 zheng4 hao3 ！"
+  ],
+  "bxInvade": [
+   "直冲三三！我往哪边挡呢？",
+   "zhi2 chong1 san1 san1 ！ wo3 wang3 na3 bian1 dang3 ne5 ？"
+  ],
+  "bxAgain": [
+   "三三又来了！这个角也要试试？",
+   "san1 san1 you4 lai2 le5 ！ zhe4 ge5 jiao3 ye3 yao4 shi4 shi5 ？"
+  ],
+  "bxApproach": [
+   "来挂我这角啦！",
+   "lai2 gua4 wo3 zhe4 jiao3 la5 ！"
+  ],
+  "bxHigh": [
+   "这手挂得够高的！",
+   "zhe4 shou3 gua4 de5 gou4 gao1 de5 ！"
+  ],
+  "bxHome": [
+   "先守角，站稳了再说！",
+   "xian1 shou3 jiao3 ， zhan4 wen3 le5 zai4 shuo1 ！"
+  ],
+  "bxKo": [
+   "有劫！我提啦！",
+   "you3 jie2 ！ wo3 ti2 la5 ！"
+  ],
+  "bxFind": [
+   "哪儿有劫材？我得找找。",
+   "na3 r5 you3 jie2 cai2 ？ wo3 dei3 zhao3 zhao5 。"
+  ],
+  "bxDouble": [
+   "哇，我两边都被打吃了！",
+   "wa1 ， wo3 liang3 bian1 dou1 bei4 da3 chi1 le5 ！"
+  ],
+  "bxJoin": [
+   "接好了，稳住！",
+   "jie1 hao3 le5 ， wen3 zhu4 ！"
+  ],
+  "bxRun": [
+   "我这几颗溜出来了！",
+   "wo3 zhe4 ji3 ke1 liu1 chu1 lai2 le5 ！"
+  ],
+  "bxTake": [
+   "这么多，我两只手来接！",
+   "zhe4 me5 duo1 ， wo3 liang3 zhi1 shou3 lai2 jie1 ！"
+  ],
+  "bxLoss": [
+   "嘿，这一大把都让你拿了。",
+   "hei1 ， zhe4 yi2 da4 ba3 dou1 rang4 ni3 na2 le5 。"
+  ],
+  "bxWait": [
+   "想了好一会儿，挑中这点啦？",
+   "xiang3 le5 hao3 yi2 hui4 r5 ， tiao1 zhong4 zhe4 dian3 la5 ？"
+  ],
+  "bxTurn": [
+   "转场！你往这边，我也来。",
+   "zhuan3 chang3 ！ ni3 wang3 zhe4 bian1 ， wo3 ye3 lai2 。"
+  ],
+  "bxPoke": [
+   "刺得我赶紧接上！",
+   "ci4 de5 wo3 gan3 jin3 jie1 shang4 ！"
+  ],
+  "bxTop": [
+   "刚才这几步，步步都踩实了！",
+   "gang1 cai2 zhe4 ji3 bu4 ， bu4 bu4 dou1 cai3 shi2 le5 ！"
+  ],
+  "bxSteady": [
+   "跟前阵子比，你现在下得稳多了。",
+   "gen1 qian2 zhen4 zi5 bi3 ， ni3 xian4 zai4 xia4 de5 wen3 duo1 le5 。"
+  ],
+  "bxBack": [
+   "好久不见！有条新路线想给你看。",
+   "hao3 jiu3 bu2 jian4 ！ you3 tiao2 xin1 lu4 xian4 xiang3 gei3 ni3 kan4 。"
+  ],
+  "bxFamiliar": [
+   "嘿，来啦？今天你挑起点。",
+   "hei1 ， lai2 la5 ？ jin1 tian1 ni3 tiao1 qi3 dian3 。"
+  ],
+  "bxContinue": [
+   "接着来！咱俩刚走到这儿。",
+   "jie1 zhe5 lai2 ！ zan2 lia3 gang1 zou3 dao4 zhe4 r5 。"
+  ],
+  "bxWaves": [
+   "来得巧！墙上那条线，我刚又爬了一趟。",
+   "lai2 de5 qiao3 ！ qiang2 shang4 na4 tiao2 xian4 ， wo3 gang1 you4 pa2 le5 yi2 tang4 。"
+  ],
+  "bxTrick": [
+   "点是你选的，螺丝我上的。咱俩搭档！",
+   "dian3 shi4 ni3 xuan3 de5 ， luo2 si1 wo3 shang4 de5 。 zan2 lia3 da1 dang4 ！"
+  ],
+  "bxEmpty": [
+   "来比一场，谁的手指先爬到顶？",
+   "lai2 bi3 yi4 chang3 ， shei2 de5 shou3 zhi3 xian1 pa2 dao4 ding3 ？"
+  ],
+  "bxKeep": [
+   "记下了！这条路，咱们下回再探。",
+   "ji4 xia4 le5 ！ zhe4 tiao2 lu4 ， zan2 men5 xia4 hui2 zai4 tan4 。"
+  ],
+  "bxName": [
+   "好了，以后翻到这张就知道是你！",
+   "hao3 le5 ， yi3 hou4 fan1 dao4 zhe4 zhang1 jiu4 zhi1 dao4 shi4 ni3 ！"
+  ],
+  "bxStudy": [
+   "这儿还有条路！陪我试试？",
+   "zhe4 r5 hai2 you3 tiao2 lu4 ！ pei2 wo3 shi4 shi5 ？"
+  ],
+  "bxWind": [
+   "找得到最顶上那块橙色的吗？",
+   "zhao3 de5 dao4 zui4 ding3 shang4 na4 kuai4 cheng2 se4 de5 ma5 ？"
+  ],
+  "bxSign": [
+   "签个名呗，画个黑点也行！",
+   "qian1 ge5 ming2 bei5 ， hua4 ge5 hei1 dian3 ye3 xing2 ！"
+  ],
+  "bxHmm": [
+   "诶？",
+   "ei2 ？"
+  ],
+  "bxReally": [
+   "还有这招？",
+   "hai2 you3 zhe4 zhao1 ？"
+  ],
+  "bxPlan": [
+   "你还留着招吧？",
+   "ni3 hai2 liu2 zhe5 zhao1 ba5 ？"
+  ],
+  "bxSure": [
+   "真走啊？",
+   "zhen1 zou3 a5 ？"
+  ],
+  "bxHere": [
+   "嘿，挑这点？",
+   "hei1 ， tiao1 zhe4 dian3 ？"
+  ],
+  "bxMisread": [
+   "等会儿，我哪步没跟上？",
+   "deng3 hui4 r5 ， wo3 na3 bu4 mei2 gen1 shang4 ？"
+  ],
+  "bxGood1": [
+   "行啊！这一步我也想走。",
+   "xing2 a5 ！ zhe4 yi2 bu4 wo3 ye3 xiang3 zou3 。"
+  ],
+  "bxGood2": [
+   "抓得好！就这个点。",
+   "zhua1 de5 hao3 ！ jiu4 zhe4 ge5 dian3 。"
+  ],
+  "bxGood3": [
+   "抢到这儿，好眼光！",
+   "qiang3 dao4 zhe4 r5 ， hao3 yan3 guang1 ！"
+  ],
+  "bxGood4": [
+   "嘿，你这手够我琢磨一阵了！",
+   "hei1 ， ni3 zhe4 shou3 gou4 wo3 zuo2 mo5 yi2 zhen4 le5 ！"
+  ],
+  "bxGood5": [
+   "这一步，踩得真稳。",
+   "zhe4 yi2 bu4 ， cai3 de5 zhen1 wen3 。"
+  ],
+  "bxGood6": [
+   "好棋！来，再碰个拳！",
+   "hao3 qi2 ！ lai2 ， zai4 peng4 ge5 quan2 ！"
+  ],
+  "bxFine1": [
+   "哇，藏着这么个好点！",
+   "wa1 ， cang2 zhe5 zhe4 me5 ge5 hao3 dian3 ！"
+  ],
+  "bxFine2": [
+   "太妙了！刚才那下我看愣了。",
+   "tai4 miao4 le5 ！ gang1 cai2 na4 xia4 wo3 kan4 leng4 le5 。"
+  ],
+  "bxFine3": [
+   "先别收，我得学学你这招。",
+   "xian1 bie2 shou1 ， wo3 dei3 xue2 xue5 ni3 zhe4 zhao1 。"
+  ],
+  "bxFine4": [
+   "漂亮！这手我要画在路线卡上。",
+   "piao4 liang5 ！ zhe4 shou3 wo3 yao4 hua4 zai4 lu4 xian4 ka3 shang4 。"
+  ],
+  "bxFine5": [
+   "这都想得到？快跟我说说！",
+   "zhe4 dou1 xiang3 de5 dao4 ？ kuai4 gen1 wo3 shuo1 shuo5 ！"
+  ],
+  "bxFine6": [
+   "这招绝了。下回我也得试试！",
+   "zhe4 zhao1 jue2 le5 。 xia4 hui2 wo3 ye3 dei3 shi4 shi5 ！"
+  ],
+  "bxRun1": [
+   "刚才这一路，你早就看好了？",
+   "gang1 cai2 zhe4 yi2 lu4 ， ni3 zao3 jiu4 kan4 hao3 le5 ？"
+  ],
+  "bxRun2": [
+   "一连几步，步步漂亮！",
+   "yi4 lian2 ji3 bu4 ， bu4 bu4 piao4 liang5 ！"
+  ],
+  "bxRun3": [
+   "连着几手，我都没找到空当！",
+   "lian2 zhe5 ji3 shou3 ， wo3 dou1 mei2 zhao3 dao4 kong4 dang4 ！"
+  ],
+  "bxJOneLow": [
+   "一间低夹！靠得真近。",
+   "yi4 jian1 di1 jia1 ！ kao4 de5 zhen1 jin4 。"
+  ],
+  "bxJTwoLow": [
+   "二间低夹！留了两格。",
+   "er4 jian1 di1 jia1 ！ liu2 le5 liang3 ge2 。"
+  ],
+  "bxJOneHigh": [
+   "一间高夹！我也往高处看看。",
+   "yi4 jian1 gao1 jia1 ！ wo3 ye3 wang3 gao1 chu4 kan4 kan5 。"
+  ],
+  "bxJTwoHigh": [
+   "二间高夹，这回跨得可够大的。",
+   "er4 jian1 gao1 jia1 ， zhe4 hui2 kua4 de5 ke3 gou4 da4 de5 。"
+  ],
+  "bxJOneLowOften": [
+   "我猜中了！又来一间低夹！",
+   "wo3 cai1 zhong4 le5 ！ you4 lai2 yi4 jian1 di1 jia1 ！"
+  ],
+  "bxJTwoLowOften": [
+   "二间低夹，你这招用得勤啊！",
+   "er4 jian1 di1 jia1 ， ni3 zhe4 zhao1 yong4 de5 qin2 a5 ！"
+  ],
+  "bxJOneHighOften": [
+   "一间高夹，老路线了！",
+   "yi4 jian1 gao1 jia1 ， lao3 lu4 xian4 le5 ！"
+  ],
+  "bxJTwoHighOften": [
+   "果然是你常走的二间高夹！",
+   "guo3 ran2 shi4 ni3 chang2 zou3 de5 er4 jian1 gao1 jia1 ！"
+  ],
+  "bxJOneLowNew": [
+   "嘿，今天改一间低夹啦！",
+   "hei1 ， jin1 tian1 gai3 yi4 jian1 di1 jia1 la5 ！"
+  ],
+  "bxJTwoLowNew": [
+   "二间低夹？头一回见你这么走！",
+   "er4 jian1 di1 jia1 ？ tou2 yi4 hui2 jian4 ni3 zhe4 me5 zou3 ！"
+  ],
+  "bxJOneHighNew": [
+   "这次居然是一间高夹！",
+   "zhe4 ci4 ju1 ran2 shi4 yi4 jian1 gao1 jia1 ！"
+  ],
+  "bxJTwoHighNew": [
+   "二间高夹！咱俩解锁新路线了。",
+   "er4 jian1 gao1 jia1 ！ zan2 lia3 jie3 suo3 xin1 lu4 xian4 le5 。"
+  ],
+  "bxJGun": [
+   "拆二！双枪定式，齐了！",
+   "chai1 er4 ！ shuang1 qiang1 ding4 shi4 ， qi2 le5 ！"
+  ],
+  "bxJGunOften": [
+   "哈哈，又摆出双枪了！",
+   "ha1 ha1 ， you4 bai3 chu1 shuang1 qiang1 le5 ！"
+  ],
+  "bxJGunNew": [
+   "咱俩头一回走完双枪，记一笔！",
+   "zan2 lia3 tou2 yi4 hui2 zou3 wan2 shuang1 qiang1 ， ji4 yi4 bi3 ！"
+  ],
+  "bxJFly": [
+   "小飞！一下钻进角里了。",
+   "xiao3 fei1 ！ yi2 xia4 zuan1 jin4 jiao3 li3 le5 。"
+  ],
+  "bxJGuard": [
+   "小尖守角，我看见啦。",
+   "xiao3 jian1 shou3 jiao3 ， wo3 kan4 jian4 la5 。"
+  ],
+  "bxJAttach": [
+   "我高挂，你托退。跟得上！",
+   "wo3 gao1 gua4 ， ni3 tuo1 tui4 。 gen1 de5 shang4 ！"
+  ],
+  "bxJAvalanche": [
+   "哇，雪崩起手！下一步往哪儿？",
+   "wa1 ， xue3 beng1 qi3 shou3 ！ xia4 yi2 bu4 wang3 na3 r5 ？"
+  ],
+  "bxJCorner": [
+   "点三三之后，走这条线啊！",
+   "dian3 san1 san1 zhi1 hou4 ， zou3 zhe4 tiao2 xian4 a5 ！"
+  ],
+  "bxJPincer": [
+   "夹完了，接下来能走好几条路。",
+   "jia1 wan2 le5 ， jie1 xia4 lai2 neng2 zou3 hao3 ji3 tiao2 lu4 。"
+  ],
+  "bxJLean": [
+   "从那手靠开始，就有意思了！",
+   "cong2 na4 shou3 kao4 kai1 shi3 ， jiu4 you3 yi4 si5 le5 ！"
+  ],
+  "bxJChoose": [
+   "这路定式，你这么接啊！",
+   "zhe4 lu4 ding4 shi4 ， ni3 zhe4 me5 jie1 a5 ！"
+  ],
+  "bxJFamiliar": [
+   "这一段我熟，你常带我走！",
+   "zhe4 yi2 duan4 wo3 shu2 ， ni3 chang2 dai4 wo3 zou3 ！"
+  ],
+  "bxJRemember": [
+   "这几步咱俩走过好几回啦！",
+   "zhe4 ji3 bu4 zan2 lia3 zou3 guo5 hao3 ji3 hui2 la5 ！"
+  ],
+  "bxJNew": [
+   "这条线，咱俩好像还没走过！",
+   "zhe4 tiao2 xian4 ， zan2 lia3 hao3 xiang4 hai2 mei2 zou3 guo5 ！"
+  ],
+  "bxJRare": [
+   "难得啊！你平时很少选这条路。",
+   "nan2 de2 a5 ！ ni3 ping2 shi2 hen3 shao3 xuan3 zhe4 tiao2 lu4 。"
+  ],
+  "bxJSwitch": [
+   "嘿，变招了！我白猜了。",
+   "hei1 ， bian4 zhao1 le5 ！ wo3 bai2 cai1 le5 。"
+  ],
+  "bxJJump": [
+   "我一挂，你就一间跳！",
+   "wo3 yi2 gua4 ， ni3 jiu4 yi4 jian1 tiao4 ！"
+  ],
+  "bxJKnight": [
+   "小飞守角！站住脚了。",
+   "xiao3 fei1 shou3 jiao3 ！ zhan4 zhu4 jiao3 le5 。"
+  ],
+  "bxJDoubt1": [
+   "刚才这步定式，要不要再瞅一眼？",
+   "gang1 cai2 zhe4 bu4 ding4 shi4 ， yao4 bu5 yao4 zai4 chou3 yi4 yan3 ？"
+  ],
+  "bxJDoubt2": [
+   "等会儿，角上这段还有别的走法吗？",
+   "deng3 hui4 r5 ， jiao3 shang4 zhe4 duan4 hai2 you3 bie2 de5 zou3 fa3 ma5 ？"
+  ],
+  "bxJDoubt3": [
+   "角上刚才那一下，好像有点亏啊。",
+   "jiao3 shang4 gang1 cai2 na4 yi2 xia4 ， hao3 xiang4 you3 dian3 kui1 a5 。"
+  ]
+ },
+ "zhou": {
+  "hello": [
+   "我是闻舟。坐近点儿，听听落子的声音。",
+   "wo3 shi4 wen2 zhou1 。 zuo4 jin4 dian3 r5 ， ting1 ting5 luo4 zi3 de5 sheng1 yin1 。"
+  ],
+  "hello2": [
+   "听见没有？哪儿来的动静？",
+   "ting1 jian4 mei2 you3 ？ na3 r5 lai2 de5 dong4 jing5 ？"
+  ],
+  "hello3": [
+   "木屑扫干净了。来，把棋盘搬上来。",
+   "mu4 xie4 sao3 gan1 jing4 le5 。 lai2 ， ba3 qi2 pan2 ban1 shang4 lai2 。"
+  ],
+  "night": [
+   "夜里下棋，落子轻一点就很响。",
+   "ye4 li3 xia4 qi2 ， luo4 zi3 qing1 yi4 dian3 jiu4 hen3 xiang3 。"
+  ],
+  "day": [
+   "把窗户打开吧。今天的风很轻。",
+   "ba3 chuang1 hu5 da3 kai1 ba5 。 jin1 tian1 de5 feng1 hen3 qing1 。"
+  ],
+  "again": [
+   "再来一局？椅子还热着。",
+   "zai4 lai2 yi4 ju2 ？ yi3 zi5 hai2 re4 zhe5 。"
+  ],
+  "resume": [
+   "棋没动。咱们接着下。",
+   "qi2 mei2 dong4 。 zan2 men5 jie1 zhe5 xia4 。"
+  ],
+  "startB": [
+   "黑子在你手边。你先。",
+   "hei1 zi3 zai4 ni3 shou3 bian1 。 ni3 xian1 。"
+  ],
+  "startW": [
+   "这盘我执黑。先落一颗。",
+   "zhe4 pan2 wo3 zhi2 hei1 。 xian1 luo4 yi4 ke1 。"
+  ],
+  "startF": [
+   "这盘很简单，先吃到棋子就赢。",
+   "zhe4 pan2 hen3 jian3 dan1 ， xian1 chi1 dao4 qi2 zi3 jiu4 ying2 。"
+  ],
+  "start2": [
+   "你们俩下。我正好歇歇手。",
+   "ni3 men5 lia3 xia4 。 wo3 zheng4 hao3 xie1 xie5 shou3 。"
+  ],
+  "startL": [
+   "用不着拘束。怎么顺手怎么来。",
+   "yong4 bu5 zhao2 ju1 shu4 。 zen3 me5 shun4 shou3 zen3 me5 lai2 。"
+  ],
+  "startH": [
+   "我把眼镜擦擦，好好下一盘。",
+   "wo3 ba3 yan3 jing4 ca1 ca5 ， hao3 hao3 xia4 yi4 pan2 。"
+  ],
+  "lo": [
+   "从角上起，顺手。",
+   "cong2 jiao3 shang4 qi3 ， shun4 shou3 。"
+  ],
+  "center": [
+   "天元。正当中那一声，听得清。",
+   "tian1 yuan2 。 zheng4 dang1 zhong1 na4 yi4 sheng1 ， ting1 de5 qing1 。"
+  ],
+  "star": [
+   "嗯，落在星位上了。",
+   "en4 ， luo4 zai4 xing1 wei4 shang4 le5 。"
+  ],
+  "near": [
+   "贴得真近。差点听成一声。",
+   "tie1 de5 zhen1 jin4 。 cha4 dian3 ting1 cheng2 yi4 sheng1 。"
+  ],
+  "far": [
+   "隔这么远，得抬眼看了。",
+   "ge2 zhe4 me5 yuan3 ， dei3 tai2 yan3 kan4 le5 。"
+  ],
+  "catch1": [
+   "刚好少了一颗。",
+   "gang1 hao3 shao3 le5 yi4 ke1 。"
+  ],
+  "catch2": [
+   "这颗被你提走了。",
+   "zhe4 ke1 bei4 ni3 ti2 zou3 le5 。"
+  ],
+  "catch3": [
+   "行，这颗给你。",
+   "xing2 ， zhe4 ke1 gei3 ni3 。"
+  ],
+  "multi": [
+   "这几颗落进罐里，动静不小。",
+   "zhe4 ji3 ke1 luo4 jin4 guan4 li3 ， dong4 jing5 bu4 xiao3 。"
+  ],
+  "got1": [
+   "我提走一颗。",
+   "wo3 ti2 zou3 yi4 ke1 。"
+  ],
+  "got2": [
+   "拿到一颗，够了。",
+   "na2 dao4 yi4 ke1 ， gou4 le5 。"
+  ],
+  "got3": [
+   "这一颗，先放我这儿。",
+   "zhe4 yi4 ke1 ， xian1 fang4 wo3 zhe4 r5 。"
+  ],
+  "many": [
+   "一下提这么多，手都忙了。",
+   "yi2 xia4 ti2 zhe4 me5 duo1 ， shou3 dou1 mang2 le5 。"
+  ],
+  "risk1": [
+   "我这里，剩一气。",
+   "wo3 zhe4 li3 ， sheng4 yi2 qi4 。"
+  ],
+  "risk2": [
+   "打吃了。得看看能不能接。",
+   "da3 chi1 le5 。 dei3 kan4 kan5 neng2 bu5 neng2 jie1 。"
+  ],
+  "risk3": [
+   "这几颗挤得慌，我算算气。",
+   "zhe4 ji3 ke1 ji3 de5 huang5 ， wo3 suan4 suan5 qi4 。"
+  ],
+  "atari1": [
+   "打吃。留神这边。",
+   "da3 chi1 。 liu2 shen2 zhe4 bian1 。"
+  ],
+  "atari2": [
+   "这几口气，数着数着就剩一口了。",
+   "zhe4 ji3 kou3 qi4 ， shu3 zhe5 shu3 zhe5 jiu4 sheng4 yi4 kou3 le5 。"
+  ],
+  "atari3": [
+   "这边打吃了。你想怎么应？",
+   "zhe4 bian1 da3 chi1 le5 。 ni3 xiang3 zen3 me5 ying4 ？"
+  ],
+  "escape": [
+   "嗯，这口气缓过来了。",
+   "en4 ， zhe4 kou3 qi4 huan3 guo4 lai5 le5 。"
+  ],
+  "save": [
+   "救出来了。不错。",
+   "jiu4 chu1 lai2 le5 。 bu2 cuo4 。"
+  ],
+  "ko": [
+   "劫不能马上提回。先在别处下一手。",
+   "jie2 bu4 neng2 ma3 shang4 ti2 hui2 。 xian1 zai4 bie2 chu4 xia4 yi4 shou3 。"
+  ],
+  "suicide": [
+   "放这儿没气。得换个点。",
+   "fang4 zhe4 r5 mei2 qi4 。 dei3 huan4 ge5 dian3 。"
+  ],
+  "pass": [
+   "我这边停一手。换你。",
+   "wo3 zhe4 bian1 ting2 yi4 shou3 。 huan4 ni3 。"
+  ],
+  "count": [
+   "先把盘上的死子认清楚。",
+   "xian1 ba3 pan2 shang4 de5 si3 zi3 ren4 qing1 chu5 。"
+  ],
+  "undo1": [
+   "能退。棋子又没上胶。",
+   "neng2 tui4 。 qi2 zi3 you4 mei2 shang4 jiao1 。"
+  ],
+  "undo2": [
+   "好，咱们回到这儿。",
+   "hao3 ， zan2 men5 hui2 dao4 zhe4 r5 。"
+  ],
+  "undo3": [
+   "退一步，换个角度看。",
+   "tui4 yi2 bu4 ， huan4 ge5 jiao3 du4 kan4 。"
+  ],
+  "undo4": [
+   "刚才那手，取下来了。",
+   "gang1 cai2 na4 shou3 ， qu3 xia4 lai2 le5 。"
+  ],
+  "show": [
+   "我看，这里合适。",
+   "wo3 kan4 ， zhe4 li3 he2 shi4 。"
+  ],
+  "hint": [
+   "试着从这儿看。",
+   "shi4 zhe5 cong2 zhe4 r5 kan4 。"
+  ],
+  "hint2": [
+   "先不动手，数一遍气。",
+   "xian1 bu2 dong4 shou3 ， shu3 yi2 bian4 qi4 。"
+  ],
+  "listen": [
+   "嗯，我听着。",
+   "en4 ， wo3 ting1 zhe5 。"
+  ],
+  "even": [
+   "两边分量差不多。",
+   "liang3 bian1 fen4 liang4 cha4 bu4 duo1 。"
+  ],
+  "ahead": [
+   "现在是你占优。",
+   "xian4 zai4 shi4 ni3 zhan4 you1 。"
+  ],
+  "behind": [
+   "眼下我这边好下些。",
+   "yan3 xia4 wo3 zhe4 bian1 hao3 xia4 xie1 。"
+  ],
+  "review": [
+   "回头看，兴许能看出点门道。",
+   "hui2 tou2 kan4 ， xing1 xu3 neng2 kan4 chu1 dian3 men2 dao4 。"
+  ],
+  "branch": [
+   "从这手起，换个下法听听。",
+   "cong2 zhe4 shou3 qi3 ， huan4 ge5 xia4 fa3 ting1 ting5 。"
+  ],
+  "lost1": [
+   "我输了。棋下完了，手还不想收。",
+   "wo3 shu1 le5 。 qi2 xia4 wan2 le5 ， shou3 hai2 bu4 xiang3 shou1 。"
+  ],
+  "lost2": [
+   "这盘你赢了。我服气。",
+   "zhe4 pan2 ni3 ying2 le5 。 wo3 fu2 qi4 。"
+  ],
+  "lost3": [
+   "输了。看来光擦眼镜还不够。",
+   "shu1 le5 。 kan4 lai2 guang1 ca1 yan3 jing4 hai2 bu2 gou4 。"
+  ],
+  "won1": [
+   "我赢了。这盘下得舒服。",
+   "wo3 ying2 le5 。 zhe4 pan2 xia4 de5 shu1 fu5 。"
+  ],
+  "won2": [
+   "就赢了这么一点儿。好险。",
+   "jiu4 ying2 le5 zhe4 me5 yi4 dian3 r5 。 hao3 xian3 。"
+  ],
+  "won3": [
+   "这回我赢。坐一会儿再收棋？",
+   "zhe4 hui2 wo3 ying2 。 zuo4 yi2 hui4 r5 zai4 shou1 qi2 ？"
+  ],
+  "draw": [
+   "和棋。两边一样重。",
+   "he2 qi2 。 liang3 bian1 yi2 yang4 zhong4 。"
+  ],
+  "retry": [
+   "停在这儿，咱们再试。",
+   "ting2 zai4 zhe4 r5 ， zan2 men5 zai4 shi4 。"
+  ],
+  "wrong1": [
+   "咱们放慢点儿，再来一遍。",
+   "zan2 men5 fang4 man4 dian3 r5 ， zai4 lai2 yi2 bian4 。"
+  ],
+  "wrong2": [
+   "我这么应，你再看看。",
+   "wo3 zhe4 me5 ying4 ， ni3 zai4 kan4 kan5 。"
+  ],
+  "wrong3": [
+   "没事。再找一个落点。",
+   "mei2 shi4 。 zai4 zhao3 yi2 ge5 luo4 dian3 。"
+  ],
+  "right1": [
+   "嗯，对了。落得真干脆。",
+   "en4 ， dui4 le5 。 luo4 de5 zhen1 gan1 cui4 。"
+  ],
+  "right2": [
+   "答对了。听这声，多脆。",
+   "da2 dui4 le5 。 ting1 zhe4 sheng1 ， duo1 cui4 。"
+  ],
+  "right3": [
+   "解开了。下这一手，心里就踏实了。",
+   "jie3 kai1 le5 。 xia4 zhe4 yi4 shou3 ， xin1 li3 jiu4 ta4 shi2 le5 。"
+  ],
+  "idle1": [
+   "你想你的。我给铅笔削个尖。",
+   "ni3 xiang3 ni3 de5 。 wo3 gei3 qian1 bi3 xiao1 ge5 jian1 。"
+  ],
+  "idle2": [
+   "静下来，才听见窗外的风。",
+   "jing4 xia4 lai2 ， cai2 ting1 jian4 chuang1 wai4 de5 feng1 。"
+  ],
+  "idle3": [
+   "坐久了，肩膀得松一松。",
+   "zuo4 jiu3 le5 ， jian1 bang3 dei3 song1 yi5 song1 。"
+  ],
+  "tap1": [
+   "有木头味儿？我自己倒闻不出了。",
+   "you3 mu4 tou5 wei4 r5 ？ wo3 zi4 ji3 dao4 wen2 bu4 chu1 le5 。"
+  ],
+  "tap2": [
+   "这把琴刚做好。你是头一个听众。",
+   "zhe4 ba3 qin2 gang1 zuo4 hao3 。 ni3 shi4 tou2 yi2 ge5 ting1 zhong4 。"
+  ],
+  "tap3": [
+   "眼镜常找不着。有一回，就在我脸上。",
+   "yan3 jing4 chang2 zhao3 bu5 zhao2 。 you3 yi4 hui2 ， jiu4 zai4 wo3 lian3 shang4 。"
+  ],
+  "tap4": [
+   "这围裙换过三回口袋，舍不得丢。",
+   "zhe4 wei2 qun2 huan4 guo5 san1 hui2 kou3 dai5 ， she3 bu5 de5 diu1 。"
+  ],
+  "tap5": [
+   "这绺白头发？镜子里倒挺像弓毛。",
+   "zhe4 liu3 bai2 tou2 fa4 ？ jing4 zi5 li3 dao4 ting3 xiang4 gong1 mao2 。"
+  ],
+  "tap6": [
+   "别动，袖子上粘了一圈木花。",
+   "bie2 dong4 ， xiu4 zi5 shang4 zhan1 le5 yi4 quan1 mu4 hua1 。"
+  ],
+  "tap7": [
+   "我挑木料，先敲两下，跟敲门一样。",
+   "wo3 tiao1 mu4 liao4 ， xian1 qiao1 liang3 xia4 ， gen1 qiao1 men2 yi2 yang4 。"
+  ],
+  "tap8": [
+   "新琴头一回出声，我也会紧张。",
+   "xin1 qin2 tou2 yi4 hui2 chu1 sheng1 ， wo3 ye3 hui4 jin3 zhang1 。"
+  ],
+  "tap9": [
+   "找铅笔？耳朵后面。哦，这回不在。",
+   "zhao3 qian1 bi3 ？ er3 duo5 hou4 mian4 。 o2 ， zhe4 hui2 bu2 zai4 。"
+  ],
+  "tap10": [
+   "这么敲下去，我也该有个回音了。",
+   "zhe4 me5 qiao1 xia4 qu5 ， wo3 ye3 gai1 you3 ge5 hui2 yin1 le5 。"
+  ],
+  "more": [
+   "再摆一盘，还是歇一会儿？",
+   "zai4 bai3 yi4 pan2 ， hai2 shi4 xie1 yi2 hui4 r5 ？"
+  ],
+  "local": [
+   "棋谱收好了。在你这台设备上。",
+   "qi2 pu3 shou1 hao3 le5 。 zai4 ni3 zhe4 tai2 she4 bei4 shang4 。"
+  ],
+  "slip1": [
+   "嗯？方才这里，好像松了一下。",
+   "en2 ？ fang1 cai2 zhe4 li3 ， hao3 xiang4 song1 le5 yi2 xia4 。"
+  ],
+  "slip2": [
+   "这地方，我想再看一眼。",
+   "zhe4 di4 fang5 ， wo3 xiang3 zai4 kan4 yi4 yan3 。"
+  ],
+  "gift1": [
+   "听着像是我的机会。",
+   "ting1 zhe5 xiang4 shi4 wo3 de5 ji1 hui4 。"
+  ],
+  "gift2": [
+   "这下，我手头宽裕多了。",
+   "zhe4 xia4 ， wo3 shou3 tou2 kuan1 yu4 duo1 le5 。"
+  ],
+  "caught1": [
+   "我漏的那点儿，让你听出来了。",
+   "wo3 lou4 de5 na4 dian3 r5 ， rang4 ni3 ting1 chu1 lai2 le5 。"
+  ],
+  "caught2": [
+   "嗯，刚才那手，是我没想周全。",
+   "en4 ， gang1 cai2 na4 shou3 ， shi4 wo3 mei2 xiang3 zhou1 quan2 。"
+  ],
+  "caught3": [
+   "你偏偏就找到我那道缝了。",
+   "ni3 pian1 pian1 jiu4 zhao3 dao4 wo3 na4 dao4 feng4 le5 。"
+  ],
+  "hard1": [
+   "我得慢下来，好好理理。",
+   "wo3 dei3 man4 xia4 lai2 ， hao3 hao3 li3 li5 。"
+  ],
+  "hard2": [
+   "我这边，有些不好收拾。",
+   "wo3 zhe4 bian1 ， you3 xie1 bu4 hao3 shou1 shi5 。"
+  ],
+  "hard3": [
+   "落后不少。哪儿能补一点呢？",
+   "luo4 hou4 bu4 shao3 。 na3 r5 neng2 bu3 yi4 dian3 ne5 ？"
+  ],
+  "sharp1": [
+   "你这手，落在关键处了。",
+   "ni3 zhe4 shou3 ， luo4 zai4 guan1 jian4 chu4 le5 。"
+  ],
+  "sharp2": [
+   "好眼力。这里最让我挂心。",
+   "hao3 yan3 li5 。 zhe4 li3 zui4 rang4 wo3 gua4 xin1 。"
+  ],
+  "escape1": [
+   "这口气，刚才一直憋着呢。",
+   "zhe4 kou3 qi4 ， gang1 cai2 yi4 zhi2 bie1 zhe5 ne5 。"
+  ],
+  "relief1": [
+   "总算又挨近一些了。",
+   "zong3 suan4 you4 ai1 jin4 yi4 xie1 le5 。"
+  ],
+  "close1": [
+   "这盘细。差一点儿都听得出来。",
+   "zhe4 pan2 xi4 。 cha4 yi4 dian3 r5 dou1 ting1 de5 chu1 lai2 。"
+  ],
+  "turn1": [
+   "嗯，天平往你那头偏了。",
+   "en4 ， tian1 ping2 wang3 ni3 na4 tou2 pian1 le5 。"
+  ],
+  "goFly": [
+   "这手小飞，落得轻。",
+   "zhe4 shou3 xiao3 fei1 ， luo4 de5 qing1 。"
+  ],
+  "goJump": [
+   "隔开一格。一间跳。",
+   "ge2 kai1 yi4 ge2 。 yi4 jian1 tiao4 。"
+  ],
+  "goExtend": [
+   "你顺着我的棋，往前长了一手。",
+   "ni3 shun4 zhe5 wo3 de5 qi2 ， wang3 qian2 chang2 le5 yi4 shou3 。"
+  ],
+  "goPoke": [
+   "这一刺，正对着我的断点。",
+   "zhe4 yi2 ci4 ， zheng4 dui4 zhe5 wo3 de5 duan4 dian3 。"
+  ],
+  "goHane": [
+   "你这一扳，得往后多算几手。",
+   "ni3 zhe4 yi4 ban1 ， dei3 wang3 hou4 duo1 suan4 ji3 shou3 。"
+  ],
+  "goCorner": [
+   "三三点进去，一挡，一爬。",
+   "san1 san1 dian3 jin4 qu4 ， yi4 dang3 ， yi4 pa2 。"
+  ],
+  "goJoseki": [
+   "小飞挂，小飞应。一问一答。",
+   "xiao3 fei1 gua4 ， xiao3 fei1 ying4 。 yi2 wen4 yi4 da2 。"
+  ],
+  "goTenuki": [
+   "刚才脱先，这里会不会有点紧？",
+   "gang1 cai2 tuo1 xian1 ， zhe4 li3 hui4 bu5 hui4 you3 dian3 jin3 ？"
+  ],
+  "goLinger": [
+   "这边缓一缓，先去别处，怎么样？",
+   "zhe4 bian1 huan3 yi5 huan3 ， xian1 qu4 bie2 chu4 ， zen3 me5 yang4 ？"
+  ],
+  "goTrouble": [
+   "我这块的活路，好像不多了。",
+   "wo3 zhe4 kuai4 de5 huo2 lu4 ， hao3 xiang4 bu4 duo1 le5 。"
+  ],
+  "goTrapped": [
+   "你这块能不能活，还得细看。",
+   "ni3 zhe4 kuai4 neng2 bu5 neng2 huo2 ， hai2 dei3 xi4 kan4 。"
+  ],
+  "bxFree": [
+   "提子解围。声音都松快了。",
+   "ti2 zi3 jie3 wei2 。 sheng1 yin1 dou1 song1 kuai4 le5 。"
+  ],
+  "bxTrade": [
+   "我这一提，气就顺了。",
+   "wo3 zhe4 yi4 ti2 ， qi4 jiu4 shun4 le5 。"
+  ],
+  "bxOut": [
+   "这几颗，你救出来了。",
+   "zhe4 ji3 ke1 ， ni3 jiu4 chu1 lai2 le5 。"
+  ],
+  "bxReturn": [
+   "听着耳熟。还是刚才那个劫。",
+   "ting1 zhe5 er3 shu2 。 hai2 shi4 gang1 cai2 na4 ge5 jie2 。"
+  ],
+  "bxFollow": [
+   "从这头扳过来。嗯。",
+   "cong2 zhe4 tou2 ban1 guo4 lai5 。 en4 。"
+  ],
+  "bxLinkMe": [
+   "接上了。两头都有了照应。",
+   "jie1 shang4 le5 。 liang3 tou2 dou1 you3 le5 zhao4 ying4 。"
+  ],
+  "bxLinkYou": [
+   "这下你两边的棋连成一块了。",
+   "zhe4 xia4 ni3 liang3 bian1 de5 qi2 lian2 cheng2 yi2 kuai4 le5 。"
+  ],
+  "bxLostNow": [
+   "才听见落子，就听见提子了。",
+   "cai2 ting1 jian4 luo4 zi3 ， jiu4 ting1 jian4 ti2 zi3 le5 。"
+  ],
+  "bxTakeNow": [
+   "这一颗刚落下，我就收走了。",
+   "zhe4 yi4 ke1 gang1 luo4 xia4 ， wo3 jiu4 shou1 zou3 le5 。"
+  ],
+  "bxMirror": [
+   "一人一边，摆得够齐的。",
+   "yi4 ren2 yi4 bian1 ， bai3 de5 gou4 qi2 de5 。"
+  ],
+  "bxDiagonal": [
+   "咱俩都选了斜对角。",
+   "zan2 lia3 dou1 xuan3 le5 xie2 dui4 jiao3 。"
+  ],
+  "bxStep": [
+   "你跳这一下，我跟着走了一步。",
+   "ni3 tiao4 zhe4 yi2 xia4 ， wo3 gen1 zhe5 zou3 le5 yi2 bu4 。"
+  ],
+  "bxWing": [
+   "你小飞，我就近应一手。",
+   "ni3 xiao3 fei1 ， wo3 jiu4 jin4 ying4 yi4 shou3 。"
+  ],
+  "bxTurn2": [
+   "声音忽然换了个方向。",
+   "sheng1 yin1 hu1 ran2 huan4 le5 ge5 fang1 xiang4 。"
+  ],
+  "bxPair": [
+   "你这一提，少了几颗。",
+   "ni3 zhe4 yi4 ti2 ， shao3 le5 ji3 ke1 。"
+  ],
+  "bxPocket": [
+   "我手里多了几颗。",
+   "wo3 shou3 li3 duo1 le5 ji3 ke1 。"
+  ],
+  "bxInvade": [
+   "点三三啊。我得选一边挡。",
+   "dian3 san1 san1 a5 。 wo3 dei3 xuan3 yi4 bian1 dang3 。"
+  ],
+  "bxAgain": [
+   "这个角，也点了三三。",
+   "zhe4 ge5 jiao3 ， ye3 dian3 le5 san1 san1 。"
+  ],
+  "bxApproach": [
+   "嗯，你挂到这边来了。",
+   "en4 ， ni3 gua4 dao4 zhe4 bian1 lai2 le5 。"
+  ],
+  "bxHigh": [
+   "挂在高处，有意思。",
+   "gua4 zai4 gao1 chu4 ， you3 yi4 si5 。"
+  ],
+  "bxHome": [
+   "你把角先守好了。",
+   "ni3 ba3 jiao3 xian1 shou3 hao3 le5 。"
+  ],
+  "bxKo": [
+   "有个劫，我先提。",
+   "you3 ge5 jie2 ， wo3 xian1 ti2 。"
+  ],
+  "bxFind": [
+   "让我找个劫材，缓一缓。",
+   "rang4 wo3 zhao3 ge5 jie2 cai2 ， huan3 yi5 huan3 。"
+  ],
+  "bxDouble": [
+   "嗯。这一声，是两处打吃。",
+   "en4 。 zhe4 yi4 sheng1 ， shi4 liang3 chu4 da3 chi1 。"
+  ],
+  "bxJoin": [
+   "接上就放心了。",
+   "jie1 shang4 jiu4 fang4 xin1 le5 。"
+  ],
+  "bxRun": [
+   "嗯，我这几颗能喘气了。",
+   "en4 ， wo3 zhe4 ji3 ke1 neng2 chuan3 qi4 le5 。"
+  ],
+  "bxTake": [
+   "这么一把，放在手心里正好。",
+   "zhe4 me5 yi4 ba3 ， fang4 zai4 shou3 xin1 li3 zheng4 hao3 。"
+  ],
+  "bxLoss": [
+   "刚才那一把，提了我不少子啊。",
+   "gang1 cai2 na4 yi4 ba3 ， ti2 le5 wo3 bu4 shao3 zi3 a5 。"
+  ],
+  "bxWait": [
+   "嗯，想好了，落这儿。",
+   "en4 ， xiang3 hao3 le5 ， luo4 zhe4 r5 。"
+  ],
+  "bxTurn": [
+   "你往这边来，我也挪个地方。",
+   "ni3 wang3 zhe4 bian1 lai2 ， wo3 ye3 nuo2 ge5 di4 fang5 。"
+  ],
+  "bxPoke": [
+   "你一刺，我就接。老习惯了。",
+   "ni3 yi2 ci4 ， wo3 jiu4 jie1 。 lao3 xi2 guan4 le5 。"
+  ],
+  "bxTop": [
+   "这几手，一声比一声准。",
+   "zhe4 ji3 shou3 ， yi4 sheng1 bi3 yi4 sheng1 zhun3 。"
+  ],
+  "bxSteady": [
+   "跟先前比，你的棋稳了。我能感觉到。",
+   "gen1 xian1 qian2 bi3 ， ni3 de5 qi2 wen3 le5 。 wo3 neng2 gan3 jue2 dao4 。"
+  ],
+  "bxBack": [
+   "许久没见。你那张椅子，我修好了。",
+   "xu3 jiu3 mei2 jian4 。 ni3 na4 zhang1 yi3 zi5 ， wo3 xiu1 hao3 le5 。"
+  ],
+  "bxFamiliar": [
+   "来啦。还是原来的座儿？",
+   "lai2 la5 。 hai2 shi4 yuan2 lai2 de5 zuo4 r5 ？"
+  ],
+  "bxContinue": [
+   "就往下接吧，我跟得上。",
+   "jiu4 wang3 xia4 jie1 ba5 ， wo3 gen1 de5 shang4 。"
+  ],
+  "bxWaves": [
+   "又听见这个声音了。认得。",
+   "you4 ting1 jian4 zhe4 ge5 sheng1 yin1 le5 。 ren4 de5 。"
+  ],
+  "bxTrick": [
+   "原来是他俩在合奏。还挺齐。",
+   "yuan2 lai2 shi4 ta1 lia3 zai4 he2 zou4 。 hai2 ting3 qi2 。"
+  ],
+  "bxEmpty": [
+   "我一天里，最喜欢的就是这一小会儿。",
+   "wo3 yi4 tian1 li3 ， zui4 xi3 huan1 de5 jiu4 shi4 zhe4 yi4 xiao3 hui4 r5 。"
+  ],
+  "bxKeep": [
+   "这手我拿铅笔圈上了。想起来，咱们就再摆摆。",
+   "zhe4 shou3 wo3 na2 qian1 bi3 quan1 shang4 le5 。 xiang3 qi3 lai2 ， zan2 men5 jiu4 zai4 bai3 bai5 。"
+  ],
+  "bxName": [
+   "有了这个记号，一翻就找得着。",
+   "you3 le5 zhe4 ge5 ji4 hao4 ， yi4 fan1 jiu4 zhao3 de5 zhao2 。"
+  ],
+  "bxStudy": [
+   "这一手，我想换个下法，再听一遍。",
+   "zhe4 yi4 shou3 ， wo3 xiang3 huan4 ge5 xia4 fa3 ， zai4 ting1 yi2 bian4 。"
+  ],
+  "bxWind": [
+   "这一片，想听你来敲。",
+   "zhe4 yi2 pian4 ， xiang3 ting1 ni3 lai2 qiao1 。"
+  ],
+  "bxSign": [
+   "留个记号吧。名字，或者一颗黑子。",
+   "liu2 ge5 ji4 hao4 ba5 。 ming2 zi5 ， huo4 zhe3 yi4 ke1 hei1 zi3 。"
+  ],
+  "bxHmm": [
+   "嗯哼？",
+   "en2 heng1 ？"
+  ],
+  "bxReally": [
+   "是这儿？",
+   "shi4 zhe4 r5 ？"
+  ],
+  "bxPlan": [
+   "后头还有一手？",
+   "hou4 tou5 hai2 you3 yi4 shou3 ？"
+  ],
+  "bxSure": [
+   "就这手？",
+   "jiu4 zhe4 shou3 ？"
+  ],
+  "bxHere": [
+   "哦，选这儿。",
+   "o2 ， xuan3 zhe4 r5 。"
+  ],
+  "bxMisread": [
+   "刚才我漏看了哪儿？",
+   "gang1 cai2 wo3 lou4 kan4 le5 na3 r5 ？"
+  ],
+  "bxGood1": [
+   "嗯，这手听着就对。",
+   "en4 ， zhe4 shou3 ting1 zhe5 jiu4 dui4 。"
+  ],
+  "bxGood2": [
+   "你选的这个点，好。",
+   "ni3 xuan3 de5 zhe4 ge5 dian3 ， hao3 。"
+  ],
+  "bxGood3": [
+   "先下这一手，我赞成。",
+   "xian1 xia4 zhe4 yi4 shou3 ， wo3 zan4 cheng2 。"
+  ],
+  "bxGood4": [
+   "好棋。够我想一会儿的。",
+   "hao3 qi2 。 gou4 wo3 xiang3 yi2 hui4 r5 de5 。"
+  ],
+  "bxGood5": [
+   "这手下得有分寸。",
+   "zhe4 shou3 xia4 de5 you3 fen1 cun5 。"
+  ],
+  "bxGood6": [
+   "我喜欢这一步。刚刚好。",
+   "wo3 xi3 huan1 zhe4 yi2 bu4 。 gang1 gang1 hao3 。"
+  ],
+  "bxFine1": [
+   "哦，妙。刚才我还真没看见。",
+   "o2 ， miao4 。 gang1 cai2 wo3 hai2 zhen1 mei2 kan4 jian4 。"
+  ],
+  "bxFine2": [
+   "好漂亮的一手。让我安静看一会儿。",
+   "hao3 piao4 liang5 de5 yi4 shou3 。 rang4 wo3 an1 jing4 kan4 yi2 hui4 r5 。"
+  ],
+  "bxFine3": [
+   "这一手，隔一会儿还有回响。",
+   "zhe4 yi4 shou3 ， ge2 yi2 hui4 r5 hai2 you3 hui2 xiang3 。"
+  ],
+  "bxFine4": [
+   "铅笔呢？这手得圈起来。",
+   "qian1 bi3 ne5 ？ zhe4 shou3 dei3 quan1 qi3 lai2 。"
+  ],
+  "bxFine5": [
+   "好巧。你是从哪儿想到的？",
+   "hao3 qiao3 。 ni3 shi4 cong2 na3 r5 xiang3 dao4 de5 ？"
+  ],
+  "bxFine6": [
+   "这步棋，够我记很久。",
+   "zhe4 bu4 qi2 ， gou4 wo3 ji4 hen3 jiu3 。"
+  ],
+  "bxRun1": [
+   "一连几手，你这节奏真好。",
+   "yi4 lian2 ji3 shou3 ， ni3 zhe4 jie2 zou4 zhen1 hao3 。"
+  ],
+  "bxRun2": [
+   "刚才那几手，值得从头再摆一遍。",
+   "gang1 cai2 na4 ji3 shou3 ， zhi2 de2 cong2 tou2 zai4 bai3 yi2 bian4 。"
+  ],
+  "bxRun3": [
+   "好几手了。你下得准，我应得忙。",
+   "hao3 ji3 shou3 le5 。 ni3 xia4 de5 zhun3 ， wo3 ying4 de5 mang2 。"
+  ],
+  "bxJOneLow": [
+   "一间低夹。离得近，绷得紧。",
+   "yi4 jian1 di1 jia1 。 li2 de5 jin4 ， beng1 de5 jin3 。"
+  ],
+  "bxJTwoLow": [
+   "二间低夹。留了点余地。",
+   "er4 jian1 di1 jia1 。 liu2 le5 dian3 yu2 di4 。"
+  ],
+  "bxJOneHigh": [
+   "一间高夹啊。我看看两头。",
+   "yi4 jian1 gao1 jia1 a5 。 wo3 kan4 kan5 liang3 tou2 。"
+  ],
+  "bxJTwoHigh": [
+   "二间高夹。得顾着外面了。",
+   "er4 jian1 gao1 jia1 。 dei3 gu4 zhe5 wai4 mian4 le5 。"
+  ],
+  "bxJOneLowOften": [
+   "又是一间低夹。耳熟吧？",
+   "you4 shi4 yi4 jian1 di1 jia1 。 er3 shu2 ba5 ？"
+  ],
+  "bxJTwoLowOften": [
+   "二间低夹。你常这么应。",
+   "er4 jian1 di1 jia1 。 ni3 chang2 zhe4 me5 ying4 。"
+  ],
+  "bxJOneHighOften": [
+   "到这儿，我就想起你的一间高夹。",
+   "dao4 zhe4 r5 ， wo3 jiu4 xiang3 qi3 ni3 de5 yi4 jian1 gao1 jia1 。"
+  ],
+  "bxJTwoHighOften": [
+   "二间高夹。这几个音，我都熟了。",
+   "er4 jian1 gao1 jia1 。 zhe4 ji3 ge4 yin1 ， wo3 dou1 shu2 le5 。"
+  ],
+  "bxJOneLowNew": [
+   "一间低夹？倒是头一次听你这么下。",
+   "yi4 jian1 di1 jia1 ？ dao4 shi4 tou2 yi2 ci4 ting1 ni3 zhe4 me5 xia4 。"
+  ],
+  "bxJTwoLowNew": [
+   "这回换成二间低夹了。",
+   "zhe4 hui2 huan4 cheng2 er4 jian1 di1 jia1 le5 。"
+  ],
+  "bxJOneHighNew": [
+   "一间高夹。咱俩以前没这么应过吧？",
+   "yi4 jian1 gao1 jia1 。 zan2 lia3 yi3 qian2 mei2 zhe4 me5 ying4 guo5 ba5 ？"
+  ],
+  "bxJTwoHighNew": [
+   "哦，二间高夹。今天有新声音。",
+   "o2 ， er4 jian1 gao1 jia1 。 jin1 tian1 you3 xin1 sheng1 yin1 。"
+  ],
+  "bxJGun": [
+   "最后这手拆二，补齐了双枪定式。",
+   "zui4 hou4 zhe4 shou3 chai1 er4 ， bu3 qi2 le5 shuang1 qiang1 ding4 shi4 。"
+  ],
+  "bxJGunOften": [
+   "嗯，双枪。咱俩常摆到这儿。",
+   "en4 ， shuang1 qiang1 。 zan2 lia3 chang2 bai3 dao4 zhe4 r5 。"
+  ],
+  "bxJGunNew": [
+   "双枪摆齐了。咱们还是头一次。",
+   "shuang1 qiang1 bai3 qi2 le5 。 zan2 men5 hai2 shi4 tou2 yi2 ci4 。"
+  ],
+  "bxJFly": [
+   "这一飞，进了角。",
+   "zhe4 yi4 fei1 ， jin4 le5 jiao3 。"
+  ],
+  "bxJGuard": [
+   "小尖一手，把角守了。",
+   "xiao3 jian1 yi4 shou3 ， ba3 jiao3 shou3 le5 。"
+  ],
+  "bxJAttach": [
+   "高挂，托退。节奏我熟。",
+   "gao1 gua4 ， tuo1 tui4 。 jie2 zou4 wo3 shu2 。"
+  ],
+  "bxJAvalanche": [
+   "雪崩的开头。得慢些算了。",
+   "xue3 beng1 de5 kai1 tou2 。 dei3 man4 xie1 suan4 le5 。"
+  ],
+  "bxJCorner": [
+   "点三三，这回接的是这段。",
+   "dian3 san1 san1 ， zhe4 hui2 jie1 de5 shi4 zhe4 duan4 。"
+  ],
+  "bxJPincer": [
+   "从刚才那手夹，接到了这里。",
+   "cong2 gang1 cai2 na4 shou3 jia1 ， jie1 dao4 le5 zhe4 li3 。"
+  ],
+  "bxJLean": [
+   "刚才这段，是从一手靠起的。",
+   "gang1 cai2 zhe4 duan4 ， shi4 cong2 yi4 shou3 kao4 qi3 de5 。"
+  ],
+  "bxJChoose": [
+   "嗯，定式走的是这条变化。",
+   "en4 ， ding4 shi4 zou3 de5 shi4 zhe4 tiao2 bian4 hua4 。"
+  ],
+  "bxJFamiliar": [
+   "后面这段，你平常也这么走。",
+   "hou4 mian4 zhe4 duan4 ， ni3 ping2 chang2 ye3 zhe4 me5 zou3 。"
+  ],
+  "bxJRemember": [
+   "这段定式，咱们合过几回了。",
+   "zhe4 duan4 ding4 shi4 ， zan2 men5 he2 guo5 ji3 hui2 le5 。"
+  ],
+  "bxJNew": [
+   "你这手，跟咱们以前下的不一样。",
+   "ni3 zhe4 shou3 ， gen1 zan2 men5 yi3 qian2 xia4 de5 bu4 yi2 yang4 。"
+  ],
+  "bxJRare": [
+   "这段我记得。你不常用。",
+   "zhe4 duan4 wo3 ji4 de5 。 ni3 bu4 chang2 yong4 。"
+  ],
+  "bxJSwitch": [
+   "换了个走法。难怪听着不同。",
+   "huan4 le5 ge5 zou3 fa3 。 nan2 guai4 ting1 zhe5 bu4 tong2 。"
+  ],
+  "bxJJump": [
+   "你用一间跳，接了我的挂角。",
+   "ni3 yong4 yi4 jian1 tiao4 ， jie1 le5 wo3 de5 gua4 jiao3 。"
+  ],
+  "bxJKnight": [
+   "小飞守角。再看旁边。",
+   "xiao3 fei1 shou3 jiao3 。 zai4 kan4 pang2 bian1 。"
+  ],
+  "bxJDoubt1": [
+   "角上那手，让我多看一会儿。",
+   "jiao3 shang4 na4 shou3 ， rang4 wo3 duo1 kan4 yi2 hui4 r5 。"
+  ],
+  "bxJDoubt2": [
+   "这段定式，咱们换个走法看看？",
+   "zhe4 duan4 ding4 shi4 ， zan2 men5 huan4 ge5 zou3 fa3 kan4 kan5 ？"
+  ],
+  "bxJDoubt3": [
+   "刚才这一下，兴许吃了点亏。",
+   "gang1 cai2 zhe4 yi2 xia4 ， xing1 xu3 chi1 le5 dian3 kui1 。"
+  ]
+ }
+}

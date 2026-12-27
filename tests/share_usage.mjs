@@ -22,7 +22,7 @@ const context=vm.createContext({read:(_,d)=>d,screen:'cover',game,sheet:{open:fa
 for(const f of ['community','usage'])vm.runInContext(fs.readFileSync('web/'+f+'.js','utf8'),context)
 await context.shareInvite('copy');await context.shareInvite('system')
 assert.equal(shared.text+'\n'+shared.url,clipboard)
-assert.match(clipboard,/白汐.*双星.*大肥鱼.*615.*Human SL/)
+assert.match(clipboard,/白汐.*双星.*大肥鱼.*沈砚.*陆野.*闻舟.*三课九练.*Human SL/)
 await context.shareInvite('link');assert.equal(clipboard,origin+'/')
 // A preview may be shared, but must never send real usage or feedback.
 const preview='https://dev-cloud-migration.stoneside.pages.dev'

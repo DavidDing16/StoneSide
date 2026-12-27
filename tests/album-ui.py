@@ -395,6 +395,7 @@ def merge(browser,url,errors,backup):
     # A legacy empty book may be an explicit reset. Do not reclaim its
     # 64 existing records when an unrelated old book has no era either.
     p.evaluate(OLD);p.evaluate("store('baixi03',{})");reload(p)
+    data['format']='StoneSide/album-1'
     data['books']=dict(snow=dict(name='迁移人',firstEnd='2025-07-15',rounds=1),gem={},deep={})
     data['games']=[dict(one,id='only',date='2025/07/15 10:00')]
     click(p,'records');click(p,'album:travel')

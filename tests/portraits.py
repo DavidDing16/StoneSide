@@ -13,8 +13,8 @@ with sync_playwright() as pw:
         page.locator(f'button[data-act="{action}"]:visible').first.click()
     page.goto(page_file.as_uri(),timeout=45000)
     click('cast')
-    assert page.locator('.castCard').count()==3
-    for role in ('snow','gem','deep'):
+    assert page.locator('.castCard').count()==6
+    for role in ('snow','gem','deep','yan','ye','zhou'):
         click('who:'+role)
         click('mood')
         page.wait_for_function("""k=>liveStage?.role===k && liveStage.joints.mouth?.x>.04 &&
@@ -22,14 +22,17 @@ with sync_playwright() as pw:
         for key,expression in [('bxGood1','admire'),('bxFine2','brilliant'),('bxTop','streak'),('bxRun2','streak')]:
             page.evaluate('key=>say(key)', key)
             assert page.evaluate('liveStage.exp')==expression
-            assert page.evaluate('voice.src===voiceBook()[spoken][2]')
+            if role in ('yan','ye','zhou'):
+                assert page.evaluate("!activeVoice && $('#listen').disabled && !voiceBook()[spoken][2]")
+            else:
+                assert page.evaluate("voice.src===voiceBook()[spoken][2] && !$('#listen').disabled")
         page.evaluate("say('bxHmm')")
         assert page.evaluate("liveStage.exp===voiceBook().bxHmm[0]")
         click('cast')
     click('motion')
     assert page.evaluate('!liveStage && !portrait.querySelector("canvas")')
     page.set_viewport_size({'width':390,'height':844})
-    for role in ('gem','deep','snow'):
+    for role in ('gem','deep','yan','ye','zhou','snow'):
         click('who:'+role)
         for i in range(6):
             click('mood')

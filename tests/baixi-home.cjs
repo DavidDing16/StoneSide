@@ -9,9 +9,10 @@ function part(start,end){
 }
 const code=part('const btn=','const read=')+part('function pair()', 'const drift=')+
   part('const people=', 'function edition(')+part('function setCompanion(', 'function switchTo(')+
-  part('const Joseki=', 'if(typeof module')+part('function whiteTide(', 'if(typeof module')+part('const Baixi=', 'const chapters=')+
+  part('const Joseki=', 'if(typeof module')+part('function whiteTide(', 'if(typeof module')+part('const menStories=', 'const Baixi=')+part('const Baixi=', 'const chapters=')+
   part('function dispatch(act)',"sheet.addEventListener('click'")
-for(const who of ['snow','gem','deep'])for(const saved of [null,'snow','gem','deep','claude']){
+const names={snow:'白汐',gem:'双星',deep:'大肥鱼',yan:'沈砚',ye:'陆野',zhou:'闻舟'}
+for(const who of Object.keys(names))for(const saved of [null,...Object.keys(names),'claude']){
   const slot=saved&&{n:19,who:saved,mode:'go',moves:[60,288],finished:false}
   const old=JSON.stringify(slot),nodes={},view={}
   const ctx=vm.createContext({slot,view,opt:{who},art:{},F:{},voices:JSON.parse(html.match(/const voices=(.+);/)[1]),screen:'cover',
@@ -21,9 +22,9 @@ for(const who of ['snow','gem','deep'])for(const saved of [null,'snow','gem','de
     $:q=>nodes[q]??={setAttribute(){}},resume:g=>ctx.game=g})
   vm.runInContext(code,ctx)
   ctx.cover()
-  const name={snow:'白汐',gem:'双星',deep:'大肥鱼'}[who]
+  const name=names[who]
   assert.equal(nodes['#homeDiary'].innerHTML,name+'的棋册')
-  assert(view.innerHTML.includes('id="homeDiary"'))
+  assert(view.innerHTML.includes('id="homeDiary"')&&view.innerHTML.includes('data-act="school"'))
   assert(view.innerHTML.includes('data-act="releaseNotes"')&&view.innerHTML.includes('v0.6.0')&&!view.innerHTML.includes('试玩 04'))
   assert.equal(view.innerHTML.includes('data-act="continue"'),!!saved)
   ctx.dispatch('releaseNotes')
@@ -39,7 +40,7 @@ for(const who of ['snow','gem','deep'])for(const saved of [null,'snow','gem','de
   ctx.setCompanion('gem');assert.equal(nodes['#homeDiary'].innerHTML,'双星的棋册')
   ctx.setCompanion('snow');assert.equal(nodes['#homeDiary'].innerHTML,'白汐的棋册')
 }
-console.log('Cover, build notes, journal, switch and resume passed for all 15 save/companion combinations')
+console.log('Cover, build notes, journal, switch and resume passed for all 48 save/companion combinations')
 
 // A long absence must not be greeted as yesterday's meeting.
 for(const elapsed of [1,20]){

@@ -4,7 +4,7 @@ const Baixi=(()=>{
   const active=g=>policy.eligible(g)&&Object.hasOwn(people,g.who)&&comp()===g.who
   const day=()=>new Date().toLocaleDateString('sv-SE')
   // Resolve at event time: resuming a game can seat a different companion.
-  const journals={snow:'baixi03',gem:'gem04',deep:'deep04'}
+  const journals={snow:'baixi03',gem:'gem04',deep:'deep04',yan:'yanJournal',ye:'yeJournal',zhou:'zhouJournal'}
   const books=new Map()
   function book(who=comp()){
     const id=journals[who]
@@ -41,6 +41,7 @@ const Baixi=(()=>{
   let clock=null
   const write=()=>store(journals[comp()],book())
   const stories={
+    ...(typeof menStories==='undefined'?{}:menStories),
     snow:{
       title:'风大，往我这边坐',last:'第二百零一朵浪花',place:'park',art:'baixiStory',
       intro:'她沿着水路旅行，随身只有一册棋谱。前几页写的都是地名。这一页，页眉还空着。',
@@ -62,7 +63,7 @@ const Baixi=(()=>{
       intro:'大肥鱼在海边开了一间很小的茶铺，只摆得下一张棋桌。客人问怎么还不开门，她从门后递出一张纸条，上面写着「敲两下，再等我伸个懒腰」。',
       start:'你敲了两下。门开了一条缝，一只蓝瓷杯先探了出来，里面一滴茶都没有。',listen:'把杯子贴近耳朵',
       next:'潮声从小小的杯子里一阵一阵漫出来。她歪着头，像是也在听。',
-      page:'她把第 % 手描在纸上，折了条小鲸鱼夹在这一页。尾巴尖露在了外面。',
+      page:'她把第 % 手描在纸上，折了条小锦鲤夹在这一页。尾巴尖露在了外面。',
       return:'你拿起上次的蓝瓷杯。没等贴到耳边，一声响亮的咕噜就从桌子那头传来。',answer:'今天的浪好大',end:'她红着脸掰开一块饼干，把大的一半推了过来。'
     }
   }
@@ -367,7 +368,7 @@ const Baixi=(()=>{
     const memory=Joseki.summary(book())
     const lines='<p>'+story().intro+'</p>'+ (memory.length?
       '<p class="gold">记得你下过　'+memory.slice(0,3).map(([name,n])=>name+' · '+n+' 盘').join('　')+'</p>':'')
-    const saved=page?'<p class="gold">'+esc(book().name||'●　○')+'　·　'+esc(mark)+'</p>':''
+    const saved=page?'<p class="gold"><span translate="no">'+esc(book().name||'●　○')+'</span>　·　'+esc(mark)+'</p>':''
     const count=book().rounds||0,kept=marks(book()).length
     const entry=btn('<span><b>同行录</b><small>'+(count?'一起下完 '+count+' 盘':'从第一盘开始写')+(kept?'　·　珍藏 '+kept+' 手':'')+'</small></span>'+icon('next'),'history','album:story','tile albumEntry')
     card(pal()+'的棋册',entry+lines+saved+
@@ -413,11 +414,11 @@ const Baixi=(()=>{
     }
     if(k==='sign'){
       say('bxSign')
-      return card('落款','<p>她把笔递了过来。'+quote('bxSign')+'</p><input id="tideName" maxlength="12" aria-label="棋册落款" placeholder="留空就画一颗黑子" value="'+esc(book().name||'')+'">',button('写好了','signed',true))
+      return card('落款','<p>'+(typeof menStories!=='undefined'&&Object.hasOwn(menStories,comp())?'他把笔递了过来。':'她把笔递了过来。')+quote('bxSign')+'</p><input id="tideName" maxlength="12" aria-label="棋册落款" placeholder="留空就画一颗黑子" value="'+esc(book().name||'')+'">',button('写好了','signed',true))
     }
     if(k==='signed'){
       book().name=$('#tideName').value.trim().slice(0,12)
-      if(write()){say('bxName');card('落款','<p class="gold">'+esc(book().name||'●')+'　○</p><p>'+quote('bxName')+'</p>',btn('合上棋册','','close','primary'))}
+      if(write()){say('bxName');card('落款','<p class="gold"><span translate="no">'+esc(book().name||'●')+'</span>　○</p><p>'+quote('bxName')+'</p>',btn('合上棋册','','close','primary'))}
       return
     }
     if(screen!=='cover')return

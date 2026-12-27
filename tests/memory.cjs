@@ -106,9 +106,17 @@ assert.equal(b.joseki.totals.OneLow,101)
 async function transfer(){
   const page={...split,moves:[39],finished:false,status:'play'}
   delete page.shore
-  const backup={format:Travel.format,games:[split,{...half,id:'two'}],active:null,
+  const backup={format:'StoneSide/album-1',games:[split,{...half,id:'two'}],active:null,
     books:{snow:{...book,wind:true,name:'<棋&>',page,kept:[{id:'one',n:9,ply:1,date:page.date,point:39,note:'<b>啊</b>'}]},gem:{},deep:{}}}
   const valid=await Travel.validate(F,B,backup)
+  assert.equal(valid.format,'StoneSide/album-3')
+  assert.deepEqual(Object.keys(valid.books),['snow','gem','deep','yan','ye','zhou'])
+  await assert.rejects(()=>Travel.validate(F,B,{...backup,format:Travel.format}))
+  const six=structuredClone(valid)
+  for(const key of ['yan','ye','zhou'])six.books[key]={name:key,wind:true}
+  assert.deepEqual(await Travel.validate(F,B,six),six)
+  const packedSix=JSON.parse(await Travel.file(six,Travel.file(six).size-1).text())
+  assert.deepEqual(await Travel.validate(F,B,packedSix),six)
   assert(!valid.games[0].h&&!valid.games[0].loss)
   assert.equal(valid.books.snow.kept[0].note,'<b>啊</b>')
   assert.deepEqual(await Travel.validate(F,B,valid),valid)
@@ -118,7 +126,9 @@ async function transfer(){
   Object.assign(long.games[0].shore.probes[0],{major:false,caught:true,book:false,clear:true,easy:false,best:0,grade:'fine'})
   const small=Travel.file(long,Travel.file(long).size-1)
   const packed=JSON.parse(await small.text())
-  assert.equal(packed.format,'StoneSide/album-2')
+  assert.equal(packed.format,'StoneSide/album-4')
+  const legacy={...packed,format:'StoneSide/album-2',books:backup.books}
+  assert.deepEqual(await Travel.validate(F,B,legacy),long)
   assert.deepEqual(await Travel.validate(F,B,packed),long)
   assert.throws(()=>Travel.file(long,small.size-1),/64 MiB/)
   packed.games[0].shore.probes[0].pop()
@@ -147,7 +157,7 @@ async function transfer(){
     await assert.rejects(()=>Travel.validate(F,B,{...backup,active:{...active,reviewGroups}}))
   }
   const changes=[
-    a=>a.format='wrong',a=>a.games.push(a.games[0]),a=>a.active=a.games[0],a=>a.games[0].moves[1]=39,
+    a=>a.format='wrong',a=>delete a.books.zhou,a=>a.books.ye=null,a=>a.games.push(a.games[0]),a=>a.active=a.games[0],a=>a.games[0].moves[1]=39,
     a=>a.games[0].moves[2]=-8,a=>a.games[0].moves[2]=1.5,a=>a.games[0].moves[2]=81,a=>a.games[0].n=1000,
     a=>a.games[0].id='__proto__',a=>a.games[0].id='<img>',a=>a.games[0].mode='puzzle',
     a=>a.games[0].dead=[3],a=>a.games[0].dead=[39,39],a=>a.games[1].winner=1,a=>a.games[0].shore.seen.push(1),

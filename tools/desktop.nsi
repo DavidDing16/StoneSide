@@ -18,7 +18,7 @@ VIAddVersionKey "LegalCopyright" "OneMove Contributors"
 !include "FileFunc.nsh"
 !include "LogicLib.nsh"
 !define MUI_WELCOMEPAGE_TITLE "欢迎安装《留一手》"
-!define MUI_WELCOMEPAGE_TEXT "八位棋伴，八处风景。$\r$\n$\r$\n内置 KataGo、棋力模型和语音，安装后可以离线下棋。推荐使用支持 AVX2 的 64 位 Windows 电脑。$\r$\n$\r$\n升级前请关闭旧版的本机服务窗口。"
+!define MUI_WELCOMEPAGE_TEXT "六位棋伴，八处风景。$\r$\n$\r$\n内置 KataGo、棋力模型和语音，安装后可以离线下棋。推荐使用支持 AVX2 的 64 位 Windows 电脑。$\r$\n$\r$\n升级前请关闭旧版的本机服务窗口。"
 !insertmacro MUI_PAGE_WELCOME
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE CheckFolder
 !insertmacro MUI_PAGE_DIRECTORY

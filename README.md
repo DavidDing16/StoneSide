@@ -1,14 +1,25 @@
 # 留一手 · StoneSide
 
-**和一位会读棋的棋伴，安静地下完一盘围棋。**
+**在棋伴身边，从吃掉一颗棋子学起。**
 
-[在线试玩](https://stoneside.pages.dev/) · [备用入口](https://davidding16.github.io/StoneSide/) · [网页版与部署](docs/web-0.2.md) · [下载 Windows 版](https://github.com/DavidDing16/StoneSide/releases/latest) · [对弈与复盘](#对弈与复盘) · [三位棋伴](#今夜和谁下棋) · [从源码构建](#从源码构建)
+[开发版试玩](https://dev-cloud-migration.stoneside.pages.dev/) · [正式站 0.6.0](https://stoneside.pages.dev/) · [备用站 0.5.0](https://davidding16.github.io/StoneSide/) · [对弈与复盘](#对弈与复盘) · [六位棋伴](#今夜和谁下棋) · [从源码构建](#从源码构建)
 
-![19 路实战，白汐执白。第 46 手，白 Q9。](docs/match.png)
+![沈砚与折扇，首页可以选择学围棋或下围棋](docs/cover.jpg)
 
-*19 路实战 · 白汐执白 · 4D · 第 46 手，白 Q9。*
+## 开发试玩 · 第一颗棋
 
-从开局到收官，棋盘旁的她会看着局势变化。你抓住她的失误，她会懊恼。你在激战中突然脱先，她也许会追问一句。点 **看解读**，可以回看刚才两手的落点，比较实战与 KataGo 的推荐。
+**本分支供试玩验收。** 正式站和备用站仍运行各自的已发布版本。三个地址的棋谱、棋册、课程进度和偏好各自保存在当前浏览器。要保留记录，请固定使用同一地址，换设备前先备份。
+
+- 点「换棋伴」，可以试听、试动作。双星是用星图记棋的观星猞猁，大肥鱼是爱听潮声的锦鲤。沈砚、陆野、闻舟也来陪你下棋了。
+- 点「学围棋」，所选棋伴会用 Q 版形象陪在棋盘旁。每课先示范，再动手解三题。第一章共学三件事，数气吃子、打吃救棋、连接和分断。错了可以停下来想想，再点「看白 2」对照应手。每课练完都能接一盘九路一吃棋。
+- 点「下围棋」可直接开局。有未完棋时，这里会显示续弈，下面也可以新开一盘。
+- 点地球图标切换简体中文、繁體中文、日本語、한국어或 English。现有语音为普通话，其他语言使用字幕。显示语言不会改动玩家署名和留言。
+
+![陆野陪你在五路小棋盘上数气](docs/school.jpg)
+
+[第一章的教学设计和复核](docs/school.md) · [角色与动作](docs/trio-art.md) · [试听清单](docs/men.md)
+
+Choose a partner, tap the globe for English, and start with **Learn Go**. Three short lessons and nine hands-on exercises lead into a 9×9 game of Capture Go. Mandarin voice samples are included. Your records remain in your browser.
 
 ## 0.6.0 网页版 · 一起下过的棋
 
@@ -34,7 +45,7 @@
 
 棋伴夸你时会先看棋盘再抬眼，妙手时眼中会闪过一点亮光，连着几手好棋会点两次头。关闭动态立绘时使用静态表情。
 
-当前源码提供白汐、双星和大肥鱼三位棋伴。双星在天台上找星星，大肥鱼在海边的小茶铺等你。点「换棋伴」可以试听、试动作。每个人的棋册、落款、留一手与重逢进度都单独保存在这台设备上。旧版棋伴的未完对局由当前棋伴接续。
+0.5 版提供白汐、双星和大肥鱼三位棋伴。双星在天台上找星星，大肥鱼在海边的小茶铺等你。点「换棋伴」可以试听、试动作。每个人的棋册、落款、留一手与重逢进度都单独保存在这台设备上。旧版棋伴的未完对局由当前棋伴接续。
 
 ## 0.3.5 网页版 · 手机棋色修复
 
@@ -58,30 +69,19 @@
 
 打开网页即可与棋伴对弈，19 路默认使用浏览器 Human SL 人类棋风。需要本机深度搜索或区域归属分析时，可选装 Windows 本机助手连接自己的 KataGo。旧版助手请先退出，再下载安装 0.2-preview.4 或更新版本以连接主站。开局可直接点选对手段位。0.2.3 手机对局点选交叉点后，点棋盘下方的「确认落子」，悔棋和提示在「更多」中。首页与对局「更多」里可以提交反馈。对弈由静态站点提供，反馈通过 Cloudflare Pages Functions 写入专用 D1 数据库。[使用说明、构建命令和部署方案](docs/web-0.2.md)
 
-网页版版本号与 Windows 离线版独立。Windows 版下载链接指向已发布的离线版。
-
-StoneSide runs in a browser with an optional Windows companion for native KataGo. Play against KataGo with eight voiced characters, review SGF games and explore variations. The interface and dialogue are in Simplified Chinese.
-
-离线免安装版解压后运行 `run.cmd`。
+网页版与 Windows 离线版独立编号。历史 Windows 安装包保留当时的角色与素材，体验当前版本请使用开发版试玩或自行构建。网页版的可选 Windows 本机助手只负责连接本机引擎。
 
 ## 开始一局
 
-此前发布的两种 Windows 版本都有八位棋伴、中文配音和运行环境。使用 64 位 Windows，无需账号或 API 密钥，可以离线对弈。
+浏览器对弈开箱即用，无需账号或自己的 API 密钥。可选择棋伴或同屏双人。19 路默认使用 Human SL 5D，9 路和 13 路使用轻量引擎。单人对局支持悔棋、提示和复盘。离开前可从「我的棋谱」导出 SGF。
 
-| 选哪个 | 下载 | 第一次打开 |
-| --- | --- | --- |
-| 想装好就下 | [整合安装版 EXE](https://github.com/DavidDing16/StoneSide/releases/latest/download/StoneSide-Setup-x64.exe) | 含 KataGo、常规模型和 Human SL。CPU 需支持 AVX2，无需独立显卡。 |
-| 已经有 KataGo | [自备引擎版 ZIP](https://github.com/DavidDing16/StoneSide/releases/latest/download/StoneSide-Client-x64.zip) | 完整解压后运行 `run.cmd`，选择自己的 KataGo 程序和常规模型。 |
+Windows 自备引擎版解压后运行 `run.cmd`。首次启动会在 PATH 和常用围棋软件目录查找候选文件。核对来源和完整路径后点「测试并保存」。只装常规模型即可搜索、分析和复盘。再选 Human SL 人类模型即可使用段位与棋伴棋风。整合版可在「KataGo 设置」更换引擎。两版分别保存配置。
 
-自备引擎版首次启动会在 PATH 和常用围棋软件目录查找候选文件，不做全盘扫描。核对来源和完整路径后点「测试并保存」，新程序才会运行。如果没有找到，点「选择」手动指定。只装常规模型时可全力搜索、分析和复盘。再选 Human SL 人类模型即可使用段位与棋伴棋风。整合版也能在「KataGo 设置」更换引擎。两版分别保存配置。
-
-浏览器会打开本机棋桌。在「摆一盘棋」的对手下拉框选棋伴，也可以选同屏双人。默认 **19 路、执黑**，有 Human SL 时默认 **4D**。下完后关闭本机服务窗口。棋谱留在当前浏览器，重要对局建议从「我的棋谱」导出 SGF。
-
-[全部下载与校验值](https://github.com/DavidDing16/StoneSide/releases/latest) 里另有整合免安装版 `StoneSide-portable-x64.zip`（解压后运行 `run.cmd`）和 MSI。
-
-[开局设置](docs/setup.jpg) · [场景与偏好](docs/settings.jpg) · [棋力测量方法](RANKS.md)
+[棋力测量方法](RANKS.md) · [网页版与部署](docs/web-0.2.md)
 
 ## 对弈与复盘
+
+![十九路实战示例，白汐执白](docs/match.png)
 
 - **局部判断**　在实战或复盘的分析面板点选一串棋，查看气数、区域归属和判断分歧。碰上劫争、双活或复杂对杀，可以直接摆变化验证。
 - **读棋**　识别部分长、扳、刺、小飞、一间跳和两类星位定式开头。接触战中还会留意贸然脱先、过度纠缠和局部死活的变化。[识别条件和局限](docs/reading.md)
@@ -91,11 +91,20 @@ StoneSide runs in a browser with an optional Windows companion for native KataGo
 
 ## 今夜和谁下棋
 
-![白汐、双星和大肥鱼](docs/three-companions.png)
+![六位棋伴的选择界面](docs/companions.jpg)
 
-三位棋伴共有 **615 条预制普通话配音**。白汐重取势，双星爱脱先，大肥鱼先联络。棋风只在相近候选间轻调，可以在偏好设置里关掉。全力档使用常规搜索的首选点。
+| 棋伴 | 身份 | 棋风 | 普通话配音 |
+| --- | --- | --- | --- |
+| 白汐 | 白瓷龙女 | 从容，喜欢取势 | 205 句 |
+| 双星 | 观星猞猁 | 灵巧，爱脱先 | 205 句 |
+| 大肥鱼 | 听潮锦鲤 | 先照顾联络 | 205 句 |
+| 沈砚 | 修书人 | 温雅，重全局 | 5 句试听 |
+| 陆野 | 攀岩教练 | 爽快，爱抢先 | 5 句试听 |
+| 闻舟 | 提琴匠 | 沉静，重联络 | 5 句试听 |
 
-「换棋伴」里可以试动作，关闭动态立绘后可以看静态表情。三人共用读棋、好棋评价和应手节奏，各有不同的反应。详见[动作与口型](docs/reading.md#三位棋伴的动态立绘)和[配音清单](docs/recordings.csv)。
+每位棋伴有 205 条对白、独立棋册和不同的重逢故事。三位新棋伴各有五句试听，其他对白暂以字幕呈现。点「换棋伴 → 试听五句」可以直接选句。AI 合成的 630 条普通话录音均预先制作，无需联网合成。
+
+棋风只在相近候选间轻调，可以在偏好设置里关掉。全力档使用常规搜索的首选点。关闭动态立绘后能看静态表情。详见[动作与口型](docs/reading.md#六位棋伴的动态立绘)和[配音清单](docs/recordings.csv)。
 
 还可以同屏双人对弈、玩一吃棋、在「我的棋谱」里复盘。默认配乐是古琴风格的《留白》。首页偏好设置中的「留声簿」可试听四首配乐，也可以用黑白棋子弹琴。
 
@@ -122,6 +131,7 @@ python -B tools/package.py
 node tests/reading.cjs
 node tests/cues.cjs
 node tests/styles.cjs
+node tests/school.cjs
 python -B tests/pronunciation.py
 python -B tests/gpt_voice_test.py
 python -B tests/discovery.py
@@ -141,4 +151,4 @@ python -B tests/portraits.py out/StoneSide/留一手.html
 
 感谢 [KataGo](https://github.com/lightvector/KataGo) 和 [Human SL](legal/HumanSL.txt)。本项目与棋力平台和模型提供方没有隶属关系。
 
-自写代码使用 [MIT 许可](LICENSE)，保留版权和许可声明即可修改、再分发和商用。项目作者对随附原创台词、音乐、美术与音频享有的可授权权利也按 MIT 提供。角色立绘和语音使用 AI 工具制作。双星和大肥鱼为依据参考图改绘的非官方同人形象，第三方名称、原设和造型的权利不在 MIT 授权范围内。引擎、模型、采样和其他第三方组件各自适用原许可，见[组件与素材说明](legal/NOTICE.md)。
+自写代码使用 [MIT 许可](LICENSE)，保留版权和许可声明即可修改、再分发和商用。项目作者对随附原创台词、音乐、美术与音频享有的可授权权利也按 MIT 提供。角色立绘和语音使用 AI 工具制作。此分支已重绘双星和大肥鱼，历史版本的第三方参考形象仍受其原有权利限制。引擎、模型、采样和其他第三方组件各自适用原许可，见[组件与素材说明](legal/NOTICE.md)。

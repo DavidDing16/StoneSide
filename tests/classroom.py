@@ -1,0 +1,118 @@
+"""Check the complete route from choosing a teacher to an actual game.
+No mocked voice, lesson or game callbacks. Optional second argument is a preview URL.
+"""
+from functools import partial
+from http.server import ThreadingHTTPServer
+from threading import Thread
+import os
+import re
+import shutil
+import sys
+
+from playwright.sync_api import sync_playwright
+from trio import Files
+
+ROLES = ('snow', 'gem', 'deep', 'yan', 'ye', 'zhou')
+
+
+def check(browser, url):
+    page = browser.new_page(viewport={'width':390,'height':844}, is_mobile=True, has_touch=True)
+    page.set_default_timeout(15000)
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('response', lambda r: errors.append((r.url, r.status)) if not r.ok else None)
+    page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(url)
+               and '/api/' not in r.request.url and r.request.method == 'GET' else r.abort())
+    page.goto(url, timeout=60000)
+    assert page.evaluate('!reportUsage')
+    page.evaluate("""() => {
+      stopWarmup()
+      opt.bgm=0
+      // Keep a game with another companion. There must be no data collision.
+      const g=newGame({id:'original',n:19,mode:'go',who:'gem',color:1,two:false,level:'1'})
+      apply(g,60);apply(g,288)
+      slot=pack(g);store('active',slot)
+      window.beforeCourse=JSON.stringify([slot,read('active'),startCfg])
+    }""")
+
+    def tap(action):
+        page.locator(f'button[data-act="{action}"]:visible').first.tap()
+
+    def lesson(action):
+        page.locator(f'#school button[data-school="{action}"]').tap()
+
+    def point(index):
+        page.locator(f'#school button[data-point="{index}"]').tap()
+
+    def heard(role, cue):
+        page.wait_for_function("""([role,cue])=>lessonVoice.currentSrc.includes('/'+role+'/'+cue+'.')
+          && lessonVoice.currentTime>0 && lessonVoice.readyState>=2 && !lessonVoice.error
+          && !activeVoice""", arg=[role, cue])
+
+    for role in ROLES:
+        tap('cast')
+        tap('who:'+role)
+        tap('close')
+        tap('school')
+        # All six companions use the exact same diagram here.
+        page.locator('button[data-step="0"]').tap()
+        assert page.get_attribute('.ss-art img','data-pose')=='mini'+role
+        point(0)
+        heard(role,'wrong2' if role in ROLES[:3] else 'wrong1')
+        assert page.get_attribute('.ss-art img','data-pose')=='retry'+role
+        lesson('reply')
+        lesson('retry')
+        point(17)
+        heard(role,'right1')
+        assert page.get_attribute('.ss-art img','data-pose')=='good'+role
+        lesson('sound')
+        assert page.evaluate('lessonVoice.paused')
+        lesson('sound')
+        lesson('exit')
+        page.wait_for_selector('#school',state='detached')
+        assert page.evaluate('lessonVoice.paused && beforeCourse===JSON.stringify([slot,read("active"),startCfg])')
+
+    tap('school')
+    assert page.get_attribute('.ss-steps [aria-current=step]','data-step')=='1'
+    for i, pt in enumerate([7,11,19]):
+        point(pt)
+        if i<2: lesson('next')
+    lesson('match')
+    page.wait_for_selector('.setup[open]')
+    assert page.evaluate('startCfg.mode==="quick" && startCfg.n===9 && startCfg.level==="1"')
+    assert page.input_value('#opponent')=='zhou'
+    tap('close')
+    page.wait_for_function('beforeCourse===JSON.stringify([slot,read("active"),startCfg])')
+    tap('school')
+    assert page.inner_text('.ss-count')=='3 / 9'
+    page.locator('#school select').select_option('0')
+    page.locator('#school [data-step="3"]').tap()
+    point(19)
+    lesson('match')
+    tap('start')
+    assert page.evaluate("""screen==='game' && game.n===9 && game.who==='zhou' && game.mode==='quick'
+      && game.color===1 && !game.moves.length""")
+    page.evaluate('tryPoint(40)')
+    page.locator('.moveConfirm').tap()
+    page.wait_for_function('game.moves.length===2 && !busy',timeout=30000)
+    assert page.evaluate("""async()=>{
+      const r=await Shelf.get('original')
+      return game.moves[0]===40 && boardNow(game)[40]===1 && boardNow(game)[game.moves[1]]===2 &&
+        r?.moves.join(',')==='60,288' && r.who==='gem' && !r.finished && read('school').results.join('')==='122000000'
+    }""")
+    assert not errors,errors
+    print('PASS: six teachers, 12 real feedback clips, return after cancel, 9x9 play and prior 19x19 save')
+    page.close()
+
+
+if __name__=='__main__':
+    with ThreadingHTTPServer(('127.0.0.1',0),partial(Files,directory=sys.argv[1])) as server, sync_playwright() as pw:
+        Thread(target=server.serve_forever,daemon=True).start()
+        url = f'http://127.0.0.1:{server.server_port}/'
+        if len(sys.argv)==3:
+            assert re.fullmatch(r'https://[a-z0-9-]+[.]stoneside[.]pages[.]dev/?', sys.argv[2])
+            url = sys.argv[2].rstrip('/')+'/'
+        browser=pw.chromium.launch(executable_path=os.getenv('STONESIDE_BROWSER') or shutil.which('chromium'))
+        check(browser,url)
+        browser.close()
+        server.shutdown()

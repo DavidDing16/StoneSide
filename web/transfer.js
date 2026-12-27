@@ -1,8 +1,11 @@
-// A portable snapshot of the player's own games and three journals. Input is
+// A portable snapshot of the player's own games and companion journals. Input is
 // data, never a localStorage dump. Rebuild each allowed field and play the moves.
 const Travel=(()=>{
-  const roles=['snow','gem','deep']
-  const format='StoneSide/album-1',packed='StoneSide/album-2',maxBytes=64*1024*1024
+  const earlyRoles=['snow','gem','deep'],roles=[...earlyRoles,'yan','ye','zhou']
+  // Older readers would silently discard the three new journals. Use a new
+  // format number for six and explicitly upgrade the two three-role formats.
+  const early=['StoneSide/album-1','StoneSide/album-2']
+  const format='StoneSide/album-3',packed='StoneSide/album-4',maxBytes=64*1024*1024
   // Very long games can contain hundreds of repeated observation keys.
   // Only use the tuple form if a normal JSON file would exceed the read limit.
   const columns=['ply','top','loss','level','source','visits','major','caught','book','clear','easy','best','grade']
@@ -162,7 +165,7 @@ const Travel=(()=>{
       page.moves.every((p,i)=>r.moves[i]===p)
   }
   async function validate(F,B,data,tick,inspect){
-    check([format,packed].includes(obj(data).format),'请选择「留一手」导出的棋册备份文件。')
+    check([format,packed,...early].includes(obj(data).format),'请选择「留一手」导出的棋册备份文件。')
     const games=[],ids=new Map()
     const all=list(data.games,100000)
     let plies=0
@@ -175,9 +178,11 @@ const Travel=(()=>{
     }
     const active=data.active?record(F,B,data.active):null
     if(active)check(!active.finished&&!ids.has(active.id))
-    const books={}
+    const books={},source=obj(data.books)
+    const legacy=early.includes(data.format)
     for(const role of roles){
-      const b=books[role]=journal(F,B,obj(data.books)[role],role)
+      if(legacy&&!earlyRoles.includes(role)&&!Object.hasOwn(source,role)){books[role]={};continue}
+      const b=books[role]=journal(F,B,source[role],role)
       for(const p of [b.page,b.legacy])if(p&&ids.has(p.id)){
         const full=ids.get(p.id)
         check(full.finished&&prefix(full,p),'收藏片段和同编号棋谱的手顺不同，已取消操作。')

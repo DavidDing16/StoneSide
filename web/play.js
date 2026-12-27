@@ -84,7 +84,7 @@ function engine(action,g=game){
   if(rankURL&&action==='move'&&humanMode(g))return humanMove(g)
   if(localEngine&&mode==='go')return withStyle(data=>api('go',data),{
     ...(srv?.joseki&&action==='move'&&moves.length>=5&&!opt.quiet&&Joseki.read(g)?.expected?{checkJoseki:true}:{}),
-    action,n,moves:moves.slice(),level:String(level),style:opt.style&&action==='move'?comp():'plain'
+    action,n,moves:moves.slice(),level:String(level),style:opt.style&&action==='move'?companionStyle(comp()):'plain'
   },srv?.styles)
   return work(mode==='quick'?'quick':action,{b:h.at(-1),h,color:whoTurn(g),level,last:moves.at(-1)})
 }
