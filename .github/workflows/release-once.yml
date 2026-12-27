@@ -10,7 +10,7 @@ jobs:
   publish:
     if: >-
       github.repository == 'DavidDing16/StoneSide' &&
-      github.event.before == 'b560d944306e783c75a734d49cdfa1aa843da51d' &&
+      github.event.before == 'b1b77667ef3a956b82cb8c0e3318b999119a4147' &&
       github.run_attempt == '1'
     environment: stoneside-preview
     runs-on: ubuntu-24.04
@@ -38,7 +38,7 @@ jobs:
           fetch_artifact() {
             gh api "$repo/actions/artifacts/$1/zip" > "$RUNNER_TEMP/$1.zip"
             echo "$2  $RUNNER_TEMP/$1.zip" | sha256sum -c -
-            unzip -qn "$RUNNER_TEMP/$1.zip" -d out/cloud/site
+            python3 -m zipfile -e "$RUNNER_TEMP/$1.zip" out/cloud/site
           }
           fetch_artifact 17928585745 e5cef231d61de39f4c9c098f4c4b829c6c551649df2c99f2211a8dab548eaa6c
           fetch_artifact 17928142567 b10be86723a00982bb78d46cb2c168e97dcbfc7858fc00e333c36c8c8dea6c9e
@@ -47,12 +47,22 @@ jobs:
           from hashlib import sha256
           import sys
           p=Path(sys.argv[1])
+          import os,zipfile
+          manifest={}
+          for aid in (17928585745,17928142567):
+              with zipfile.ZipFile(Path(os.environ['RUNNER_TEMP'],str(aid)+'.zip')) as archive:
+                  for entry in archive.infolist():
+                      if not entry.is_dir():
+                          assert entry.filename not in manifest
+                          manifest[entry.filename]=sha256(archive.read(entry)).digest()
           s=sha256()
-          for f in sorted(p.rglob('*')):
+          for f in sorted(p.rglob('*'),key=lambda x:x.relative_to(p).as_posix()):
               assert not f.is_symlink()
               if f.is_file():
+                  assert manifest.pop(f.relative_to(p).as_posix())==sha256(f.read_bytes()).digest()
                   s.update(f.relative_to(p).as_posix().encode()+b'\0'+sha256(f.read_bytes()).digest())
-          assert s.hexdigest()=="6e397ed238d1a2ab0d23bf0982b713403569f2a224ce81ec20a48daaa04cb5cb"
+          print(s.hexdigest())
+          assert not manifest
           PYTHON
       - name: Prepare release tools
         run: |
