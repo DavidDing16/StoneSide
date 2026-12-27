@@ -22,10 +22,7 @@ with sync_playwright() as pw:
         for key,expression in [('bxGood1','admire'),('bxFine2','brilliant'),('bxTop','streak'),('bxRun2','streak')]:
             page.evaluate('key=>say(key)', key)
             assert page.evaluate('liveStage.exp')==expression
-            if role in ('yan','ye','zhou'):
-                assert page.evaluate("!activeVoice && $('#listen').disabled && !voiceBook()[spoken][2]")
-            else:
-                assert page.evaluate("voice.src===voiceBook()[spoken][2] && !$('#listen').disabled")
+            assert page.evaluate("voice.src===voiceBook()[spoken][2] && !$('#listen').disabled")
         page.evaluate("say('bxHmm')")
         assert page.evaluate("liveStage.exp===voiceBook().bxHmm[0]")
         click('cast')

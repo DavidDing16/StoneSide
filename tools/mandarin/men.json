@@ -22,7 +22,7 @@
   ],
   "again": [
    "还有一页空白，够咱们再下一盘。",
-   "hai2 you3 yi2 ye4 kong1 bai2 ， gou4 zan2 men5 zai4 xia4 yi4 pan2 。"
+   "hai2 you3 yi2 ye4 kong4 bai2 ， gou4 zan2 men5 zai4 xia4 yi4 pan2 。"
   ],
   "resume": [
    "竹签夹在这里。我们接着下。",
@@ -378,7 +378,7 @@
   ],
   "close1": [
    "相差无几。我也不敢分神了。",
-   "xiang1 cha4 wu2 ji3 。 wo3 ye3 bu4 gan3 fen1 shen2 le5 。"
+   "xiang1 cha1 wu2 ji3 。 wo3 ye3 bu4 gan3 fen1 shen2 le5 。"
   ],
   "turn1": [
    "这几笔过后，倒是你在前了。",
@@ -618,7 +618,7 @@
   ],
   "bxSure": [
    "当真？",
-   "dang1 zhen1 ？"
+   "dang4 zhen1 ？"
   ],
   "bxHere": [
    "会落在这里？",
@@ -645,8 +645,8 @@
    "hao3 。 huan4 le5 wo3 ， ye3 xiang3 zhe4 yang4 xia4 。"
   ],
   "bxGood5": [
-   "你看得准，这里值得一手。",
-   "ni3 kan4 de5 zhun3 ， zhe4 li3 zhi2 de2 yi4 shou3 。"
+   "你看得准，这里值得下一手。",
+   "ni3 kan4 de5 zhun3 ， zhe4 li3 zhi2 de2 xia4 yi4 shou3 。"
   ],
   "bxGood6": [
    "这一手，比我想的还好。",
@@ -899,8 +899,8 @@
    "ai1 ， diao4 le5 yi4 ke1 ！"
   ],
   "catch2": [
-   "好，抓到一颗了！",
-   "hao3 ， zhua1 dao4 yi4 ke1 le5 ！"
+   "好，你抓到我一颗了！",
+   "hao3 ， ni3 zhua1 dao4 wo3 yi4 ke1 le5 ！"
   ],
   "catch3": [
    "哎呀，手一松就被你拿走了。",
@@ -959,8 +959,8 @@
    "hei1 ， hai2 zhen1 rang4 ni3 pao3 chu1 lai2 le5 ！"
   ],
   "ko": [
-   "打劫得先去别处走一手，再来提。",
-   "da3 jie2 dei3 xian1 qu4 bie2 chu4 zou3 yi4 shou3 ， zai4 lai2 ti2 。"
+   "打劫不能马上提回，先去别处走一手！",
+   "da3 jie2 bu4 neng2 ma3 shang4 ti2 hui2 ， xian1 qu4 bie2 chu4 zou3 yi4 shou3 ！"
   ],
   "suicide": [
    "这儿没气，下不了。再瞅瞅！",
@@ -1011,8 +1011,8 @@
    "zan2 lia3 cha4 bu4 duo1 ， zai4 yi4 tiao2 xian4 shang4 ！"
   ],
   "ahead": [
-   "你在前边，我得加把劲！",
-   "ni3 zai4 qian2 bian1 ， wo3 dei3 jia1 ba3 jin4 ！"
+   "你在前面，我得加把劲！",
+   "ni3 zai4 qian2 mian4 ， wo3 dei3 jia1 ba3 jin4 ！"
   ],
   "behind": [
    "我先爬到前头了。接着来！",
@@ -1371,8 +1371,8 @@
    "zhuan3 chang3 ！ ni3 wang3 zhe4 bian1 ， wo3 ye3 lai2 。"
   ],
   "bxPoke": [
-   "刺得我赶紧接上！",
-   "ci4 de5 wo3 gan3 jin3 jie1 shang4 ！"
+   "你这一刺，我赶紧接上！",
+   "ni3 zhe4 yi2 ci4 ， wo3 gan3 jin3 jie1 shang4 ！"
   ],
   "bxTop": [
    "刚才这几步，步步都踩实了！",
@@ -1387,8 +1387,8 @@
    "hao3 jiu3 bu2 jian4 ！ you3 tiao2 xin1 lu4 xian4 xiang3 gei3 ni3 kan4 。"
   ],
   "bxFamiliar": [
-   "嘿，来啦？今天你挑起点。",
-   "hei1 ， lai2 la5 ？ jin1 tian1 ni3 tiao1 qi3 dian3 。"
+   "嘿，来啦？今天从哪儿起步，你定！",
+   "hei1 ， lai2 la5 ？ jin1 tian1 cong2 na3 r5 qi3 bu4 ， ni3 ding4 ！"
   ],
   "bxContinue": [
    "接着来！咱俩刚走到这儿。",
@@ -1830,7 +1830,7 @@
   ],
   "even": [
    "两边分量差不多。",
-   "liang3 bian1 fen4 liang4 cha4 bu4 duo1 。"
+   "liang3 bian1 fen4 liang5 cha4 bu4 duo1 。"
   ],
   "ahead": [
    "现在是你占优。",
@@ -1902,7 +1902,7 @@
   ],
   "right3": [
    "解开了。下这一手，心里就踏实了。",
-   "jie3 kai1 le5 。 xia4 zhe4 yi4 shou3 ， xin1 li3 jiu4 ta4 shi2 le5 。"
+   "jie3 kai1 le5 。 xia4 zhe4 yi4 shou3 ， xin1 li3 jiu4 ta1 shi5 le5 。"
   ],
   "idle1": [
    "你想你的。我给铅笔削个尖。",
@@ -2221,8 +2221,8 @@
    "you4 ting1 jian4 zhe4 ge5 sheng1 yin1 le5 。 ren4 de5 。"
   ],
   "bxTrick": [
-   "原来是他俩在合奏。还挺齐。",
-   "yuan2 lai2 shi4 ta1 lia3 zai4 he2 zou4 。 hai2 ting3 qi2 。"
+   "原来是他俩的二重奏。还挺齐。",
+   "yuan2 lai2 shi4 ta1 lia3 de5 er4 chong2 zou4 。 hai2 ting3 qi2 。"
   ],
   "bxEmpty": [
    "我一天里，最喜欢的就是这一小会儿。",
@@ -2353,16 +2353,16 @@
    "you4 shi4 yi4 jian1 di1 jia1 。 er3 shu2 ba5 ？"
   ],
   "bxJTwoLowOften": [
-   "二间低夹。你常这么应。",
-   "er4 jian1 di1 jia1 。 ni3 chang2 zhe4 me5 ying4 。"
+   "这手二间低夹，你常这么应。",
+   "zhe4 shou3 er4 jian1 di1 jia1 ， ni3 chang2 zhe4 me5 ying4 。"
   ],
   "bxJOneHighOften": [
    "到这儿，我就想起你的一间高夹。",
    "dao4 zhe4 r5 ， wo3 jiu4 xiang3 qi3 ni3 de5 yi4 jian1 gao1 jia1 。"
   ],
   "bxJTwoHighOften": [
-   "二间高夹。这几个音，我都熟了。",
-   "er4 jian1 gao1 jia1 。 zhe4 ji3 ge4 yin1 ， wo3 dou1 shu2 le5 。"
+   "又是二间高夹。这几个音，我都熟了。",
+   "you4 shi4 er4 jian1 gao1 jia1 。 zhe4 ji3 ge4 yin1 ， wo3 dou1 shu2 le5 。"
   ],
   "bxJOneLowNew": [
    "一间低夹？倒是头一次听你这么下。",

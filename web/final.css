@@ -67,14 +67,23 @@
  .lineDialog .slab{width:min(100%,44vh)}
 }
 
-.theatre{position:absolute;top:calc(var(--header) + 2vh);left:6vw;width:43vw;bottom:6vh;z-index:3;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:9px;background:linear-gradient(135deg,#0a3c4df8,#021d2bf2);padding:clamp(14px,3vh,40px) clamp(15px,2.5vw,44px);gap:14px}
-.theatre h2{color:var(--gold);display:flex;align-items:baseline;gap:24px}
+.theatre{container-type:inline-size;position:absolute;top:calc(var(--header) + 2vh);left:6vw;width:43vw;bottom:6vh;z-index:3;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:9px;background:linear-gradient(135deg,#0a3c4df8,#021d2bf2);padding:clamp(14px,3vh,40px) clamp(15px,2.5vw,44px);gap:14px}
+.theatre h2{color:var(--gold);display:flex;align-items:center;gap:14px;white-space:nowrap}
+.theatre .samples{margin-left:auto;border:1px solid var(--line);border-radius:16px;font:14px/1.4 var(--body);letter-spacing:normal;padding:5px 13px;color:var(--gold)}
+.theatre .samples.on{background:var(--gold);color:var(--ink)}
+@container(max-width:490px){.theatre h2 small span{display:none}}
+@container(max-width:355px){
+ .theatre h2{gap:8px;letter-spacing:normal;font-size:17px}
+ .theatre .samples{font-size:13px;padding:5px 8px}
+}
+@container(max-width:303px){.theatre .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container(max-width:258px){.theatre h2:has(.samples) small{display:none}}
 .tabs{display:flex;gap:8px}
 .tabs button{font-size:16px;letter-spacing:.1em;color:var(--muted);height:40px;flex:1;border-bottom:2px solid var(--line)}
 .tabs button.on{color:var(--gold);border-color:var(--gold);font-weight:bold}
 .reel{overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:#a29c76 transparent;overscroll-behavior:none}
 .linePick{display:flex;width:100%;padding:13px 8px;border-bottom:1px solid #ffffff12;line-height:1.75;text-align:left;justify-content:flex-start;gap:16px}
-.linePick span{color:#9cc6c9;font:italic 16px Georgia}
+.linePick span{flex:none;white-space:nowrap;color:#9cc6c9;font:italic 16px Georgia}
 .linePick svg{font-size:13px;margin-left:auto}
 .linePick.on{color:var(--gold);background:#c5aa691f}
 body[data-screen=theatre] #talk{bottom:6%}

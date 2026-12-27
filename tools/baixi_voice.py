@@ -44,13 +44,13 @@ class NoRedirect(request.HTTPRedirectHandler):
         return None
 
 
-def record(body):
+def record(body, *, detailed=False):
     req = request.Request(SPEECH, json.dumps(body, ensure_ascii=False).encode(), {
         'Authorization': 'Bearer ' + os.environ['DASHSCOPE_API_KEY'],
         'Content-Type': 'application/json', 'X-DashScope-SSE': 'enable'})
     buf = bytearray()
     done = False
-    chars = None
+    usage = {}
     try:
         with request.build_opener(NoRedirect()).open(req, timeout=90) as stream:
             for line in stream:
@@ -64,7 +64,7 @@ def record(body):
                 if chunk:
                     buf.extend(base64.b64decode(chunk, validate=True))
                 done |= out.get('finish_reason') == 'stop'
-                chars = (data.get('usage') or {}).get('characters', chars)
+                usage.update(data.get('usage') or {})
     except error.HTTPError as exc:
         try:
             code = safe_code(json.load(exc))
@@ -73,7 +73,7 @@ def record(body):
         raise SystemExit(f'百炼 HTTP {exc.code} {code}') from None
     if not done or not buf:
         raise SystemExit('没有收到完整 SSE 音频，已停止。')
-    return buf, chars
+    return buf, usage if detailed else usage.get('characters')
 
 
 def safe_code(data):

@@ -26,7 +26,7 @@ function settings(){
   modal('偏好设置',content+'<small>手机对局先点棋盘，再点「确认落子」或再点原处。悔棋、提示与停一手在「更多」里。语音为 AI 合成。</small><div class="row">'+(screen==='cover'?btn('留声簿','music','music','minor'):'')+btn('关于','book','about','minor')+btn('完成','mark','close','primary')+'</div>','preferences')
 }
 function about(){
-  modal('留一手 · StoneSide','<p>六位棋伴各有自己的棋册和动态立绘。男声每人先试听五句，其余台词暂用字幕。初次学棋可从「学围棋」开始。</p><p>'+esc(localEngine?(srv?.engine||'KataGo')+' · 本机运行。'+(srv?.note||''):rankURL?'19 路默认由浏览器运行 KataGo Human SL。对弈时可从「更多」切换段位或轻量引擎。复盘和形势判断可选本机助手。':'轻量引擎在浏览器内计算。连接本机助手并加载人类模型后，可选择段位和棋风。')+'</p><small>'+(online&&reportUsage?'本站按日匿名汇总打开次数、开局数、前台停留及对弈时长，不记录玩家标识或棋谱。':'')+'音乐《留白》《晚风》《劫》《月光》为本作原创。棋谱只存于当前浏览器。OneMove Contributors · MIT。模型与素材详见随附说明。</small><div class="row">'+btn('返回设置','prev','settings','minor')+btn('入座','mark','close','primary')+'</div>')
+  modal('留一手 · StoneSide','<p>六位棋伴各有自己的棋册、动态立绘和 205 句普通话配音。初次学棋可从「学围棋」开始。</p><p>'+esc(localEngine?(srv?.engine||'KataGo')+' · 本机运行。'+(srv?.note||''):rankURL?'19 路默认由浏览器运行 KataGo Human SL。对弈时可从「更多」切换段位或轻量引擎。复盘和形势判断可选本机助手。':'轻量引擎在浏览器内计算。连接本机助手并加载人类模型后，可选择段位和棋风。')+'</p><small>'+(online&&reportUsage?'本站按日匿名汇总打开次数、开局数、前台停留及对弈时长，不记录玩家标识或棋谱。':'')+'音乐《留白》《晚风》《劫》《月光》为本作原创。棋谱只存于当前浏览器。OneMove Contributors · MIT。模型与素材详见随附说明。</small><div class="row">'+btn('返回设置','prev','settings','minor')+btn('入座','mark','close','primary')+'</div>')
 }
 function help(){
   modal('落子与终局','<h3>围棋</h3><p>黑先白后，落子在交叉点。紧挨棋子的上下左右空点是气。同色相连共享气。最后一口气被堵，就把整块棋提走。禁止自杀和全局同形。</p><p>双方连续停一手进入数棋。检查红叉，点棋块可调整死活。中国规则，黑贴 7.5 目，空与活子都计入。也可以在「更多」里直接商定数棋。</p><h3>一吃棋</h3><p>九路快棋，先提到对方任意一颗棋子即胜。</p><small>键盘可用方向键选点、回车落子。手数小圆圈标记最后一手。</small><div class="row">'+btn('知道了','mark','setup','primary')+'</div>')
@@ -194,8 +194,10 @@ function dispatch(act){
       cover(true)
       return resume(record)
     }
-    case 'theatre':return theatre()
-    case 'shelf':shelf=+k;return showShelf()
+    case 'theatre':return theatre(k==='sample')
+    case 'shelf':
+      shelf=+k;showShelf()
+      return $('.theatre [aria-pressed=true]').focus({preventScroll:true})
     case 'listen':return playLine(k)
     case 'music':return album()
     case 'keys':keyNum=0;return keyboard()

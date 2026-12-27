@@ -37,6 +37,17 @@ def compact_layout(page):
               return faults
             }""",locale)
             assert not faults,(w,h,locale,faults)
+    page.evaluate("opt.who='zhou';theatre(true)")
+    for w,h in [(320,568),(568,320),(680,650),(844,390)]:
+        page.set_viewport_size(dict(width=w,height=h))
+        for locale in ['zh-Hans','zh-Hant','en','ja','ko']:
+            page.evaluate('l=>I18n.select(l)',locale)
+            assert page.evaluate("""()=> {
+              const reel=$('.theatre .reel')
+              const labels=$$('.theatre h2,.theatre .tabs button,.theatre .samples,.linePick')
+              return reel.clientHeight>68 && labels.every(e=>e.scrollWidth<=e.clientWidth+2)
+                && $$('.linePick span').every(e=>e.clientHeight<27)
+            }"""),(w,h,locale)
     style.evaluate('s=>s.remove()')
     print('PASS small phones and tablet, six cards, five languages, all actions visible')
 

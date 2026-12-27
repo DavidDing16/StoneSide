@@ -4,6 +4,9 @@ import base64
 import csv
 import hashlib
 import io
+import json
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 import sys
 import unittest
 import wave
@@ -11,6 +14,7 @@ import wave
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from gemini_voice import CAST, plan, extract, read
+import men_voice
 
 class Pronunciation(unittest.TestCase):
     def test_all_lines(self):
@@ -72,8 +76,9 @@ class Pronunciation(unittest.TestCase):
         self.assertEqual(guides.keys(), pilots.keys())
         for role, cues in pilots.items():
             self.assertEqual(cues,['hello','tap2','right1','wrong1','bxKeep'])
-            self.assertEqual(set(cues),{p.stem for p in (voice/role).glob('*.mp3')})
             book = read(voice / (role+'.json'))
+            self.assertTrue(set(cues) <= book.keys())
+            self.assertEqual(book.keys(),{p.stem for p in (voice/role).glob('*.mp3')})
             self.assertEqual(book.keys(), read(voice/'gem.json').keys())
             self.assertEqual(book.keys(), guides[role].keys())
             for key,(_,text) in book.items():
@@ -85,6 +90,46 @@ class Pronunciation(unittest.TestCase):
                         self.assertRegex(unit,'^[a-z]+[1-5]$',(role,key,ch))
                     else:
                         self.assertEqual(unit,ch)
+
+    def test_full_mandarin_plan(self):
+        jobs = dict(men_voice.plan())
+        self.assertEqual(len(jobs), 615)
+        scripts = read(ROOT/'tools/mandarin/men.json')
+        for job, payload in jobs.items():
+            role, cue = job.split('-')
+            self.assertTrue(men_voice.existing(job))
+            self.assertEqual(payload['model'], men_voice.MODEL)
+            self.assertEqual(payload['input']['voice'], men_voice.ROLES[role][0])
+            self.assertEqual(payload['input']['text'], scripts[role][cue][0])
+            self.assertEqual(payload['input']['sample_rate'], 24000)
+        self.assertIn({'踏实':'ta1 shi2'}, jobs['zhou-right3']['input']['hot_fix']['pronunciation'])
+        for key in ('yan-undo4','yan-bxHere','zhou-goFly','zhou-bxWait'):
+            fixes = jobs[key]['input']['hot_fix']['pronunciation']
+            self.assertTrue(any(word.startswith('落') and syllables.split()[0] == 'luo4'
+                                for fix in fixes for word, syllables in fix.items()), key)
+
+    def test_voice_budget(self):
+        cost = men_voice.charge
+        usage = dict(input_tokens=80, output_tokens=35)
+        self.assertEqual(cost(usage), 1080)
+        for invalid in (False, 0, -1, 4.1):
+            with self.assertRaises(ValueError):
+                cost(dict(usage, input_tokens=invalid))
+        with TemporaryDirectory() as tmp, patch.object(men_voice, 'OUTPUT', Path(tmp)), \
+                patch.object(men_voice, 'record') as record:
+            pending = Path(tmp)/'take.pending'
+            pending.touch()
+            self.assertEqual(men_voice.reservations(), men_voice.RESERVE)
+            old = Path(tmp)/'rejected'
+            old.mkdir()
+            (old/'sample.pending').touch()
+            (old/'sample.json').write_text(json.dumps(usage))
+            self.assertEqual(men_voice.reservations(), men_voice.RESERVE + cost(usage))
+            with self.assertRaises(SystemExit):
+                men_voice.run([('test', {})], 2 * men_voice.RESERVE)
+            with self.assertRaises(FileExistsError):
+                men_voice.run([('take', {})], men_voice.YUAN)
+            record.assert_not_called()
 
     def test_recording_manifest(self):
         folder = ROOT / 'assets/voice'

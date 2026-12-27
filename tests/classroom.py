@@ -78,6 +78,40 @@ def check(browser, url):
           && lessonVoice.currentTime>0 && lessonVoice.readyState>=2 && !lessonVoice.error
           && !activeVoice""", arg=[role, cue])
 
+    # The five original auditions are a shortcut. New recordings must be
+    # reachable there, without affecting the game or preloading the library.
+    for role, category, cue in [('yan','书页','bxGood5'),('ye','岩点','bxFamiliar'),('zhou','琴音','bxTrick')]:
+        tap('cast')
+        tap('who:'+role)
+        tap('theatre:sample')
+        assert page.locator('.linePick').count()==5
+        assert page.inner_text('.theatre .tabs button:nth-last-child(2)')==category
+        assert page.get_attribute('.theatre .samples','aria-pressed')=='true'
+        assert '205 句' in page.inner_text('.theatre h2')
+        tap('shelf:6')
+        assert page.locator('.linePick').count()==65
+        tap('listen:'+cue)
+        page.wait_for_function('''([r,c])=>comp()===r && spoken===c &&
+            voice.currentSrc.endsWith(voiceBook()[c][2]) && voice.currentTime>0 && !voice.error &&
+            !$('#listen').disabled && $('#subtitle').textContent===voiceBook()[c][1]''', arg=[role,cue])
+        assert page.get_attribute('.linePick.on','data-act')=='listen:'+cue
+        tap('shelf:-1')
+        assert page.locator('.linePick').count()==5
+        tap('cast')
+        tap('who:snow')
+        tap('close')
+        assert not page.locator('.theatre .samples').count()
+        assert page.locator('.linePick').count()==13
+        tap('home')
+    assert page.evaluate('beforeCourse===JSON.stringify([slot,read("active"),startCfg])')
+    print('PASS: five-sample shortcuts, three new recordings and changing partners')
+
+    tap('settings')
+    tap('music')
+    tap('theatre')
+    assert page.locator('.linePick').count()==13
+    assert '205 句' in page.inner_text('.theatre h2')
+    tap('home')
     tap('settings')
     tap('about')
     assert '按日匿名汇总' not in page.inner_text('#sheetBody')
@@ -91,7 +125,7 @@ def check(browser, url):
         page.locator('button[data-step="0"]').tap()
         assert page.get_attribute('.ss-art img','data-pose')=='mini'+role
         point(0)
-        heard(role,'wrong2' if role in ROLES[:3] else 'wrong1')
+        heard(role,'wrong2')
         assert page.get_attribute('.ss-art img','data-pose')=='retry'+role
         lesson('reply')
         lesson('retry')

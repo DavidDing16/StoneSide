@@ -26,11 +26,13 @@ def build(dst,online=False,human_model=None,*,human_assets=None):
         return target.relative_to(dst.parent).as_posix()
     web=root/'web'
     a=root/'assets'
-    # cast.json is the original offline synthesis mapping. The audition
-    # cast has captions for every cue but a limited, explicit set of MP3s.
+    # cast.json is the original offline synthesis mapping. The five selected
+    # lines are listening shortcuts, independent of the full recording set.
     full=json.loads(read(a/'voice/cast.json'))
-    pilots=json.loads(read(a/'voice/pilots.json'))
-    cast=[*full,*pilots]
+    samples=json.loads(read(a/'voice/pilots.json'))
+    men=json.loads(read(root/'tools/mandarin/men.json'))
+    cast=[*full,*men]
+    if samples.keys()!=men.keys():raise ValueError('Check voice sample roles')
     art_keys=set('logo bay bus cafe dawn grove park room teaStand baixiStory gemStory deepStory liveSnow'.split())
     for role in cast:
         art_keys.update(prefix+role for prefix in ('mini','good','retry','key','new'))
@@ -41,20 +43,19 @@ def build(dst,online=False,human_model=None,*,human_assets=None):
             prefix='key' if f.parent.name=='piano' else 'bgm' if f.suffix=='.mp3' else ''
             assets[prefix+f.stem]=resource(f)
     guides=json.loads(read(root/'tools/mandarin/readings.json'))
-    guides.update(json.loads(read(root/'tools/mandarin/men.json')))
+    guides.update(men)
     voices={}
     for role in cast:
         assert role in assets or 'live'+role in assets or (role=='snow' and all(k in assets for k in ['keysnow','newsnow','liveSnow']))
         book=json.loads(read(a/'voice'/(role+'.json')))
-        recorded=set(pilots[role]) if role in pilots else set(book)
-        if not recorded <= set(book) or recorded!={p.stem for p in (a/'voice'/role).glob('*.mp3')}:
+        if set(book)!={p.stem for p in (a/'voice'/role).glob('*.mp3')}:
             raise ValueError('Check recording set for '+role)
         if set(book)!=set(guides[role]):raise ValueError('Check pronunciation keys for '+role)
         for code,entry in book.items():
             ref,syllables=guides[role][code]
             if ref!=entry[1] or len(ref)!=len(syllables.split()):
                 raise ValueError('Check Mandarin pronunciation for '+role+'/'+code)
-            if code in recorded:entry.append(resource(a/'voice'/role/(code+'.mp3')))
+            entry.append(resource(a/'voice'/role/(code+'.mp3')))
         voices[role]=book
     extra=json.loads(read(a/'voice/baixi.json'))
     for code,(pose,line) in extra.items():
@@ -62,7 +63,7 @@ def build(dst,online=False,human_model=None,*,human_assets=None):
         voices['snow'][code]=[pose,line,resource(a/'voice/baixi'/(code+'.mp3'))]
     for role,book in voices.items():
         if set(book)!=set(voices['snow']):raise ValueError('Incomplete reactions for '+role)
-        if role in pilots and (len(pilots[role])!=5 or len(set(pilots[role]))!=5):
+        if role in samples and (len(samples[role])!=5 or len(set(samples[role]) & set(book))!=5):
             raise ValueError('Expected five distinct samples for '+role)
     js=lambda obj:json.dumps(obj,ensure_ascii=False,separators=(',',':'))
     css='stage play book final portraits desktop baixi life album'.split()
@@ -120,14 +121,17 @@ def build(dst,online=False,human_model=None,*,human_assets=None):
     lesson=source('school')
     if online:
         styles='<link rel="stylesheet" href="'+external('table','css',styles)+'">'
-        lesson='<script src="'+external('lessons','js',lesson)+'"></script>\n'
+        # Lessons and the board share the UI's FullGo rules. Online workers
+        # import their own model. Both editions still need #short for BayGo.
+        lesson='<script src="'+external('lessons','js',core+'\n'+lesson)+'"></script>\n'
+        full=''
     else:
         styles='<style>'+styles+'</style>'
         lesson=script(lesson,'lessons')
+        full=script(core,'full')
     page=read(web/'stage.html').replace('<style>/*STYLE*/</style>',styles)
-    page=page.replace('<!--BUNDLE-->',script(read(root/'rules/baygo.js'),'short')+
-        script(core,'full')+
-        script(mode+'const art='+js(assets)+';\nconst voices='+js(voices)+';\nconst voicePilots='+js(pilots)+';','local')+
+    page=page.replace('<!--BUNDLE-->',script(read(root/'rules/baygo.js'),'short')+full+
+        script(mode+'const art='+js(assets)+';\nconst voices='+js(voices)+';\nconst voiceSamples='+js(samples)+';','local')+
         language_bundle(dst,online)+lesson+script('\n'.join(map(source,scripts)),'game'))
     # Keep the browser artifact identical on Windows and Linux.
     dst.write_text(page,encoding='utf8',newline='\n')

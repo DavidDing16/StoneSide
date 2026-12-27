@@ -100,14 +100,14 @@ let moodIndex=0
 function castMenu(){
   if(seated())return
   moodIndex=0
-  const list=Object.keys(people),pilot=voicePilots[comp()]
+  const list=Object.keys(people),samples=voiceSamples[comp()]
   const tabs='<span>选择棋伴</span>'+btn('动态立绘 · '+(motionEnabled()?'开':'关'),'','motion','motionChoice','aria-pressed="'+motionEnabled()+'"')
   const cards=list.map(k=>{
     const [name,tag,timbre]=people[k],active=k===comp()
     return '<button type="button" data-act="who:'+k+'" class="castCard '+(active?'on':'')+'" aria-pressed="'+active+'" aria-label="'+name+'，'+tag+'"><i class="faceTile"><i></i></i><span><strong>'+name+'</strong> '+tag+'<small>'+timbre+'</small></span>'+(active?icon('mark'):'')+'</button>'
   }).join('')
   modal('今夜和谁下棋','<div class="seriesTabs">'+tabs+'</div><div class="castList drawn">'+cards+'</div><div id="quote">'+voiceBook().hello[1]+'</div><div class="row">'+
-    btn(pilot?'试听五句':'试听','sound',pilot?'theatre':'sample','minor')+btn(motionEnabled()?'试动作':'看表情','','mood','minor')+btn('就选这位','mark','close','primary')+'</div>','wardrobe')
+    btn(samples?'试听五句':'试听','sound',samples?'theatre:sample':'sample','minor')+btn(motionEnabled()?'试动作':'看表情','','mood','minor')+btn('就选这位','mark','close','primary')+'</div>','wardrobe')
   $$('.faceTile i').forEach((el,i)=>paintCell(el,list[i],'cel','hero'))
 }
 function previewMood(){

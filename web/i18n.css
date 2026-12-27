@@ -93,3 +93,12 @@
  :root:lang(ko) .homeChoices .studyStart svg{display:none}
  :root:lang(ko) .homeChoices .pair{display:none}
 }
+
+/* Translated shelf names need more space than two Han characters. */
+@container(max-width:670px){
+ :root:not(:lang(zh)) .theatre .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px 6px}
+ :root:not(:lang(zh)) .theatre h2 small span{display:none}
+}
+@container(max-width:335px){
+ :root:not(:lang(zh)) .theatre .tabs button{font-size:12px}
+}

@@ -410,9 +410,8 @@
       }
       if (!auto) {
         const cue = result.solved ? 'right' : 'wrong'
-        // Keep familiar voices varied. Audition roles only have take one.
         const take = result.solved ? [1,2,1,3][step] : [2,1,3,2][step]
-        speak(cue + (voiceBook()[cue+take]?.[2] ? take : 1))
+        speak(cue + take)
       }
       render()
       const first = result.solved ? primary : secondary

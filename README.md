@@ -17,7 +17,7 @@
 
 ![陆野陪你在五路小棋盘上数气](docs/school.jpg)
 
-[第一章的教学设计和复核](docs/school.md) · [角色与动作](docs/trio-art.md) · [试听清单](docs/men.md)
+[第一章的教学设计和复核](docs/school.md) · [角色与动作](docs/trio-art.md) · [男棋伴与配音](docs/men.md)
 
 Choose a partner, tap the globe for English, and start with **Learn Go**. Three short lessons and nine hands-on exercises lead into a 9×9 game of Capture Go. Mandarin voice samples are included. Your records remain in your browser.
 
@@ -98,11 +98,11 @@ Windows 自备引擎版解压后运行 `run.cmd`。首次启动会在 PATH 和�
 | 白汐 | 白瓷龙女 | 从容，喜欢取势 | 205 句 |
 | 双星 | 观星猞猁 | 灵巧，爱脱先 | 205 句 |
 | 大肥鱼 | 听潮锦鲤 | 先照顾联络 | 205 句 |
-| 沈砚 | 修书人 | 温雅，重全局 | 5 句试听 |
-| 陆野 | 攀岩教练 | 爽快，爱抢先 | 5 句试听 |
-| 闻舟 | 提琴匠 | 沉静，重联络 | 5 句试听 |
+| 沈砚 | 修书人 | 温雅，重全局 | 205 句 |
+| 陆野 | 攀岩教练 | 爽快，爱抢先 | 205 句 |
+| 闻舟 | 提琴匠 | 沉静，重联络 | 205 句 |
 
-每位棋伴有 205 条对白、独立棋册和不同的重逢故事。三位新棋伴各有五句试听，其他对白暂以字幕呈现。点「换棋伴 → 试听五句」可以直接选句。AI 合成的 630 条普通话录音均预先制作，无需联网合成。
+六位棋伴各有独立棋册和不同的重逢故事。打开「偏好设置 → 留声簿 → 听棋伴说话 · 台词集」，可以按碰面、棋局、定式等分类选听。沈砚、陆野、闻舟还保留了「换棋伴 → 试听五句」的快捷入口，点上方的分类就能翻到其他台词。全部 1,230 句普通话由 AI 预先合成。切换文字语言会改变字幕，配音始终为普通话。
 
 棋风只在相近候选间轻调，可以在偏好设置里关掉。全力档使用常规搜索的首选点。关闭动态立绘后能看静态表情。详见[动作与口型](docs/reading.md#六位棋伴的动态立绘)和[配音清单](docs/recordings.csv)。
 

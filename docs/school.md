@@ -47,8 +47,8 @@
 
 ## 开发与复核第一章
 
-- 封面按钮调用 `window.School.open()`。构建工具需将 `web/school.css` 放在通用样式之后，以普通脚本加载 `web/school.js`。打开时需要 `F`（FullGo）、`opt`、`icon`、`edge`、`unit`、`boardDraw`、`comp`、`voiceBook`、`pal`、`art`、`atlas`。场景读取现有 `#land`，不向外部站点请求资料。
-- 当前棋伴由主程序选定。六人各需 `mini`、`good`、`retry` 加内部角色 ID 三张透明 WebP，主程序在构建时写入 `art`。答对或重试时换图，星光动画尊重减少动态效果偏好。语音通过 `window.schoolVoice` 选择已录的 `right1…3`、`wrong1…3` 或 `stop` 播放或停止。开关只改课程，不改变全局设置。`window.schoolMatch()` 需打开一吃棋设置并保护原有未完棋。
+- 封面按钮调用 `window.School.open()`。构建工具需将 `web/school.css` 放在通用样式之后，以普通脚本加载 `web/school.js`。打开时需要 `F`（FullGo）、`opt`、`icon`、`edge`、`unit`、`boardDraw`、`comp`、`pal`、`art`、`atlas`。场景读取现有 `#land`，不向外部站点请求资料。
+- 当前棋伴由主程序选定。六人各需 `mini`、`good`、`retry` 加内部角色 ID 三张透明 WebP，主程序在构建时写入 `art`。答对或重试时换图，星光动画尊重减少动态效果偏好。六位棋伴均通过 `window.schoolVoice` 轮换 `right1…3`、`wrong1…3` 或 `stop` 播放或停止。开关只改课程，不改变全局设置。`window.schoolMatch()` 需打开一吃棋设置并保护原有未完棋。
 - `assets/i18n/school.json` 与通用词典合并。课程面板通过 `I18n.t` 和 `stoneside-language` 事件刷新文字及读屏标签，不对拼接结果再做自动替换。不同语言使用同一组原始题图、解法和中文短语音。
 - `onemove.v1.school` 只保存当前进度、九道练习的完成状态、当前各题是否看过提示或回看示范和学棋静音偏好。无登录、无 D1 写入，不调用棋册、棋力评估、故事或解题存档。圆圈上的深色对勾表示使用过提示，浅色对勾表示独立完成。进度拒存时显示「仅本次」。删除浏览器数据会清掉本机进度。回滚可移除入口及课程专属脚本和样式，保留该键不影响原有对局。
 

@@ -108,6 +108,14 @@ def check(browser, url, table, width, height):
             assert not HAN.search(page.inner_text('#sheetBody'))
             page.evaluate("closeModal(); theatre()")
             assert not HAN.search(page.inner_text('.theatre'))
+            assert page.evaluate("""()=>{
+              const cues=[]
+              for(let j=0;j<8;j++){
+                document.querySelectorAll('.theatre .tabs button')[j].click()
+                for(const el of document.querySelectorAll('.linePick'))cues.push(el.dataset.act.slice(7))
+              }
+              return cues.length===205 && new Set(cues).size===205 && cues.every(k=>voiceBook()[k][2])
+            }"""), role
             page.evaluate("cover(true);stopWarmup()")
         assert page.evaluate("""()=>{
           const data={names:'黑棋',note:'白棋',years:'',games:[{n:9,moves:[10],captures:{}}],pages:[]}
