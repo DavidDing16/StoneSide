@@ -1,6 +1,14 @@
 # 云端开发与发布交接
 
-开发分支网页 v0.6.0 待验收，原正式网页基线 v0.5.0。迁移分支 `dev/cloud-migration`，正式分支 `main`。验收前只允许静态预览。仓库管理者可直接说「在开发分支做这个改动，跑桌面、手机和真实 Human SL 测试，给我独立试玩地址，先不发布」。验收后再指明批准的提交和版本。
+Cloudflare 主站已发布 v0.6.0，GitHub Pages 备用站仍为 v0.5.0。迁移分支 `dev/cloud-migration`，正式分支 `main`。验收前只允许静态预览。仓库管理者可直接说「在开发分支做这个改动，跑桌面、手机和真实 Human SL 测试，给我独立试玩地址，先不发布」。验收后再指明批准的提交和版本。
+
+## 0.6.0 主站发布记录
+
+2026-12-27 UTC，负责人验收后指定只更新 Cloudflare。main 快进到 `b560d94`，[主分支测试](https://github.com/DavidDing16/StoneSide/actions/runs/52081923548)通过。按本次单独授权，使用受保护的试玩环境在 GitHub 内完成[一次性部署](https://github.com/DavidDing16/StoneSide/actions/runs/52082335589)，临时工作流已移除。未启用双站自动发布，本次授权不延续。后续自动发布须另行配置正式环境。
+
+- 已验收制品来自运行 `51989003079`。先解压 web，再用同次 Windows helper 替换旧助手。复核两个压缩包及最终目录的 685 个文件。Pages Functions 取自上述 main 提交，沿用正式 FEEDBACK 绑定，未执行数据库迁移。
+- Cloudflare 部署 `716b601e`。发布后校验正式首页、资源、模型、助手和三个接口的 GET 405。拦截写入后，Chromium 桌面与手机尺寸实测 Human SL 5D 分别应 D16 和 D4。未向正式库提交测试反馈。
+- 如需回滚，在 stoneside 的 Production 部署中核对上一个成功版本 `b3a04f10-750a-4844-bf2c-7764fdc69524` 后操作。降级前提醒玩家备份新版棋册。备用站仍指向 gh-pages 的 `fd94134`。
 
 ## 日常流程
 
