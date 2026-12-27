@@ -178,6 +178,29 @@ def check(page, shots=None):
     print('Go school: 3 demos + 9 exercises, 5 locales, 18 poses, touch, keyboard, replay, mute, storage and match handoff OK')
 
 
+def check_out_of_order(page):
+    # Finishing with an atari and replaying it must never imply a capture.
+    page.evaluate("""()=>{
+      stopWarmup()
+      opt.who='snow'; opt.mute=true
+      I18n.select('zh-Hans')
+      School.open()
+    }""")
+    page.locator('#school select').select_option('1')
+    for step,pt,passed in [(2,18,False),(3,1,False),(1,7,True),(1,12,True),(2,18,True),(3,1,True)]:
+        page.locator(f'#school [data-step="{step}"]').tap()
+        page.locator(f'#school [data-point="{pt}"]').tap()
+        assert page.locator('#school').get_attribute('data-mood')=='good'
+        assert page.locator('#school [data-school=match]').count()==int(passed)
+        cheer=page.locator('.ss-name span').text_content()
+        assert cheer==('救回来了。' if passed and step==3 else ''),(step,pt,cheer)
+        if step==1:
+            assert '打吃' in page.inner_text('.ss-speech p')
+            assert page.locator('#school [data-point="6"]').get_attribute('data-stone')=='2'
+    assert page.locator('.ss-count').inner_text()=='3 / 9'
+    print('Lesson two: out-of-order atari, replay, rescue and completion OK')
+
+
 if __name__=='__main__':
     folder=Path(sys.argv[1] if len(sys.argv)>1 else 'out/cloud/site').resolve()
     with ThreadingHTTPServer(('127.0.0.1',0),partial(Files,directory=str(folder))) as server, sync_playwright() as pw:
@@ -186,5 +209,8 @@ if __name__=='__main__':
         page=browser.new_page(viewport={'width':1366,'height':760},has_touch=True)
         page.goto('http://127.0.0.1:%d/'%server.server_port)
         check(page,sys.argv[2] if len(sys.argv)>2 else None)
+        replay=browser.new_page(viewport={'width':390,'height':844},has_touch=True)
+        replay.goto(page.url)
+        check_out_of_order(replay)
         browser.close()
         server.shutdown()

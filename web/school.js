@@ -166,13 +166,15 @@
     ye: ['先找我的退路！', '数清退路，再动手。', '来，拉同伴一把。'],
     zhou: ['我们一人一下。', '先听我数两拍。', '把两端接起来吧。']
   }
+  // A learner can finish a lesson on any exercise or revisit an earlier one.
+  // Match the reaction to the move on the board, independently of progress.
   const cheers = {
-    snow: ['抓到我了！', '救回来了。'],
-    gem: ['送你一颗星！', '嘿，反过来吃！'],
-    deep: ['啊呜，吃掉啦。', '呼，能喘气了！'],
-    yan: ['这一笔，妙。', '好个转身。'],
-    ye: ['第一关，拿下！', '找到支点了！'],
-    zhou: ['落得真准。', '节奏变了。']
+    snow: {take:'抓到我了！', rescue:'救回来了。'},
+    gem: {take:'送你一颗星！', rescue:'嘿，反过来吃！'},
+    deep: {take:'啊呜，吃掉啦。', rescue:'呼，能喘气了！'},
+    yan: {take:'这一笔，妙。', rescue:'好个转身。'},
+    ye: {take:'第一关，拿下！', rescue:'找到支点了！'},
+    zhou: {take:'落得真准。', rescue:'节奏变了。'}
   }
   const explainReply = {
     take: '白 2 顺着剩下的气走了出来。黑 1 没堵住最后的气。',
@@ -532,7 +534,7 @@
       const passed = step && attempt?.solved && !book.results.slice(lesson*3,lesson*3+3).includes(0)
       box.dataset.celebrate = status ? 'chapter' : passed ? 'lesson' : ''
       const greeting = !step && !attempt && !invalid ? greetings[role]?.[lesson] : ''
-      get('.ss-name span').textContent = tr((status ? '九题都完成啦！' : passed ? cheers[role]?.[lesson] : greeting) || '')
+      get('.ss-name span').textContent = tr((status ? '九题都完成啦！' : passed ? cheers[role]?.[round.kind] : greeting) || '')
       get('.ss-speech p').textContent = tr(words())
       get('.ss-goal span').textContent = tr('你执黑')
       get('.ss-goal h3').textContent = tr(round.goal)
