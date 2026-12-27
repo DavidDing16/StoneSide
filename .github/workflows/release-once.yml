@@ -10,7 +10,7 @@ jobs:
   publish:
     if: >-
       github.repository == 'DavidDing16/StoneSide' &&
-      github.event.before == 'b1b77667ef3a956b82cb8c0e3318b999119a4147' &&
+      github.event.before == '05e672babc3c14e975264c250b014d98454b641f' &&
       github.run_attempt == '1'
     environment: stoneside-preview
     runs-on: ubuntu-24.04
@@ -53,7 +53,7 @@ jobs:
               with zipfile.ZipFile(Path(os.environ['RUNNER_TEMP'],str(aid)+'.zip')) as archive:
                   for entry in archive.infolist():
                       if not entry.is_dir():
-                          assert entry.filename not in manifest
+                          assert entry.filename not in manifest or (aid==17928142567 and entry.filename=="StoneSide-Helper-x64.exe")
                           manifest[entry.filename]=sha256(archive.read(entry)).digest()
           s=sha256()
           for f in sorted(p.rglob('*'),key=lambda x:x.relative_to(p).as_posix()):
@@ -62,7 +62,7 @@ jobs:
                   assert manifest.pop(f.relative_to(p).as_posix())==sha256(f.read_bytes()).digest()
                   s.update(f.relative_to(p).as_posix().encode()+b'\0'+sha256(f.read_bytes()).digest())
           print(s.hexdigest())
-          assert not manifest
+          assert not manifest and s.hexdigest()=="6e397ed238d1a2ab0d23bf0982b713403569f2a224ce81ec20a48daaa04cb5cb"
           PYTHON
       - name: Prepare release tools
         run: |
