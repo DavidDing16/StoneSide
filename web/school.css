@@ -17,6 +17,9 @@
 #school::backdrop {background: #071e2b; backdrop-filter: none}
 #school p {margin: 0}
 #school button {touch-action: manipulation}
+/* The primary action swaps sides on a wrong answer. Switch its text
+   and background together so both labels stay readable during the swap. */
+.ss-actions button, .ss-steps button {transition:transform .2s}
 .ss-shell {
   display: flex;
   flex-direction: column;

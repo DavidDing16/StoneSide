@@ -2,7 +2,9 @@
 No mocked voice, lesson or game callbacks. Optional second argument is a preview URL.
 """
 from functools import partial
+from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
+from pathlib import Path
 from threading import Thread
 import os
 import re
@@ -10,9 +12,35 @@ import shutil
 import sys
 
 from playwright.sync_api import sync_playwright
-from trio import Files
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from ops.serve import Preview
 
 ROLES = ('snow', 'gem', 'deep', 'yan', 'ye', 'zhou')
+
+
+class Files(Preview):
+    def log_message(self, *args):
+        pass
+
+
+def check_audio_ranges(server, site):
+    clip = next((site/'assets'/'sound').glob('years.*.mp3'))
+    data = clip.read_bytes()
+    size = len(data)
+    for requested, expected, span in [('0-1', data[:2], '0-1'), ('-20', data[-20:], f'{size-20}-{size-1}'),
+                                      (f'{size-5}-', data[-5:], f'{size-5}-{size-1}'), (f'{size}-', b'', '*')]:
+        client = HTTPConnection(*server.server_address, timeout=5)
+        try:
+            client.request('GET', '/'+clip.relative_to(site).as_posix(), headers={'Range':'bytes='+requested})
+            response = client.getresponse()
+            assert response.status == (206 if expected else 416)
+            assert response.getheader('Content-Range') == f'bytes {span}/{size}'
+            assert response.getheader('Accept-Ranges') == 'bytes'
+            assert response.getheader('Content-Security-Policy') == "connect-src 'self'"
+            assert response.read() == expected
+        finally:
+            client.close()
 
 
 def check(browser, url):
@@ -20,6 +48,7 @@ def check(browser, url):
     page.set_default_timeout(15000)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('request', lambda r: errors.append('muted soundtrack') if '/assets/sound/qin.' in r.url else None)
     page.on('response', lambda r: errors.append((r.url, r.status)) if not r.ok else None)
     page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(url)
                and '/api/' not in r.request.url and r.request.method == 'GET' else r.abort())
@@ -49,6 +78,10 @@ def check(browser, url):
           && lessonVoice.currentTime>0 && lessonVoice.readyState>=2 && !lessonVoice.error
           && !activeVoice""", arg=[role, cue])
 
+    tap('settings')
+    tap('about')
+    assert '按日匿名汇总' not in page.inner_text('#sheetBody')
+    tap('close')
     for role in ROLES:
         tap('cast')
         tap('who:'+role)
@@ -70,6 +103,7 @@ def check(browser, url):
         lesson('sound')
         lesson('exit')
         page.wait_for_selector('#school',state='detached')
+        assert page.evaluate('music.paused && music.muted')
         assert page.evaluate('lessonVoice.paused && beforeCourse===JSON.stringify([slot,read("active"),startCfg])')
 
     tap('school')
@@ -108,6 +142,7 @@ def check(browser, url):
 if __name__=='__main__':
     with ThreadingHTTPServer(('127.0.0.1',0),partial(Files,directory=sys.argv[1])) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever,daemon=True).start()
+        check_audio_ranges(server, Path(sys.argv[1]))
         url = f'http://127.0.0.1:{server.server_port}/'
         if len(sys.argv)==3:
             assert re.fullmatch(r'https://[a-z0-9-]+[.]stoneside[.]pages[.]dev/?', sys.argv[2])

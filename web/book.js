@@ -153,7 +153,7 @@ function coda(){
   invalidate();hush();screenTo('coda','终曲 · 月光')
   landscape('dawn');codaStep=-2
   view.innerHTML='<section class="endpage"><div id="letter"></div><div id="lastBoard">'+boardHTML('scoreboard')+'</div><div class="endControls">'+btn('暂停','pause','toggleSong','minor')+btn('听十三手','music','jump','minor')+btn('回到首页','home','home','minor')+'</div></section>'
-  tune('years',true);music.loop=false;music.play().catch(()=>{})
+  tune('years',true);music.loop=false;playRecording(music)
   drawCoda()
 }
 function drawCoda(){
@@ -188,6 +188,6 @@ function drawCoda(){
   }
   codaClock=requestAnimationFrame(drawCoda)
 }
-function stopCoda(){cancelAnimationFrame(codaClock);if(screen==='coda'){music.pause();musicKey=''}}
+function stopCoda(){cancelAnimationFrame(codaClock);if(screen==='coda'){stopRecording(music);musicKey=''}}
 
 

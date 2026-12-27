@@ -72,18 +72,104 @@ window.addEventListener('storage',e=>{
 let screen='cover',msgTimer,activeVoice=0,spoken='hello',lastSpeak=0,roamTimer,lastTap=Date.now()
 const music=new Audio,voice=new Audio
 let musicKey='',awakened=false,shot=0,utterances={},talk=$('#talk'),portrait=$('#portrait')
-let tuneTarget=1
+// A WebKit media pipeline can reject a URL but decode the same MP3 in
+// memory. Only retry files in our own build, never a blocked autoplay.
+const recordings=new WeakMap()
+function pauseRecording(player){
+  const clip=recordings.get(player)
+  if(!clip)return
+  clip.attempt?.abort()
+  player.onended=player.onerror=null
+  player.pause()
+}
+function stopRecording(player){
+  const clip=recordings.get(player)
+  if(!clip)return
+  pauseRecording(player)
+  recordings.delete(player)
+  if(clip.source?.startsWith('blob:'))URL.revokeObjectURL(clip.source)
+}
+function loadRecording(player,url){
+  stopRecording(player)
+  // Linux WebKit can also stall before reporting an error on longer
+  // streams. On that path do not attach the failing HTTP source at all.
+  const local=/^assets\/(voice|sound)\//.test(url)
+  const buffered=local&&player.canPlayType?.('audio/mpeg')==='maybe'&&
+    globalThis.navigator?.platform?.startsWith('Linux')
+  recordings.set(player,{url,local,buffered})
+  if(buffered){player.removeAttribute('src');player.load()}
+  else player.src=url
+}
+// Pass a URL for a new line. Resuming music keeps the clip and its position.
+async function playRecording(player,url,finish){
+  if(url)loadRecording(player,url)
+  const clip=recordings.get(player)
+  if(!clip)return
+  clip.attempt?.abort()
+  clip.attempt=new AbortController()
+  const {signal}=clip.attempt
+  function done(){
+    if(signal.aborted)return
+    stopRecording(player)
+    finish?.()
+  }
+  player.onended=done
+  try{
+    if(!clip.buffered||clip.source){
+      try{
+        await player.play()
+        if(!signal.aborted)player.onerror=done
+        return
+      }catch(e){
+        if(signal.aborted)return
+        if(e.name!=='NotSupportedError'||clip.source||!clip.local)return done()
+      }
+    }
+    const r=await fetch(clip.url,{cache:'force-cache',signal})
+    if(!r.ok)return done()
+    const bytes=await r.blob()
+    if(signal.aborted)return
+    // WebKit's GStreamer source may seek past the end of a long blob.
+    // Use the offline player's data URL format for that case.
+    let inline
+    if(clip.buffered&&clip.url.startsWith('assets/sound/')){
+      inline=await new Promise((resolve,reject)=>{
+        const reader=new FileReader()
+        reader.onload=()=>resolve(reader.result)
+        reader.onerror=reject
+        reader.readAsDataURL(bytes)
+      })
+      if(signal.aborted)return
+    }
+    const offset=player.currentTime
+    clip.source=inline||URL.createObjectURL(bytes)
+    player.src=clip.source
+    if(offset)player.currentTime=offset
+    await player.play()
+    if(!signal.aborted)player.onerror=done
+  }catch{done()}
+}
+let tuneTarget=1,deferredMusic=false
 function volume(){
+  music.muted=opt.mute||!opt.bgm
+  voice.muted=opt.mute||!opt.voice
   music.volume=opt.mute?0:opt.bgm/100*tuneTarget
   voice.volume=opt.mute?0:opt.voice/100
+  if(deferredMusic&&!music.muted){
+    deferredMusic=false
+    playRecording(music)
+  }
 }
 function tune(key,force=false){
   if(!art['bgm'+key]||!awakened)return
-  if(key!==musicKey||force){
-    music.src=art['bgm'+key];musicKey=key;music.loop=true
+  if(key!==musicKey||force||!recordings.has(music)){
+    music.preload='none'
+    loadRecording(music,art['bgm'+key]);musicKey=key;music.loop=true
   }
+  // Don't start streaming a silent track on a phone. The ending has its
+  // own clock and explicitly plays whether or not the player can hear it.
+  deferredMusic=music.paused&&screen!=='coda'
   volume()
-  if(music.paused&&screen!=='coda')music.play().catch(()=>{})
 }
 function fx(k){
   if(!art[k]||opt.mute||!opt.fx)return
@@ -92,8 +178,7 @@ function fx(k){
 function pick(key,n){const id=comp()+key;return key+((utterances[id]=(utterances[id]||0)%n+1))}
 function stoneFx(){fx('stone'+(++shot%3+1))}
 function speakEnd(){activeVoice=0;talk.classList.remove('playing');tuneTarget=1;volume()}
-voice.onended=speakEnd;voice.onerror=speakEnd
-function hush(){voice.pause();speakEnd()}
+function hush(){stopRecording(voice);speakEnd()}
 function say(k,mode='event'){
   const line=voiceBook()[k]
   if(!line)return
@@ -111,8 +196,8 @@ function say(k,mode='event'){
   talk.classList.remove('enter');void talk.offsetWidth;talk.classList.add('enter')
   if(url&&!opt.mute&&opt.voice&&awakened&&mode!=='silent'){
     activeVoice=now;tuneTarget=.37;volume()
-    talk.classList.add('playing');voice.src=url
-    voice.play().catch(()=>{if(activeVoice===now)speakEnd()})
+    talk.classList.add('playing')
+    playRecording(voice,url,speakEnd)
   }
 }
 function hello(){

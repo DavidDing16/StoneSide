@@ -14,13 +14,22 @@ assert.equal(script.match(/tune\('qin'\)/g).length,4)
 const code=script.slice(script.indexOf('let opt={'),script.indexOf('function fx('))+
   script.slice(script.indexOf('function album()'),script.indexOf('function keyboard()'))
 for(const settings of [{},{bgm:0},{bgm:40},{mute:true}]){
-  const ctx={art,read:(k,d)=>k==='setting'?settings:d,$:()=>null,btn:()=>'',icon:()=>'',modal:(title,body)=>ctx.body=body,
-    window:{addEventListener(){}},Audio:class{paused=true;play(){this.paused=false;return Promise.resolve()}}}
-  const session=vm.runInNewContext(code+"\nawakened=true;tune('qin');({music,voice,opt,tune,album})",ctx)
-  const {music,voice,opt,tune,album}=session
+  const ctx={AbortController,art,read:(k,d)=>k==='setting'?settings:d,$:()=>null,btn:()=>'',icon:()=>'',modal:(title,body)=>ctx.body=body,
+    window:{addEventListener(){}},Audio:class{paused=true;pause(){this.paused=true}play(){this.paused=false;return Promise.resolve()}}}
+  const session=vm.runInNewContext(code+"\nawakened=true;tune('qin');({music,voice,opt,tune,album,volume})",ctx)
+  const {music,voice,opt,tune,album,volume}=session
   assert.equal(music.volume,settings.mute?0:(settings.bgm??30)/100)
   assert.equal(voice.volume,settings.mute?0:.96);assert.equal(opt.fx,70)
   assert.equal(music.src,art.bgmqin);assert(music.loop)
+  assert.equal(music.preload,'none')
+  assert.equal(music.paused,!!settings.mute||settings.bgm===0)
+  assert.equal(music.muted,music.paused)
+  if(music.paused){
+    opt.mute=false;opt.bgm=30;volume()
+    assert(!music.paused&&!music.muted)
+  }
+  // Changing the voice volume must not undo a deliberate pause.
+  music.paused=true;volume();assert(music.paused)
   music.currentTime=52;tune('qin');assert.equal(music.currentTime,52)
   album()
   for(const key of ['qin','bay','ko','years'])assert(ctx.body.includes('song:'+key))
