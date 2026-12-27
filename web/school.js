@@ -91,11 +91,16 @@
           win: '这叫「断」。白棋没法从这里连了，想碰头还得绕路。'
         },
         {
-          kind: 'join', black: 'C3 D2', white: 'B3 E2',
-          goal: '连起斜对角的黑子',
-          ask: '斜着挨住，还没连成一串。找个能同时挨着两颗黑子的空点。',
-          hint: '想象两颗黑子是小方框的两个对角。另外两个角都能连。',
-          win: '两处都能连。没填的另一处，虽然挨着两颗黑子，也只算一口气。'
+          kind: 'join', black: 'C3 D2', white: 'B3 E2 D3 D4 D5',
+          goal: '一手连起两颗黑子',
+          ask: '两颗黑子斜对着。白棋已经挡住一边，你能抢先接上另一边吗？',
+          hint: '看两颗黑子斜对着的那个小方格。四个角里，哪个还空着？',
+          win: '接上了！我刚想从这里断呢。现在三颗黑子共有四口气。',
+          // Acknowledge the atari without treating it as a connection.
+          prompts: {
+            E3: '你打吃了右边那颗白子，可竖着的三颗白子还有四口气。我会从哪儿断？',
+            E1: '右边那颗白子被你打吃了。要是我先去断你的黑棋呢？'
+          }
         }
       ]
     }
@@ -136,12 +141,21 @@
       const after = rules.group(play.board, first)
       const result = {move, play, solved, libs: after.libs}
       if (!solved) {
-        // Show one *possible* reply, not an assertion about best play. For
-        // a diagonal connection White can block one route, never both.
+        // Show one possible reply. A cut need not be permanent or optimal.
         for (const p of link ? bridges : after.libs) {
           const answer = rules.play(play.board, p, 2, [board, play.board])
           if (!answer.ok) continue
           result.reply = {move: p, play: answer}
+          if (kind === 'join' && bridges.length === 1) {
+            const cuttingStone = rules.group(answer.board,p)
+            const groups = targets.map(t => rules.group(answer.board,t))
+            if (cuttingStone.libs.length === 1) {
+              const capture = rules.play(answer.board,cuttingStone.libs[0],1,[board,play.board,answer.board])
+              if (capture.ok && capture.captured.includes(p)) result.reply.cutInAtari = true
+            } else if (groups.every(g => g.libs.length === 1)) {
+              result.reply.lastLiberties = groups.map(g => g.libs[0])
+            }
+          }
           break
         }
       }
@@ -413,7 +427,9 @@
       }
       if (attempt?.solved) return round.win
       if (attempt) {
-        if (!replyVisible) return beforeReply[round.kind]
+        if (!replyVisible) return round.prompts?.[F.coord(size,attempt.move)] || beforeReply[round.kind]
+        if (attempt.reply?.cutInAtari) return '白 2 只剩一口气，你下一手能提掉它。想一手连好，黑 1 该下在哪儿？'
+        if (attempt.reply?.lastLiberties) return '白 2 抢了连接点。看两个小圆点，原来的两颗黑子各只剩一口气。'
         if (position.bridges.length > 1) return '白 2 抢了一处。两颗黑子仍分着，还有另一处能连。'
         return explainReply[round.kind]
       }
@@ -432,7 +448,8 @@
       if (showingReply) numbers[attempt.reply.move] = 2
       const marks = !attempt && (!step || hint === 2) ? position.solutions : []
       const libs = !attempt ? (!step && ['atari','take'].includes(round.kind) ? position.libs : []) :
-        !showingReply && (attempt.solved ? round.kind !== 'cut' : !position.bridges.length) ? attempt.libs : []
+        showingReply ? showingReply.lastLiberties || [] :
+        (attempt.solved ? round.kind !== 'cut' : !position.bridges.length) ? attempt.libs : []
       boardDraw(board, stones, {coords: true, nums: numbers, last: attempt?.solved ? attempt.move : -1, taken: played?.captured})
       const labels = ['空交叉点','黑棋','白棋'].map(tr)
       cells.forEach((button,i) => {

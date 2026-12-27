@@ -7,7 +7,7 @@ const {lessons,diagram} = require('../web/school.js')
 const answers = [
   ['C2','C4','B3','E2'],
   ['C2 D2','C4 C3','D2','B5'],
-  ['C3','B3','C2','D3 C2']
+  ['C3','B3','C2','C2']
 ]
 const points = Array.from({length:25},(_,i)=>F.coord(5,i))
 const ids = s => s.split(' ').map(p=>points.indexOf(p))
@@ -136,4 +136,46 @@ for(const [l,unit] of lessons.entries()) {
   }
 }
 assert.equal(solved+misses+illegal,12*25*8)
+
+// The open diagonal is a counterexample to a lesson on urgent connections.
+// With D3 occupied only C2 connects, and D4/D5 prevent a double atari at E3.
+const last=lessons[2].rounds[3]
+const open=diagram(F,{...last,white:'B3 E2'})
+assert.deepEqual(open.solutions,ids('D3 C2'))
+for(const block of open.bridges){
+  const white=F.play(open.board,block,2,[open.board])
+  const other=open.bridges.find(x=>x!==block)
+  const black=F.play(white.board,other,1,[open.board,white.board])
+  assert.ok(F.group(black.board,open.targets[0]).stones.includes(open.targets[1]))
+}
+for(let k=0;k<8;k++){
+  const at=s=>ids(transform(s,k))
+  const turn=diagram(F,{...last,black:transform(last.black,k),white:transform(last.white,k)})
+  const [c3,d2,c2,d3,e3,e2,e1,b2,c1,c4,d1]=at('C3 D2 C2 D3 E3 E2 E1 B2 C1 C4 D1')
+  assert.deepEqual(turn.bridges,[c2])
+  assert.equal(turn.board[d3],2)
+  assert.deepEqual(new Set(turn.tryPoint(c2).libs),new Set(at('C4 B2 C1 D1')))
+  const attack=turn.tryPoint(e3)
+  assert.deepEqual(new Set(F.group(attack.play.board,d3).stones),new Set(at('D3 D4 D5')))
+  assert.deepEqual(new Set(F.group(attack.play.board,d3).libs),new Set(at('C4 E4 C5 E5')))
+  assert.deepEqual(F.group(attack.play.board,e2).libs,[e1])
+  assert.deepEqual(F.group(turn.tryPoint(e1).play.board,e2).libs,[e3])
+  for(const move of F.legal(turn.board,1,[turn.board])){
+    if(move===c2)continue
+    const {play,reply}=turn.tryPoint(move)
+    assert.equal(reply.move,c2)
+    const cut=reply.play.board, history=[turn.board,play.board,cut]
+    assert.equal(!!reply.cutInAtari,move===b2||move===c1)
+    if(reply.cutInAtari){
+      const next=F.play(cut,move===b2?c1:b2,1,history)
+      assert.deepEqual(next.captured,[c2])
+    }
+    if([c4,d1,b2,c1].includes(move))assert.equal(reply.lastLiberties,undefined)
+    else assert.deepEqual(reply.lastLiberties,[c4,d1])
+    for(const p of F.legal(cut,1,history)){
+      const response=F.play(cut,p,1,history)
+      assert.ok(!F.group(response.board,c3).stones.includes(d2))
+    }
+  }
+}
 console.log('Go school: 3 guided diagrams, 9 exercises × 8 symmetries.',{solved,misses,illegal})

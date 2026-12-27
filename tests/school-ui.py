@@ -132,8 +132,30 @@ def check(page, shots=None):
         photo('school-'+lang+str(w))
     page.set_viewport_size({'width':390,'height':844})
     page.evaluate("I18n.select('zh-Hans')")
-    for i,points in enumerate([[11,19],[17,7,18,1],[12,11,17,13]]):
+    for i,points in enumerate([[11,19],[17,7,18,1],[12,11,17,17]]):
         for j,pt in enumerate(points):
+            if (i,j)==(2,3):
+                # A tempting atari at E3 leaves C2 open. Let White cut and
+                # show each target's last liberty before returning to Black 1.
+                assert all(at(n).get_attribute('data-stone')=='2' for n in [3,8,13])
+                at(13).tap()
+                assert '已经有棋子' in page.inner_text('.ss-speech')
+                at(14).tap()
+                assert '打吃' in page.inner_text('.ss-speech') and '四口气' in page.inner_text('.ss-speech')
+                assert at(17).get_attribute('data-stone')=='0'
+                action('reply').tap()
+                assert at(17).get_attribute('data-stone')=='2'
+                assert '各只剩一口气' in page.inner_text('.ss-speech')
+                assert all(at(n).get_attribute('data-mark')=='liberty' for n in [7,23])
+                photo('school-cut')
+                action('reply').tap()
+                assert not page.locator('#school [data-mark=liberty]').count()
+                action('retry').tap()
+                at(16).tap()
+                action('reply').tap()
+                assert '能提掉它' in page.inner_text('.ss-speech')
+                assert page.locator('.ss-count').inner_text()=='8 / 9'
+                action('retry').tap()
             before=[page.locator(k).bounding_box()['y'] for k in ['.ss-board','.ss-actions']]
             at(pt).tap()
             assert page.locator('#school').get_attribute('data-mood')=='good',(i,j,pt)
@@ -145,6 +167,8 @@ def check(page, shots=None):
             if (i,j)!=(2,3):
                 action('next').click()
     assert page.locator('.ss-count').inner_text()=='9 / 9'
+    assert page.locator('#school [data-mark=liberty]').count()==4
+    assert '四口气' in page.inner_text('.ss-speech')
     assert page.evaluate("read('school').results")==[1,1]+[2]*7
     assert page.evaluate("testVoices.every(c=>c==='stop')")
     photo('school-finish')
