@@ -1,10 +1,20 @@
 # 云端开发与发布交接
 
-Cloudflare 主站已发布 v0.6.0，GitHub Pages 备用站仍为 v0.5.0。迁移分支 `dev/cloud-migration`，正式分支 `main`。验收前只允许静态预览。仓库管理者可直接说「在开发分支做这个改动，跑桌面、手机和真实 Human SL 测试，给我独立试玩地址，先不发布」。验收后再指明批准的提交和版本。
+Cloudflare 主站已发布 v0.7.0，GitHub Pages 备用站仍为 v0.5.0。迁移分支 `dev/cloud-migration`，正式分支 `main`。验收前只允许静态预览。仓库管理者可直接说「在开发分支做这个改动，跑桌面、手机和真实 Human SL 测试，给我独立试玩地址，先不发布」。验收后再指明批准的提交和版本。
 
-## 六人和第一章开发试玩
+## 0.7.0 主站发布记录
 
-- 当前试玩保留 0.6.0 正式基线，另标「开发试玩」。六位棋伴、三课九练、五种文字为本分支变更。见 [课堂设计](school.md)、[人物评审](trio-art.md)、[棋伴配音](men.md)、[备份兼容](memory.md)。只推送受保护的试玩分支。不得将试听验收视为正式发布许可。
+2026-12-28 08:14:11 北京时间，Cloudflare [正式主站](https://stoneside.pages.dev/)发布 v0.7.0「第一颗棋」，部署 [540876f9](https://540876f9.stoneside.pages.dev/)。备用站 gh-pages 保持 fd94134bcae815feebff6dbcc5526c764447da7a，未开启长期自动发布，未修改密钥、权限、数据库或研究内容。本次单站授权已用完。
+
+- 功能基线 894abf67fc10ca4784ba8d83f1d1004a4e17d929，版本提交 a7c68842df5065811ca5a0db4c88d6651bc6a1dc，仅调整版本、说明、五语标题及断言。main 标记 ca1b2b65f987d1383197bb50e85b7a348062c6a6，源码树同为 d08bdfdf82584bd176111f31728ea2e7676c34b7。标记提交跳过双站流程。
+- [构建 52192492353](https://github.com/DavidDing16/StoneSide/actions/runs/52192492353) 网页、Windows、[试玩](https://26d57021.stoneside.pages.dev/)通过，备用任务跳过。web 18008452883 的 SHA-256 为 8994d48af55cbe6eb8c31d4e9d8bfb5a893e0a9e12a658321178ad0859cbd22f，helper 18009301049 为 58a4b25a0655f99a91bddbaa6f903f50317e3cc5b8573bcdeef99883482b75e5。
+- [一次发布 52193289177](https://github.com/DavidDing16/StoneSide/actions/runs/52193289177/job/161397817440) 入口提交 cf0d00e53bc4f4f1ce756fb31f1541327e83754b，已移除。复核压缩包，按同次 Windows 助手覆盖基础副本，核对全部 1343 个文件。按排序后的相对路径、零字节与文件摘要计算的目录 SHA-256 为 6b47bc1247377fc84a62709d93472b6e25bc5d543c44b7566e787bfdc1d44730。沿用原生产 FEEDBACK 绑定。
+- 发布前核对主站 v0.6.0、项目与上次成功生产部署。发布后由 Actions 对正式域名执行 ops/verify.py，入口、代表性音画、界面与翻译、模型、助手校验通过，三个 API 只做 GET 405 检查。隔离 Chromium 拦截所有写请求后打开首页版本说明，桌面 1366×900 与模拟触屏 390×844 均在 Human SL 5D 下 Q16 后应 D4。试听三位新增录音，课堂覆盖六人 12 条真实反馈、取消开局、九路一吃棋和旧十九路存档。未在真机、微信中验收，未测试正式库写入。
+- 本地全套检查通过。另用 b560d94 的 transfer.js 导出隔离的 album-1/2，新版导入后棋谱、待数棋、收藏、旧三册一致，新三册为空。旧版拒绝六人版备份。回滚前提醒玩家先保留新版备份和浏览器数据。在 stoneside 的 Production 部署中核对 716b601e-f086-4cf4-8869-1bf85dda141e 后执行 Rollback，不回滚 D1。
+
+## 六人和第一章
+
+- 六位棋伴、三课九练、五种文字已随 0.7.0 发布。见 [课堂设计](school.md)、[人物评审](trio-art.md)、[棋伴配音](men.md)、[备份兼容](memory.md)。只推送受保护的试玩分支。不得将试听验收视为正式发布许可。
 - `tools/build.py` 在网页包内生成 `assets/ui/` 和 `assets/i18n/` 的指纹样式与脚本，保持入口小于 500000 字节。网页端把界面所用的 FullGo 棋规和学棋程序放在同一份 lessons 脚本，早于主程序执行。保留内嵌 `#short`，对局的 Worker 仍从中读取一吃棋引擎。离线包内嵌两种引擎。构建中必须核对预制音频清单。重用旧目录时须确保无过期指纹文件，发布用 `ops/web.py` 的干净目录。
 - `ops/check.sh` 包含三课规则穷举、触屏和键盘、六位课堂语音、备份版本和多语切换测试。部署后可运行 `cache/venv/bin/python -B tests/classroom.py out/cloud/site https://dev-cloud-migration.stoneside.pages.dev/` 复核课堂和一吃棋。此检查禁用所有写请求，不能接受主站地址。
 
