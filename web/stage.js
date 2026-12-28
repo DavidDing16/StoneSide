@@ -244,12 +244,12 @@ function screenTo(next,title){
 }
 function pair(){return '<span class="pair"><i></i><i></i></span>'}
 function resumeLabel(r){return !r.two&&Object.hasOwn(people,r.who)?'和'+people[r.who][0]+'续弈':'续上这盘棋'}
-const releaseVersion='v0.6.0'
+const releaseVersion='v0.7.0'
 function releaseNotes(){
-  modal('更新说明','<div class="releaseNotes"><small>开发试玩</small>'+
+  modal('更新说明','<div class="releaseNotes"><small>'+releaseVersion+'</small>'+
     '<h3>学围棋</h3><p>选好棋伴，从吃子开始。三堂课、九道练习，答错时可以看白棋怎样应对。练完来一局九路一吃棋。</p>'+
     '<p>双星、大肥鱼换了新造型。沈砚、陆野、闻舟各有 205 句普通话配音。首页点地球切换文字。</p>'+
-    '<small>'+releaseVersion+'</small>'+
+    '<small>v0.6.0</small>'+
     '<h3>一起下过的棋</h3><p>翻开棋伴的棋册，在「同行录」重看初遇、半目之差和你留下的每一手。棋伴也会记住有据可查的开局习惯。你可以在收藏旁写下当时的想法。</p>'+
     '<p>「我的棋谱」不再只留 64 盘。新旧对局按站点保存在本机。换设备前请先备份，早已被旧版清掉的棋谱无法找回。</p>'+
     '<h3>摆给你看</h3><p>复盘点「棋形」，逐手看征子、引征、倒扑和接不归。黄莺扑蝶、两扳长一气只认部分手顺。想先试试？去「我的棋谱」打开棋形小课。终局时可以逐串核对死活，再确认结果。</p>'+
@@ -281,7 +281,7 @@ function cover(silent=false){
     btn(pair()+'<span id="startLabel">'+(res?resumeLabel(slot):'下围棋')+'</span>','',res?'continue':'setup','primary start')+'</div>'+
     '<nav>'+(res?btn('新开一盘','play','setup'):'')+btn('我的棋谱','history','records')+
     btn(pal()+'的棋册','book','tide:diary','homeDiary','id="homeDiary"')+'</nav></div></section>'+
-    btn('<span>开发试玩</span> '+releaseVersion+icon('next'),'','releaseNotes','versionLink','title="查看更新说明" aria-label="'+releaseVersion+'，查看更新说明"')
+    btn('<span>第一颗棋</span> '+releaseVersion+icon('next'),'','releaseNotes','versionLink','title="查看更新说明" aria-label="'+releaseVersion+'，查看更新说明"')
   if(online)showStarInvite()
   say(Baixi.greeting(),'silent')
   tune('qin')

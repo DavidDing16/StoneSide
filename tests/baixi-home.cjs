@@ -25,7 +25,7 @@ for(const who of Object.keys(names))for(const saved of [null,...Object.keys(name
   const name=names[who]
   assert.equal(nodes['#homeDiary'].innerHTML,name+'的棋册')
   assert(view.innerHTML.includes('id="homeDiary"')&&view.innerHTML.includes('data-act="school"'))
-  assert(view.innerHTML.includes('data-act="releaseNotes"')&&view.innerHTML.includes('v0.6.0')&&!view.innerHTML.includes('试玩 04'))
+  assert(view.innerHTML.includes('data-act="releaseNotes"')&&view.innerHTML.includes('v0.7.0')&&view.innerHTML.includes('第一颗棋')&&!view.innerHTML.includes('开发试玩')&&!view.innerHTML.includes('试玩 04'))
   assert.equal(view.innerHTML.includes('data-act="continue"'),!!saved)
   ctx.dispatch('releaseNotes')
   assert.equal(ctx.title,'更新说明')
